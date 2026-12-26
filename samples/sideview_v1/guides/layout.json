@@ -1,0 +1,17 @@
+{
+  "width": 3072,
+  "height": 1024,
+  "ground_y": 880,
+  "doors": {
+    "noodle": 880,
+    "shop": 2140
+  },
+  "p25": {
+    "horizon": 600.0,
+    "focal": 600.0,
+    "skew": 0.35,
+    "wall_base": 760.0,
+    "curb_y": 1000.0,
+    "walk_y_z-200": 840.0
+  }
+}

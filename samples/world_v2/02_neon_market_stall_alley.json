@@ -1,0 +1,14 @@
+{
+  "file": "02_neon_market_stall_alley.png",
+  "district": "neon_market",
+  "variant": "rain",
+  "seed": 2028,
+  "seconds": 32.1,
+  "size": 1024,
+  "steps": 30,
+  "cfg": 6.0,
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "prompt": "Very dark low-key night. Grounded hand-painted 2D illustration of a believable city, isometric orthographic view, real-world scale and proportions, realistic materials: weathered concrete, rusted metal, wet asphalt, grimy glass, cables, worn signage. Lived-in, aged, used. Painterly brush texture in light and shadow, subtle thin dark outlines, heavy uniform film grain, deep navy, indigo and violet shadows, small neon magenta, pink and cyan lights, pale moon light, quiet melancholic mood, detailed but uncluttered. No watermark, no logo, no text. Isometric three-quarter view from above at 30 degrees, not top-down. Narrow market alley between old concrete buildings, shuttered and open stalls under torn tarps on rusted poles, a few small pink neon tubes, puddles in potholes, wooden fruit crates, drain pipes, a street lamp, door-sized shop fronts, rain dripping off tarps. Rainy night, neon as key light, strong painted reflections on wet ground, rain streaks, darker cyan tint, more haze in the background.",
+  "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, top-down view, map view, clean white, glossy 3D render, plastic, specular highlights, text, letters, watermark, logo, signature, cluttered, busy background, flat lighting, muddy colors, oversaturated, perspective camera, fisheye, low angle"
+}

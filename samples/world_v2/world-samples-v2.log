@@ -1,0 +1,62 @@
+[{"stream_name":"stderr","time":6.4920979899999995,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.492128438,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.492132071,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.492135411,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.034150967,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.034184799,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.03419002,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.034194648,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":31.170814187,"data":"\u001b[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\r\n"}
+,{"stream_name":"stdout","time":31.170840652,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.\r\n"}
+,{"stream_name":"stdout","time":31.170845442,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.8.0 which is incompatible.\r\n"}
+,{"stream_name":"stdout","time":31.170849763,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stderr","time":43.385636952,"data":"Disabling torchao because diffusers requires `torchao\u003e=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao\u003e=0.15.0'`.\n"}
+,{"stream_name":"stderr","time":43.38567208,"data":"\n"}
+,{"stream_name":"stderr","time":43.385676373,"data":"Disabling torchao because diffusers requires `torchao\u003e=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao\u003e=0.15.0'`.\n"}
+,{"stream_name":"stdout","time":54.003500374,"data":"\u001b[0mdiffusers 0.43.0 | transformers 5.27.1 | accelerate 1.16.0\n"}
+,{"stream_name":"stdout","time":54.060438397,"data":"CUDA: True Tesla T4\n"}
+,{"stream_name":"stderr","time":54.747513452,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.\n"}
+,{"stream_name":"stderr","time":54.747542984,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":54.747548896,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":54.747553923,"data":"\n"}
+,{"stream_name":"stderr","time":54.747558056,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:205: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.\n"}
+,{"stream_name":"stderr","time":54.74756284,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":54.747566931,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":61.564912121,"data":"/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.\n"}
+,{"stream_name":"stderr","time":61.564966852,"data":"  deprecate(\"torch_dtype\", \"1.0.0\", _TORCH_DTYPE_DEPRECATION_MESSAGE)\n"}
+,{"stream_name":"stderr","time":61.56497129,"data":"\n"}
+,{"stream_name":"stderr","time":61.56497364,"data":"/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.\n"}
+,{"stream_name":"stderr","time":61.564976284,"data":"  deprecate(\"torch_dtype\", \"1.0.0\", _TORCH_DTYPE_DEPRECATION_MESSAGE)\n"}
+,{"stream_name":"stdout","time":100.03896196,"data":"Pipeline ready\n"}
+,{"stream_name":"stderr","time":100.058542331,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (128 \u003e 77). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stderr","time":100.058566764,"data":"\n"}
+,{"stream_name":"stderr","time":100.058571776,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (128 \u003e 77). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stderr","time":101.349647504,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (128 \u003e 77). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stderr","time":101.349686758,"data":"\n"}
+,{"stream_name":"stderr","time":101.349691655,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (128 \u003e 77). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":102.360295578,"data":"{'prompt_embeds': (1, 154, 2048), 'pooled_prompt_embeds': (1, 1280), 'negative_prompt_embeds': (1, 154, 2048), 'negative_pooled_prompt_embeds': (1, 1280)}\n"}
+,{"stream_name":"stdout","time":138.601686767,"data":"01_neon_market_noodle_corner: 35.5s\n"}
+,{"stream_name":"stdout","time":171.217141913,"data":"02_neon_market_stall_alley: 32.1s\n"}
+,{"stream_name":"stdout","time":204.001593146,"data":"03_neon_market_rooftop_signs: 32.3s\n"}
+,{"stream_name":"stdout","time":239.034405729,"data":"04_tower_row_empty_plaza: 34.6s\n"}
+,{"stream_name":"stdout","time":272.493138926,"data":"05_tower_row_sky_bridge: 33.0s\n"}
+,{"stream_name":"stdout","time":306.319651922,"data":"06_tower_row_lobby: 33.4s\n"}
+,{"stream_name":"stdout","time":340.2281756,"data":"07_low_docks_wet_pier: 33.6s\n"}
+,{"stream_name":"stdout","time":373.721388757,"data":"08_low_docks_cargo_yard: 33.1s\n"}
+,{"stream_name":"stdout","time":407.866370001,"data":"09_low_docks_harbor_shack: 33.7s\n"}
+,{"stream_name":"stdout","time":441.582283422,"data":"10_home_stacks_stacked_apartments: 33.2s\n"}
+,{"stream_name":"stdout","time":475.335432703,"data":"11_home_stacks_lonely_bedroom: 33.3s\n"}
+,{"stream_name":"stdout","time":509.274426944,"data":"12_home_stacks_stack_courtyard: 33.5s\n"}
+,{"stream_name":"stdout","time":543.017487941,"data":"13_old_rail_yard_broken_cars: 33.3s\n"}
+,{"stream_name":"stdout","time":576.900369071,"data":"14_old_rail_yard_overgrown_tracks: 33.4s\n"}
+,{"stream_name":"stdout","time":610.328836489,"data":"15_old_rail_yard_signal_tower: 33.2s\n"}
+,{"stream_name":"stdout","time":612.00691487,"data":"{'images': 15, 'avg_seconds': 33.4, 'model': 'stabilityai/stable-diffusion-xl-base-1.0'}\n"}
+,{"stream_name":"stderr","time":618.104591153,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":618.104630121,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":618.237566901,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":618.237588707,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":618.965358448,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":619.077749616,"data":"[NbConvertApp] Writing 316272 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":621.541970017,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":622.116835546,"data":"[NbConvertApp] Writing 554884 bytes to __results__.html\n"}
+]

@@ -1,0 +1,91 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="City Walk - Floor 1 - Neon Market"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+mood={
+"type": "float",
+"value": 1.0
+}
+neon_level={
+"type": "float",
+"value": 1.0
+}
+player_vpos={
+"type": "vec3",
+"value": Vector3(0, 0, -1000)
+}
+roof_cut_box={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+roof_cut_h={
+"type": "float",
+"value": 3.4
+}
+cut_radius={
+"type": "float",
+"value": 4.5
+}
+zone_tex={
+"type": "sampler2D",
+"value": ""
+}
+zone_rect={
+"type": "vec4",
+"value": Vector4(-120, -120, 240, 240)
+}
+rain_amount={
+"type": "float",
+"value": 0.5
+}
+focus_box={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+focus_on={
+"type": "float",
+"value": 0.0
+}
+focus_tint={
+"type": "vec4",
+"value": Vector4(0.3, 0.2, 0.15, 1)
+}
+reduce_flicker={
+"type": "float",
+"value": 1.0
+}
+focus_black={
+"type": "float",
+"value": 0.0
+}
+view_dir_w={
+"type": "vec3",
+"value": Vector3(-0.61, -0.5, -0.61)
+}
+see_amt={
+"type": "float",
+"value": 0.0
+}

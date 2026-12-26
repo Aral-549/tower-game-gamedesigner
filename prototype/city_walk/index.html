@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>City Walk - Floor 1 - How to run</title>
+<style>
+  body { background:#0B0E24; color:#E8ECF5; font:16px/1.5 system-ui, sans-serif; max-width:820px; margin:40px auto; padding:0 20px; }
+  h1, h2 { color:#FF7AC8; font-weight:600; }
+  code, pre { background:#1C1F4A; color:#E8ECF5; padding:2px 6px; border-radius:4px; }
+  pre { padding:12px; overflow-x:auto; }
+  table { border-collapse:collapse; }
+  td, th { border:1px solid #3A2C6B; padding:6px 12px; text-align:left; }
+  img { max-width:100%; border:1px solid #3A2C6B; }
+  .dim { color:#6E5A9E; }
+</style>
+</head>
+<body>
+<h1>City Walk - Floor 1 - Neon Market</h1>
+<p>A walkable Godot 4 gray-box of the Neon Market district. Iso camera, painted toon look, rainy night.</p>
+
+<h2>How to run</h2>
+<ol>
+  <li>Open Godot 4 (tested with 4.8 stable).</li>
+  <li>Click <b>Import</b>, pick <code>prototype\city_walk_godot\project.godot</code>, then <b>Import &amp; Edit</b>.</li>
+  <li>Press <b>F5</b> (Run Project).</li>
+</ol>
+<p>Or from a terminal:</p>
+<pre>godot --path "C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot"</pre>
+<p class="dim">Installed Godot here: C:\Users\h3r0\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64.exe</p>
+
+<h2>Controls</h2>
+<table>
+  <tr><th>Key</th><th>Does</th></tr>
+  <tr><td>W A S D / arrows</td><td>walk</td></tr>
+  <tr><td>Shift</td><td>run</td></tr>
+  <tr><td>E</td><td>enter / leave a place (prompt shows at the door)</td></tr>
+  <tr><td>Z</td><td>zoom: normal / close / wide</td></tr>
+  <tr><td>Tab / M</td><td>full map</td></tr>
+  <tr><td>R</td><td>rain: off / light / heavy (default light)</td></tr>
+  <tr><td>F</td><td>reduce flicker on / off (default on)</td></tr>
+  <tr><td>T</td><td>time: night / dusk</td></tr>
+  <tr><td>N</td><td>floor mood: saved / broken</td></tr>
+  <tr><td>H</td><td>hide HUD</td></tr>
+  <tr><td>F12</td><td>screenshot (saved to Godot user folder)</td></tr>
+  <tr><td>Esc</td><td>quit</td></tr>
+</table>
+
+<p class="dim">v2 changes: see <a href="../city_walk_godot/CHANGES_v2.md">CHANGES_v2.md</a> and the shots in <code>city_walk_godot/shots_v2/</code>.</p>
+
+<h2>Screenshots</h2>
+<p>Night, saved:</p>
+<img src="../city_walk_godot/screenshot.png" alt="Night, saved">
+<p>Dusk: <a href="../city_walk_godot/screenshot_dusk.png">screenshot_dusk.png</a> &middot; Broken: <a href="../city_walk_godot/screenshot_broken.png">screenshot_broken.png</a></p>
+
+<h2>Where to change things</h2>
+<table>
+  <tr><td><code>scripts/city_gen.gd</code></td><td>district layout: blocks, street width, floors, seed</td></tr>
+  <tr><td><code>scripts/iso_camera.gd</code></td><td>camera angle, zoom</td></tr>
+  <tr><td><code>scripts/main.gd</code></td><td>night / dusk / mood colors, fog, rain, music nodes</td></tr>
+  <tr><td><code>shaders/</code></td><td>toon, neon, windows, wet ground, hologram, post</td></tr>
+</table>
+
+<h2>Still placeholder</h2>
+<ul>
+  <li>All buildings are gray boxes. No painted art yet.</li>
+  <li>Player is a capsule.</li>
+  <li>Music nodes exist (Floor1_Theme, District_NeonMarket) but have no audio.</li>
+  <li>Holo Fish is a simple shape.</li>
+  <li>Only Neon Market. Other districts not built.</li>
+</ul>
+</body>
+</html>

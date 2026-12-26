@@ -1,0 +1,16 @@
+{
+  "file": "05_tower_row_sky_bridge.png",
+  "pass": "B",
+  "district": "tower_row",
+  "variant": "dusk",
+  "seed": 2031,
+  "seconds": 104.0,
+  "steps": 30,
+  "cfg": 6.0,
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "prompt": "Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. An enclosed glass sky bridge between two dark mega-towers high above the city, steel trusses with rust streaks, thin cyan LED lines along the rails, flying cars with light trails passing below, a maglev rail under it. Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, old weathered concrete and brick mixed with chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, thick black cable bundles, thin LED strip edges. Painterly brush texture in light and shadow, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, small neon magenta, pink and cyan accent lights only, quiet melancholic mood. No text, no logo. Far behind: huge dark mega-towers and arcologies with tiny lit windows, layered stacked city levels, an elevated maglev rail, small flying cars and drones with thin light trails, faint holographic ad panels without text, rain haze lit by neon. Late dusk turning to night, deep violet sky, soft lilac rim light, neon coming on, dim warm windows, thin haze. Dark overall.",
+  "negative": "street level, eye level, ground level camera, low angle, one-point perspective, vanishing point, perspective camera, fisheye, wide angle, anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, orange floor, sunset glow, top-down view, map view, glossy 3D render, octane, unreal engine, plastic, clean white, text, letters, words, watermark, logo, brand, signature, border, frame, paper edge, white margin, cluttered, flat lighting, muddy colors, oversaturated, neon color fill",
+  "init": "10_home_stacks_stacked_apartments.png",
+  "strength": 0.7
+}

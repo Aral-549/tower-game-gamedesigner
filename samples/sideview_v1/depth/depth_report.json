@@ -1,0 +1,89 @@
+{
+  "sky": {
+    "src": "L0_c",
+    "flip": false,
+    "gamma": 1.6,
+    "haze": 0.1,
+    "blur": 0.0,
+    "mean_lum": 30.1,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      0.08,
+      0.04
+    ]
+  },
+  "far": {
+    "src": "L1_c",
+    "flip": false,
+    "gamma": 1.4,
+    "haze": 0.55,
+    "blur": 0.0,
+    "mean_lum": 36.1,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      0.59,
+      0.42
+    ]
+  },
+  "mid": {
+    "src": "L2_c",
+    "flip": false,
+    "gamma": 1.45,
+    "haze": 0.35,
+    "blur": 0.0,
+    "mean_lum": 34.3,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      0.4,
+      0.57
+    ]
+  },
+  "near": {
+    "src": "L2p_d",
+    "flip": false,
+    "gamma": 1.6,
+    "haze": 0.08,
+    "blur": 0.0,
+    "mean_lum": 22.0,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      0.61,
+      0.54
+    ]
+  },
+  "street": {
+    "src": "L3q_a2+L3q_b+L3q_c",
+    "mean_lum": 33.7,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      1.67,
+      0.65
+    ]
+  },
+  "fg": {
+    "src": "L4_b",
+    "flip": false,
+    "gamma": 1.0,
+    "haze": 0.55,
+    "blur": 0.0,
+    "mean_lum": 19.1,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      2.36,
+      0.37
+    ]
+  },
+  "fg_near": {
+    "src": "L4_a",
+    "flip": true,
+    "gamma": 1.0,
+    "haze": 0.7,
+    "blur": 0.0,
+    "mean_lum": 10.7,
+    "solid_share_of_shape": 1.0,
+    "seam": [
+      0.17,
+      0.17
+    ]
+  }
+}

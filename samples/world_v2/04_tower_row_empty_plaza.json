@@ -1,0 +1,14 @@
+{
+  "file": "04_tower_row_empty_plaza.png",
+  "district": "tower_row",
+  "variant": "night",
+  "seed": 2030,
+  "seconds": 34.6,
+  "size": 1024,
+  "steps": 30,
+  "cfg": 6.0,
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "prompt": "Very dark low-key night. Grounded hand-painted 2D illustration of a believable city, isometric orthographic view, real-world scale and proportions, realistic materials: weathered concrete, rusted metal, wet asphalt, grimy glass, cables, worn signage. Lived-in, aged, used. Painterly brush texture in light and shadow, subtle thin dark outlines, heavy uniform film grain, deep navy, indigo and violet shadows, small neon magenta, pink and cyan lights, pale moon light, quiet melancholic mood, detailed but uncluttered. No watermark, no logo, no text. Isometric three-quarter view from above at 30 degrees, not top-down. Empty paved plaza at the foot of tall dark glass office towers, a dry stone fountain, granite benches, thin cold cyan light strips along the paving, a few street lamps, glass entrance doors at human scale, grimy wet stone, moon reflected in the glass. Hand-painted cinematic lighting: one clear key light (moon, neon sign, window or lamp) with soft falloff, painted contact shadows, colored bounce light from nearby surfaces, cool rim light, painted reflections on wet ground, glass and metal, light haze for depth. Simplify unimportant props and background detail.",
+  "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, top-down view, map view, clean white, glossy 3D render, plastic, specular highlights, text, letters, watermark, logo, signature, cluttered, busy background, flat lighting, muddy colors, oversaturated, perspective camera, fisheye, low angle"
+}

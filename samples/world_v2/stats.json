@@ -1,0 +1,62 @@
+{
+  "01_neon_market_noodle_corner": {
+    "lum": 38,
+    "pal": 0.85
+  },
+  "02_neon_market_stall_alley": {
+    "lum": 41,
+    "pal": 0.91
+  },
+  "03_neon_market_rooftop_signs": {
+    "lum": 39,
+    "pal": 0.95
+  },
+  "04_tower_row_empty_plaza": {
+    "lum": 39,
+    "pal": 0.95
+  },
+  "05_tower_row_sky_bridge": {
+    "lum": 44,
+    "pal": 0.97
+  },
+  "06_tower_row_lobby": {
+    "lum": 37,
+    "pal": 0.9
+  },
+  "07_low_docks_wet_pier": {
+    "lum": 44,
+    "pal": 0.82
+  },
+  "08_low_docks_cargo_yard": {
+    "lum": 68,
+    "pal": 0.64
+  },
+  "09_low_docks_harbor_shack": {
+    "lum": 51,
+    "pal": 0.94
+  },
+  "10_home_stacks_stacked_apartments": {
+    "lum": 30,
+    "pal": 0.96
+  },
+  "11_home_stacks_lonely_bedroom": {
+    "lum": 35,
+    "pal": 0.96
+  },
+  "12_home_stacks_stack_courtyard": {
+    "lum": 37,
+    "pal": 0.84
+  },
+  "13_old_rail_yard_broken_cars": {
+    "lum": 39,
+    "pal": 0.96
+  },
+  "14_old_rail_yard_overgrown_tracks": {
+    "lum": 47,
+    "pal": 0.86
+  },
+  "15_old_rail_yard_signal_tower": {
+    "lum": 40,
+    "pal": 0.94
+  }
+}

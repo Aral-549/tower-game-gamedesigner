@@ -1,0 +1,102 @@
+[
+  {
+    "file": "facade_market.png",
+    "ref": "v3_01",
+    "strength": 0.82,
+    "seed": 3030,
+    "seconds": 34.8,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Ground-floor noodle shop and stalls with roller shutters and lit glass, torn awnings, hanging magenta and cyan neon tube signs with made-up glyph shapes, cable bundles, pipes, AC units, two dark upper floors with amber windows. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "facade_stacks.png",
+    "ref": "v2_12",
+    "strength": 0.82,
+    "seed": 3031,
+    "seconds": 26.1,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Old stacked apartment block, rows of small amber lit windows, balconies with rusted rails, laundry, air conditioner units, drain pipes, cables, stained concrete, faint pink glow. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "facade_shack.png",
+    "ref": "v3_09",
+    "strength": 0.82,
+    "seed": 3032,
+    "seconds": 27.3,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Weathered rusted corrugated metal and wooden plank wall, patched panels, a small barred window with warm light, pipes, ropes, oil stains, a thin teal neon tube. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "facade_brick.png",
+    "ref": "v2_15",
+    "strength": 0.82,
+    "seed": 3033,
+    "seconds": 29.2,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Old dark brick wall with arched windows glowing violet and green, iron pipes, a fire escape, vines, posters peeling, grime streaks. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "facade_tower.png",
+    "ref": "v3_03",
+    "strength": 0.82,
+    "seed": 3034,
+    "seconds": 31.3,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Dark concrete and steel mid-rise facade, grid of windows mostly dark, a few lit cyan and amber, thin magenta LED strip edges, vents, a big dim holographic ad frame, cables. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "facade_alley.png",
+    "ref": "v3_02",
+    "strength": 0.82,
+    "seed": 3035,
+    "seconds": 29.4,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Back-alley wall crowded with junction boxes, thick cable bundles, pipes, vents, ladders, small pink and cyan neon signs, metal doors, crates stacked against it. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "ground_asphalt.png",
+    "ref": "v3_01_ground",
+    "strength": 0.78,
+    "seed": 3036,
+    "seconds": 29.1,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Seamless texture seen straight from above, top-down orthographic, fills the frame, no horizon, no buildings. Wet dark cracked asphalt street with puddles reflecting magenta and cyan neon, worn lane paint, manhole cover, oil sheen, rain ripples, painted brush strokes. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "ground_paving.png",
+    "ref": "v3_02_ground",
+    "strength": 0.78,
+    "seed": 3037,
+    "seconds": 28.8,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Seamless texture seen straight from above, top-down orthographic, fills the frame, no horizon, no buildings. Wet worn concrete sidewalk tiles and cobbles, cracks, grime, drain grates, small puddles with pink and cyan reflections. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "roof_tar.png",
+    "ref": "v3_03",
+    "strength": 0.8,
+    "seed": 3038,
+    "seconds": 29.5,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Seamless texture seen straight from above, top-down orthographic, fills the frame, no horizon, no buildings. Dark tar and gravel flat rooftop, patched sheets, rusty vents, puddles, cables, faint violet light. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  },
+  {
+    "file": "interior_wall.png",
+    "ref": "v2_01",
+    "strength": 0.8,
+    "seed": 3039,
+    "seconds": 30.1,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "Flat straight-on front elevation of a building facade, orthographic, no perspective, the wall fills the whole frame edge to edge, seamless texture sheet. Inside wall of a cramped noodle shop, warm amber light, tiled lower half, shelves with bowls and jars, menu boards without text, steam stains, a small magenta neon tube. Very dark low-key night. Grounded hand-painted 2D digital painting, visible thick brush strokes and palette-knife texture, ink-and-wash, dense believable detail at real-world scale, weathered concrete, brick, rusted corrugated metal, wet grime, rain stains, deep navy, indigo and violet shadows, magenta and cyan neon glow pools, warm amber lit windows. Gritty cyberpunk city, quiet melancholic mood. No text, no letters.",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, sky, horizon, perspective, vanishing point, people, glossy 3D render, octane, plastic, clean, text, letters, words, watermark, logo, signature, border, frame, white margin, blurry, muddy colors, oversaturated"
+  }
+]

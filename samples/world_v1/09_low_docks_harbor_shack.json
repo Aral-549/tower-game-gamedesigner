@@ -1,0 +1,13 @@
+{
+  "file": "09_low_docks_harbor_shack.png",
+  "district": "low_docks",
+  "variant": "dusk",
+  "seed": 2035,
+  "seconds": 32.0,
+  "size": 1024,
+  "steps": 28,
+  "cfg": 6.0,
+  "model": "cagliostrolab/animagine-xl-3.1",
+  "prompt": "Isometric orthographic view from 30 degrees above, no people in focus. Small harbor shack on stilts with fishing nets, a teal neon sign with made-up glyphs, ropes and barrels on the deck, calm water, low violet dusk sky. Moody low-key anime illustration, isometric orthographic view, clean thin dark line art, soft cel shading with gentle gradients, visible painted brush texture in light and shadow, heavy uniform film grain, deep navy, indigo and violet shadows, neon magenta, pink and cyan glow, pale moon light, quiet melancholic mood, detailed but uncluttered. No watermark, no logo, no text. Early dusk, low violet sky light from behind, soft lilac rim light, few neon signs on, warm windows, thin warm haze, painted soft shadows, faint sky reflections.",
+  "negative": "glossy 3D render, photorealistic, plastic, specular highlights, text, letters, watermark, logo, signature, cluttered, busy background, flat lighting, muddy colors, oversaturated, perspective camera, fisheye, low angle, lowres, bad anatomy"
+}

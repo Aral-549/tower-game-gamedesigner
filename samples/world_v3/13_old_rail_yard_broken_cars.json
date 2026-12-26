@@ -1,0 +1,16 @@
+{
+  "file": "13_old_rail_yard_broken_cars.png",
+  "pass": "A",
+  "district": "old_rail_yard",
+  "variant": "night",
+  "seed": 2039,
+  "seconds": 141.1,
+  "steps": 30,
+  "cfg": 6.0,
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "prompt": "Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. An abandoned rail yard, rusted old maglev carriages lying on weedy rails, broken windows with faint violet glow, gravel, a fence, tall weeds and vines on the cars, a working maglev line passing high above. Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, old weathered concrete and brick mixed with chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, thick black cable bundles, thin LED strip edges. Painterly brush texture in light and shadow, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, small neon magenta, pink and cyan accent lights only, quiet melancholic mood. No text, no logo. Far behind: huge dark mega-towers and arcologies with tiny lit windows, layered stacked city levels, an elevated maglev rail, small flying cars and drones with thin light trails, faint holographic ad panels without text, rain haze lit by neon. One clear key light with soft falloff, painted contact shadows, colored bounce light, cool rim light, painted reflections on wet ground, haze for depth.",
+  "negative": "street level, eye level, ground level camera, low angle, one-point perspective, vanishing point, perspective camera, fisheye, wide angle, anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, orange floor, sunset glow, top-down view, map view, glossy 3D render, octane, unreal engine, plastic, clean white, text, letters, words, watermark, logo, brand, signature, border, frame, paper edge, white margin, cluttered, flat lighting, muddy colors, oversaturated, neon color fill",
+  "init": null,
+  "strength": null
+}

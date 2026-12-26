@@ -1,0 +1,58 @@
+[
+  {
+    "file": "L3p_a.png",
+    "layer": "L3p",
+    "strength": 0.72,
+    "seed": 5601,
+    "ip_scale": 0.55,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, depth, perspective, volumetric, camera a little above the street and turned slightly, building fronts with slivers of side walls, a night street of old shophouses: glowing shopfronts, awnings and blade signs sticking out toward the camera, balconies with railings, a warm noodle stall with red lanterns, a cyan-lit shop, pipes, the sidewalk receding with paving stones, cast shadows under the awnings, warm and cyan light pools on wet pavement, long wet reflections, a curb at the bottom. No people. Hand-painted 2D illustration, visible brush strokes, ink-and-wash, thin dark ink lines, pink-violet rain haze, deep navy, indigo and violet shadows, film grain, very dark low-key night, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles, small neon accent lights. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 96.4
+  },
+  {
+    "file": "L3p_b.png",
+    "layer": "L3p",
+    "strength": 0.8,
+    "seed": 5602,
+    "ip_scale": 0.6,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, depth, perspective, volumetric, camera a little above the street and turned slightly, building fronts with slivers of side walls, a night street of old shophouses: glowing shopfronts, awnings and blade signs sticking out toward the camera, balconies with railings, a warm noodle stall with red lanterns, a cyan-lit shop, pipes, the sidewalk receding with paving stones, cast shadows under the awnings, warm and cyan light pools on wet pavement, long wet reflections, a curb at the bottom. No people. Hand-painted 2D illustration, visible brush strokes, ink-and-wash, thin dark ink lines, pink-violet rain haze, deep navy, indigo and violet shadows, film grain, very dark low-key night, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles, small neon accent lights. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 111.7
+  },
+  {
+    "file": "L2p_a.png",
+    "layer": "L2p",
+    "strength": 0.7,
+    "seed": 5701,
+    "ip_scale": 0.55,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, depth, perspective, volumetric, camera a little above the street and turned slightly, building fronts with slivers of side walls, tall stacked apartment blocks seen from the street, side walls visible, rows of balconies, blank glowing blade signs with no letters, water tanks and antennas, a few lit windows, mostly dark. Hand-painted 2D illustration, visible brush strokes, ink-and-wash, thin dark ink lines, pink-violet rain haze, deep navy, indigo and violet shadows, film grain, very dark low-key night, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles, small neon accent lights. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 100.5
+  },
+  {
+    "file": "L2p_b.png",
+    "layer": "L2p",
+    "strength": 0.78,
+    "seed": 5702,
+    "ip_scale": 0.6,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, depth, perspective, volumetric, camera a little above the street and turned slightly, building fronts with slivers of side walls, tall stacked apartment blocks seen from the street, side walls visible, rows of balconies, blank glowing blade signs with no letters, water tanks and antennas, a few lit windows, mostly dark. Hand-painted 2D illustration, visible brush strokes, ink-and-wash, thin dark ink lines, pink-violet rain haze, deep navy, indigo and violet shadows, film grain, very dark low-key night, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles, small neon accent lights. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 109.7
+  }
+]

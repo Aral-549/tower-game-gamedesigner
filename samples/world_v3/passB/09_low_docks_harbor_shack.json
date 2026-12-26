@@ -1,0 +1,16 @@
+{
+  "file": "09_low_docks_harbor_shack.png",
+  "pass": "B",
+  "district": "low_docks",
+  "variant": "dusk",
+  "seed": 2035,
+  "seconds": 103.5,
+  "steps": 30,
+  "cfg": 6.0,
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "prompt": "Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. A small weathered harbor shack on stilts, corrugated metal roof patched with carbon panels, nets and ropes, a satellite dish, oil barrels, one warm window, one small teal neon tube, calm dark water. Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, old weathered concrete and brick mixed with chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, thick black cable bundles, thin LED strip edges. Painterly brush texture in light and shadow, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, small neon magenta, pink and cyan accent lights only, quiet melancholic mood. No text, no logo. Far behind: huge dark mega-towers and arcologies with tiny lit windows, layered stacked city levels, an elevated maglev rail, small flying cars and drones with thin light trails, faint holographic ad panels without text, rain haze lit by neon. Late dusk turning to night, deep violet sky, soft lilac rim light, neon coming on, dim warm windows, thin haze. Dark overall.",
+  "negative": "street level, eye level, ground level camera, low angle, one-point perspective, vanishing point, perspective camera, fisheye, wide angle, anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, orange floor, sunset glow, top-down view, map view, glossy 3D render, octane, unreal engine, plastic, clean white, text, letters, words, watermark, logo, brand, signature, border, frame, paper edge, white margin, cluttered, flat lighting, muddy colors, oversaturated, neon color fill",
+  "init": "03_neon_market_rooftop_signs.png",
+  "strength": 0.7
+}

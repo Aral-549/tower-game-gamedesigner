@@ -1,0 +1,82 @@
+[
+  {
+    "mode": "text",
+    "seed": 3101,
+    "prompt": "High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. The city sits in a valley sloping down away from the camera to a dark bay. Near the camera at the bottom, on the hilltop: a row of very tall dark glass and steel mega-towers with cold cyan lights and one tallest spire with a cyan beacon, glass sky bridges between towers. In the middle center: a dense packed neon market of low buildings with pink and magenta lights, a huge translucent hologram fish swimming above it. Middle left: tall stacked concrete apartment blocks with many small warm amber windows. Middle right: a flat dark old rail yard with rusted tracks and an old signal tower with a violet lamp. Far, at the top: low docks on stilts with teal lamps and harbor cranes with red lights on the bay shore, black bay water, a pale full moon low over the bay with its reflection. An elevated maglev rail ring loops through all districts. High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, weathered concrete, chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, cable bundles, thin LED strip edges. Painterly brush texture, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, neon only as small accent lights, quiet melancholic mood, rain haze. No text, no logo. ",
+    "seconds": 60.0,
+    "file": "T1_text.png",
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "negative": "street level, eye level, low angle, one-point perspective, vanishing point, fisheye, anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, floating island, low poly, flat vector, pastel, bright, daylight, sunset, top-down view, map view, satellite view, glossy 3D render, octane, unreal engine, plastic, text, letters, words, watermark, logo, signature, border, frame, paper edge, white margin, green grass, flat lighting, muddy colors, oversaturated, neon color fill"
+  },
+  {
+    "mode": "text",
+    "seed": 3102,
+    "prompt": "High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. The city sits in a valley sloping down away from the camera to a dark bay. Near the camera at the bottom, on the hilltop: a row of very tall dark glass and steel mega-towers with cold cyan lights and one tallest spire with a cyan beacon, glass sky bridges between towers. In the middle center: a dense packed neon market of low buildings with pink and magenta lights, a huge translucent hologram fish swimming above it. Middle left: tall stacked concrete apartment blocks with many small warm amber windows. Middle right: a flat dark old rail yard with rusted tracks and an old signal tower with a violet lamp. Far, at the top: low docks on stilts with teal lamps and harbor cranes with red lights on the bay shore, black bay water, a pale full moon low over the bay with its reflection. An elevated maglev rail ring loops through all districts. High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, weathered concrete, chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, cable bundles, thin LED strip edges. Painterly brush texture, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, neon only as small accent lights, quiet melancholic mood, rain haze. No text, no logo. ",
+    "seconds": 54.7,
+    "file": "T2_text.png",
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "negative": "street level, eye level, low angle, one-point perspective, vanishing point, fisheye, anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, floating island, low poly, flat vector, pastel, bright, daylight, sunset, top-down view, map view, satellite view, glossy 3D render, octane, unreal engine, plastic, text, letters, words, watermark, logo, signature, border, frame, paper edge, white margin, green grass, flat lighting, muddy colors, oversaturated, neon color fill"
+  },
+  {
+    "mode": "img2img",
+    "init": "layout_guide",
+    "strength": 0.8,
+    "seed": 3201,
+    "prompt": "High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. The city sits in a valley sloping down away from the camera to a dark bay. Near the camera at the bottom, on the hilltop: a row of very tall dark glass and steel mega-towers with cold cyan lights and one tallest spire with a cyan beacon, glass sky bridges between towers. In the middle center: a dense packed neon market of low buildings with pink and magenta lights, a huge translucent hologram fish swimming above it. Middle left: tall stacked concrete apartment blocks with many small warm amber windows. Middle right: a flat dark old rail yard with rusted tracks and an old signal tower with a violet lamp. Far, at the top: low docks on stilts with teal lamps and harbor cranes with red lights on the bay shore, black bay water, a pale full moon low over the bay with its reflection. An elevated maglev rail ring loops through all districts. High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, weathered concrete, chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, cable bundles, thin LED strip edges. Painterly brush texture, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, neon only as small accent lights, quiet melancholic mood, rain haze. No text, no logo. ",
+    "seconds": 45.8,
+    "file": "G1_guide.png",
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "negative": "street level, eye level, low angle, one-point perspective, vanishing point, fisheye, anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, floating island, low poly, flat vector, pastel, bright, daylight, sunset, top-down view, map view, satellite view, glossy 3D render, octane, unreal engine, plastic, text, letters, words, watermark, logo, signature, border, frame, paper edge, white margin, green grass, flat lighting, muddy colors, oversaturated, neon color fill"
+  },
+  {
+    "mode": "img2img",
+    "init": "layout_guide",
+    "strength": 0.8,
+    "seed": 3202,
+    "prompt": "High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. The city sits in a valley sloping down away from the camera to a dark bay. Near the camera at the bottom, on the hilltop: a row of very tall dark glass and steel mega-towers with cold cyan lights and one tallest spire with a cyan beacon, glass sky bridges between towers. In the middle center: a dense packed neon market of low buildings with pink and magenta lights, a huge translucent hologram fish swimming above it. Middle left: tall stacked concrete apartment blocks with many small warm amber windows. Middle right: a flat dark old rail yard with rusted tracks and an old signal tower with a violet lamp. Far, at the top: low docks on stilts with teal lamps and harbor cranes with red lights on the bay shore, black bay water, a pale full moon low over the bay with its reflection. An elevated maglev rail ring loops through all districts. High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, weathered concrete, chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, cable bundles, thin LED strip edges. Painterly brush texture, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, neon only as small accent lights, quiet melancholic mood, rain haze. No text, no logo. ",
+    "seconds": 43.9,
+    "file": "G2_guide.png",
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "negative": "street level, eye level, low angle, one-point perspective, vanishing point, fisheye, anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, floating island, low poly, flat vector, pastel, bright, daylight, sunset, top-down view, map view, satellite view, glossy 3D render, octane, unreal engine, plastic, text, letters, words, watermark, logo, signature, border, frame, paper edge, white margin, green grass, flat lighting, muddy colors, oversaturated, neon color fill"
+  },
+  {
+    "mode": "img2img",
+    "init": "T1_text",
+    "strength": 0.5,
+    "seed": 3301,
+    "prompt": "Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, weathered concrete, chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, cable bundles, thin LED strip edges. Painterly brush texture, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, neon only as small accent lights, quiet melancholic mood, rain haze. No text, no logo. High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. The city sits in a valley sloping down away from the camera to a dark bay. Near the camera at the bottom, on the hilltop: a row of very tall dark glass and steel mega-towers with cold cyan lights and one tallest spire with a cyan beacon, glass sky bridges between towers. In the middle center: a dense packed neon market of low buildings with pink and magenta lights, a huge translucent hologram fish swimming above it. Middle left: tall stacked concrete apartment blocks with many small warm amber windows. Middle right: a flat dark old rail yard with rusted tracks and an old signal tower with a violet lamp. Far, at the top: low docks on stilts with teal lamps and harbor cranes with red lights on the bay shore, black bay water, a pale full moon low over the bay with its reflection. An elevated maglev rail ring loops through all districts. ",
+    "seconds": 30.7,
+    "file": "R1_refine.png",
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "negative": "street level, eye level, low angle, one-point perspective, vanishing point, fisheye, anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, floating island, low poly, flat vector, pastel, bright, daylight, sunset, top-down view, map view, satellite view, glossy 3D render, octane, unreal engine, plastic, text, letters, words, watermark, logo, signature, border, frame, paper edge, white margin, green grass, flat lighting, muddy colors, oversaturated, neon color fill"
+  },
+  {
+    "mode": "img2img",
+    "init": "T1_text",
+    "strength": 0.5,
+    "seed": 3302,
+    "prompt": "Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, weathered concrete, chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, cable bundles, thin LED strip edges. Painterly brush texture, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, neon only as small accent lights, quiet melancholic mood, rain haze. No text, no logo. High elevated aerial view of an entire city, camera 35 degrees down, three-quarter isometric view, orthographic, parallel lines, no vanishing point, whole city in frame. The city sits in a valley sloping down away from the camera to a dark bay. Near the camera at the bottom, on the hilltop: a row of very tall dark glass and steel mega-towers with cold cyan lights and one tallest spire with a cyan beacon, glass sky bridges between towers. In the middle center: a dense packed neon market of low buildings with pink and magenta lights, a huge translucent hologram fish swimming above it. Middle left: tall stacked concrete apartment blocks with many small warm amber windows. Middle right: a flat dark old rail yard with rusted tracks and an old signal tower with a violet lamp. Far, at the top: low docks on stilts with teal lamps and harbor cranes with red lights on the bay shore, black bay water, a pale full moon low over the bay with its reflection. An elevated maglev rail ring loops through all districts. ",
+    "seconds": 30.8,
+    "file": "R2_refine.png",
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "negative": "street level, eye level, low angle, one-point perspective, vanishing point, fisheye, anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, floating island, low poly, flat vector, pastel, bright, daylight, sunset, top-down view, map view, satellite view, glossy 3D render, octane, unreal engine, plastic, text, letters, words, watermark, logo, signature, border, frame, paper edge, white margin, green grass, flat lighting, muddy colors, oversaturated, neon color fill"
+  }
+]

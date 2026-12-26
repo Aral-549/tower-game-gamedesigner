@@ -1,0 +1,30 @@
+[
+  {
+    "file": "L3_c.png",
+    "layer": "L3",
+    "strength": 0.8,
+    "seed": 5403,
+    "ip_scale": 0.6,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Flat side view, straight-on side elevation, orthographic, eye level, wide horizontal panorama. Street level shopfronts: ground floors of old buildings, glowing shop windows, awnings, a warm noodle stall with red lanterns, a cyan-lit shop, pipes, AC units, wet dark pavement with soft reflections along the bottom, window frames, shutters, stains, grime, rough painted texture on every wall. No people. Hand-painted 2D illustration, visible brush strokes, ink-and-wash, thin dark ink lines, pink-violet rain haze, deep navy, indigo and violet shadows, film grain, very dark low-key night, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles, small neon accent lights. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, perspective, vanishing point, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill",
+    "seconds": 121.1
+  },
+  {
+    "file": "L3_d.png",
+    "layer": "L3",
+    "strength": 0.88,
+    "seed": 5404,
+    "ip_scale": 0.65,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Flat side view, straight-on side elevation, orthographic, eye level, wide horizontal panorama. Street level shopfronts: ground floors of old buildings, glowing shop windows, awnings, a warm noodle stall with red lanterns, a cyan-lit shop, pipes, AC units, wet dark pavement with soft reflections along the bottom, window frames, shutters, stains, grime, rough painted texture on every wall. No people. Hand-painted 2D illustration, visible brush strokes, ink-and-wash, thin dark ink lines, pink-violet rain haze, deep navy, indigo and violet shadows, film grain, very dark low-key night, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles, small neon accent lights. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, perspective, vanishing point, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill",
+    "seconds": 122.7
+  }
+]

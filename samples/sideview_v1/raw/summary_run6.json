@@ -1,0 +1,62 @@
+[
+  {
+    "file": "L3q_a.png",
+    "layer": "L3qa",
+    "strength": 0.8,
+    "seed": 7101,
+    "ip_scale": 0.3,
+    "controlnet_scale": 0.85,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, strong depth, perspective, volumetric, camera a little above the street and turned to the side, buildings stepping forward and back with wide visible side walls, a night street of old shophouses: awnings, blade signs, balconies and AC units sticking out toward the camera, shop windows showing detailed lit interiors with shelves of goods, hanging lamps, counters and stools, glass with soft reflections and window frames, crisp neon, a closed metal shutter, pipes, the sidewalk receding with paving stones, cast shadows under awnings, warm and cyan light pools on wet pavement, a curb at the bottom. No people. Finished polished 2D game background illustration, detailed hand-drawn, clean thin dark ink outlines, crisp edges and clean shapes, soft cel shading, subtle fine brush texture, very dark low-key night, deep navy, indigo and violet shadows, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles. Crisp clean neon signs and lit windows with distinct colors and a tight soft glow. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, smudged, smeared, blurry, muddy, impasto, heavy brush strokes, rough paint, color bleeding, watercolor wash, dripping paint, messy, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 162.7
+  },
+  {
+    "file": "L3q_b.png",
+    "layer": "L3qb",
+    "strength": 0.8,
+    "seed": 7102,
+    "ip_scale": 0.3,
+    "controlnet_scale": 0.85,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, strong depth, perspective, volumetric, camera a little above the street and turned to the side, buildings stepping forward and back with wide visible side walls, a night street of old shophouses: awnings, blade signs, balconies and AC units sticking out toward the camera, shop windows showing detailed lit interiors with shelves of goods, hanging lamps, counters and stools, glass with soft reflections and window frames, crisp neon, a closed metal shutter, pipes, the sidewalk receding with paving stones, cast shadows under awnings, warm and cyan light pools on wet pavement, a curb at the bottom. No people. Finished polished 2D game background illustration, detailed hand-drawn, clean thin dark ink outlines, crisp edges and clean shapes, soft cel shading, subtle fine brush texture, very dark low-key night, deep navy, indigo and violet shadows, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles. Crisp clean neon signs and lit windows with distinct colors and a tight soft glow. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, smudged, smeared, blurry, muddy, impasto, heavy brush strokes, rough paint, color bleeding, watercolor wash, dripping paint, messy, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 151.9
+  },
+  {
+    "file": "L3q_c.png",
+    "layer": "L3qc",
+    "strength": 0.8,
+    "seed": 7103,
+    "ip_scale": 0.3,
+    "controlnet_scale": 0.85,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, strong depth, perspective, volumetric, camera a little above the street and turned to the side, buildings stepping forward and back with wide visible side walls, a night street of old shophouses: awnings, blade signs, balconies and AC units sticking out toward the camera, shop windows showing detailed lit interiors with shelves of goods, hanging lamps, counters and stools, glass with soft reflections and window frames, crisp neon, a closed metal shutter, pipes, the sidewalk receding with paving stones, cast shadows under awnings, warm and cyan light pools on wet pavement, a curb at the bottom. No people. Finished polished 2D game background illustration, detailed hand-drawn, clean thin dark ink outlines, crisp edges and clean shapes, soft cel shading, subtle fine brush texture, very dark low-key night, deep navy, indigo and violet shadows, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles. Crisp clean neon signs and lit windows with distinct colors and a tight soft glow. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, smudged, smeared, blurry, muddy, impasto, heavy brush strokes, rough paint, color bleeding, watercolor wash, dripping paint, messy, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 150.3
+  },
+  {
+    "file": "L3q_a2.png",
+    "layer": "L3qa",
+    "strength": 0.72,
+    "seed": 7104,
+    "ip_scale": 0.3,
+    "controlnet_scale": 0.95,
+    "steps": 30,
+    "cfg": 6.0,
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "vae": "madebyollin/sdxl-vae-fp16-fix",
+    "prompt": "Three-quarter side view, 2.5D, strong depth, perspective, volumetric, camera a little above the street and turned to the side, buildings stepping forward and back with wide visible side walls, a night street of old shophouses: awnings, blade signs, balconies and AC units sticking out toward the camera, shop windows showing detailed lit interiors with shelves of goods, hanging lamps, counters and stools, glass with soft reflections and window frames, crisp neon, a closed metal shutter, pipes, the sidewalk receding with paving stones, cast shadows under awnings, warm and cyan light pools on wet pavement, a curb at the bottom. No people. Finished polished 2D game background illustration, detailed hand-drawn, clean thin dark ink outlines, crisp edges and clean shapes, soft cel shading, subtle fine brush texture, very dark low-key night, deep navy, indigo and violet shadows, grounded believable cyberpunk city in 2090, real-world scale and proportions, weathered concrete, rusted metal, grimy glass, cable bundles. Crisp clean neon signs and lit windows with distinct colors and a tight soft glow. ",
+    "negative": "anime, manga, cartoon, chibi, cute, toy, miniature, tilt-shift, diorama, low poly, flat vector, pastel, bright, daylight, sunset, aerial view, top-down view, birds eye view, fisheye, glossy 3D render, octane, unreal engine, plastic, people, person, character, car, text, letters, words, kanji, watermark, logo, signature, border, frame, paper edge, deckled edge, white edge, white margin, green grass, oversaturated, neon color fill, smudged, smeared, blurry, muddy, impasto, heavy brush strokes, rough paint, color bleeding, watercolor wash, dripping paint, messy, flat elevation, orthographic elevation, flat facade, straight-on front view, paper cutout",
+    "seconds": 132.6
+  }
+]

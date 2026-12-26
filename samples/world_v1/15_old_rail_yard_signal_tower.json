@@ -1,0 +1,13 @@
+{
+  "file": "15_old_rail_yard_signal_tower.png",
+  "district": "old_rail_yard",
+  "variant": "night",
+  "seed": 2041,
+  "seconds": 32.2,
+  "size": 1024,
+  "steps": 28,
+  "cfg": 6.0,
+  "model": "cagliostrolab/animagine-xl-3.1",
+  "prompt": "Isometric orthographic view from 30 degrees above, no people in focus. Old rail signal tower beside a turntable, vines on the walls, a single violet lamp inside, rusted train car parked nearby, quiet moonlit night. Moody low-key anime illustration, isometric orthographic view, clean thin dark line art, soft cel shading with gentle gradients, visible painted brush texture in light and shadow, heavy uniform film grain, deep navy, indigo and violet shadows, neon magenta, pink and cyan glow, pale moon light, quiet melancholic mood, detailed but uncluttered. No watermark, no logo, no text. Hand-painted cinematic lighting: one clear key light (moon, neon sign, window or lamp) with soft falloff, painted contact shadows, colored bounce light from nearby surfaces, cool rim light, painted reflections on wet ground, glass and metal, light haze for depth. Simplify unimportant props and background detail.",
+  "negative": "glossy 3D render, photorealistic, plastic, specular highlights, text, letters, watermark, logo, signature, cluttered, busy background, flat lighting, muddy colors, oversaturated, perspective camera, fisheye, low angle, lowres, bad anatomy"
+}

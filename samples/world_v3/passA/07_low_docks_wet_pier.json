@@ -1,0 +1,16 @@
+{
+  "file": "07_low_docks_wet_pier.png",
+  "pass": "A",
+  "district": "low_docks",
+  "variant": "rain",
+  "seed": 2033,
+  "seconds": 141.2,
+  "steps": 30,
+  "cfg": 6.0,
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "vae": "madebyollin/sdxl-vae-fp16-fix",
+  "prompt": "Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. An old wooden and steel pier on black harbor water, rusted bollards, stacked crates, a small moored hover boat with peeling paint, teal LED lamp posts, a cargo drone hovering, rain streaks, teal reflections in the water. Elevated isometric three-quarter view from above, camera 30 degrees down, isometric orthographic projection, parallel lines, no vanishing point, isometric game art angle, high iso 3/4 view. Very dark low-key night. Grounded hand-painted 2D illustration of a believable futuristic cyberpunk city in the year 2090, real-world scale and proportions, old weathered concrete and brick mixed with chrome and carbon fiber panels, rusted metal, wet asphalt, grimy glass, thick black cable bundles, thin LED strip edges. Painterly brush texture in light and shadow, ink-and-wash, subtle thin dark outlines, film grain, deep navy, indigo and violet shadows, small neon magenta, pink and cyan accent lights only, quiet melancholic mood. No text, no logo. Far behind: huge dark mega-towers and arcologies with tiny lit windows, layered stacked city levels, an elevated maglev rail, small flying cars and drones with thin light trails, faint holographic ad panels without text, rain haze lit by neon. Rainy night, neon as key light, painted reflections on wet ground, rain streaks, darker cyan tint, more haze behind.",
+  "negative": "street level, eye level, ground level camera, low angle, one-point perspective, vanishing point, perspective camera, fisheye, wide angle, anime, manga, cartoon, chibi, cute, toy, miniature, diorama, low poly, flat vector, pastel, bright, daylight, orange floor, sunset glow, top-down view, map view, glossy 3D render, octane, unreal engine, plastic, clean white, text, letters, words, watermark, logo, brand, signature, border, frame, paper edge, white margin, cluttered, flat lighting, muddy colors, oversaturated, neon color fill",
+  "init": null,
+  "strength": null
+}

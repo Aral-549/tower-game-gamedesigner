@@ -1,0 +1,91 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: true pos (40.0, -0.001891, 23.0)
+side view: true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (8.72, 0.00026, 14.8)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (16.07906, -0.007473, -3.0)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (15.3, -0.000348, 16.32)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (4.0, -0.007484, 23.0)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\after_street.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (8.72, 0.00026, 14.8)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\room_noodle.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (16.07906, -0.007473, -3.0)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\room_shop.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (15.3, -0.007552, 16.32)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\room_apt.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: true pos (40.0, -0.001891, 23.0)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\tall_zone_seethrough.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: true pos (40.0, -0.001891, 23.0)
+side view: true
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\side_view.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+enter anim started: noodle
+tall zone at start: false pos (10.8, -0.0, 14.8)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\enter_anim_zoom.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+enter anim started: noodle
+tall zone at start: false pos (10.8, -0.0, 14.8)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\enter_anim_door.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: true pos (-30.0, -0.00348, 23.0)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\spot_west.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (4.0, -0.007484, -23.0)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\spot_north.png err=0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.348 - Forward+ - Using Device #0: Intel - Intel(R) Arc(TM) Graphics
+
+tall zones: 9 of 25 blocks + 2 edge strips (edge 120.0) tops [0.17, 0.16, 0.18, 0.08, 0.25, 0.18, 0.13, 0.0, 0.17, 0.2, 0.09, 0.09, 0.07, 0.09, 0.13, 0.0, 0.0, 0.07, 0.17, 0.11, 0.16, 0.11, 0.12, 0.07, 0.2]
+tall zone at start: false pos (20.0, 0.000174, 23.0)
+SHOT C:\Users\h3r0\.kiro\crew\workspace-member-gamedesigner\prototype\city_walk_godot\shots_v3\spot_close.png err=0
+v3c reshoot after_street args=--frames=90 --flicker=0 errors=0
+v3c reshoot room_noodle args=--enter=noodle --frames=90 --flicker=0 errors=0
+v3c reshoot room_shop args=--enter=shop --frames=90 --flicker=0 errors=0
+v3c reshoot room_apt args=--enter=apt --frames=90 --flicker=0 errors=0
+v3c reshoot enter_anim_door args=--enteranim=noodle --frames=70 --flicker=0 errors=0
