@@ -13,7 +13,7 @@ It hands fights to `combat_v1`, painting to the Kaggle jobs, and rooms to the ex
 - Keys: WASD / arrows move, Shift run, Space vault, E enter door.
 
 ## Outputs
-- New scene `snowy_anime_godot/living/living_city.tscn`. The project's main scene does not change.
+- New scene `snowy_anime_godot/living/living_city.tscn`. It is the project's main scene since 2026-12-31 (user: "make this as the main game").
 - A structured log line at each stage: city built, paint loaded, people placed, cars placed, FPS every 10 s.
 
 ## Behavior cases (input -> expected output)

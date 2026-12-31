@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 #include "paint.gdshaderinc"
 #include "mats.gdshaderinc"
+#include "ground.gdshaderinc"
 // The same city seen from a flying car (contract sky_lane_flight_v1), wearing the same painting as the street view.
 // The painting shows each house from one side only. Walls it never saw borrow from the same house's painted side;
 // what is still left (deep alleys) is drawn here in the painting's own colours.
@@ -330,7 +331,15 @@ void fragment() {
 	vec3 at = wp;
 	float got = 0.0;
 	bool wall = abs(n.y) < 0.5;
-	if (!water) {
+	bool sea_floor = wp.y < -1.55 && n.y > 0.7 && abs(COLOR.r - 0.55) > 0.02;
+	if (sea_floor || (water && wp.y < -1.2)) discard;      // living/ocean.gd draws the sea
+	bool ground = is_ground(wp, n, COLOR.a);
+	if (ground) {
+		col = ground_look(wp, fc, sd, (whole_at(wp, 1.1) * 2.0 + whole_at(wp + vec3(1.7, 0.0, 0.6), 1.1) + whole_at(wp + vec3(-1.7, 0.0, -0.6), 1.1) + whole_at(wp + vec3(0.6, 0.0, -1.7), 1.1) + whole_at(wp + vec3(-0.6, 0.0, 1.7), 1.1)) / 6.0, mpp);
+		if (seen(wp, n)) col = mix(col, whole_at(wp, mpp), 0.10);
+		got = 1.0;
+	}
+	if (!water && !ground) {
 		vec3 ex = vec3(cos(across), 0.0, -sin(across));
 		vec3 ez = vec3(sin(across), 0.0, cos(across));
 		vec3 side = abs(dot(n, ex)) > 0.7 ? ez : ex;
@@ -407,7 +416,7 @@ void fragment() {
 		}
 		if (show > 0.5) col = (got > 2.5 ? vec3(0.9, 0.7, 0.0) : got > 1.5 ? vec3(0.1, 0.2, 1.0) : (got > 0.5 ? vec3(0.0, 0.8, 0.1) : vec3(1.0, 0.0, 0.0))) * (0.3 + lum(col));
 	}
-	if (n.y > 0.7 && !glow && show < 0.5) {
+	if (n.y > 0.7 && !glow && !water && show < 0.5) {
 		// moonlight: a broken silver path on ice and water, a thin sheen on snow, always toward the moon
 		const vec3 MD = vec3(0.6187, 0.3593, -0.6986);
 		vec3 vd = normalize(CAMERA_POSITION_WORLD - wp);
@@ -415,7 +424,7 @@ void fragment() {
 		vec3 hn = normalize(vec3(rip.x * 0.22, 1.0, rip.y * 0.22));
 		float sp = max(dot(normalize(vd + MD), hn), 0.0);
 		bool sea = water || wp.y < -0.5;
-		col += vec3(0.62, 0.68, 0.80) * (sea ? pow(sp, 130.0) * 0.75 : pow(sp, 24.0) * 0.16 * (0.3 + lum(col)));
+		col += vec3(0.62, 0.68, 0.80) * (sea ? pow(sp, 130.0) * 0.35 : pow(sp, 24.0) * 0.08 * (0.3 + lum(col)));
 	}
 	if (!glow) col += headlights(wp, n) * (0.10 + 0.9 * lum(col));
 	// neon mist lies low over the streets

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 #include "paint.gdshaderinc"
 #include "mats.gdshaderinc"
+#include "ground.gdshaderinc"
 // COLOR.rgb = the plain colour of the hidden 3D, COLOR.a: 0 plain, 0.2 water, 0.5 snow, 1 glowing (windows, signs)
 uniform sampler2D front : filter_nearest, repeat_disable;   // nearest-surface distance, no hole
 uniform vec3 hero;
@@ -10,16 +11,23 @@ uniform float hole_r = 4.2;
 uniform float snow_lock = 0.6;       // how strongly real snow is laid over the paint
 varying vec3 wp;
 varying vec3 wn;
+varying vec4 fc;
+varying flat vec4 sd;
 varying float own;                   // 1 = this building has its own colour (COLOR.rgb)
 uniform float dye = 1.0;
 void vertex() {
 	if (COLOR.a > 0.3 && COLOR.a < 0.7) VERTEX.y += 0.03;      // snow lies on top of the roof, they must not share one height
+	else if (NORMAL.y > 0.9 && VERTEX.y < 0.4 && VERTEX.y > -1.2) VERTEX.y += fract(CUSTOM1.x * 37.7) * 0.02;      // crossing roads must not share one height either
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	own = CUSTOM1.z;
+	fc = CUSTOM0;
+	sd = CUSTOM1;
 }
 void fragment() {
 	vec3 n = wn;
+	if (wp.y < -1.55 && (n.y < 0.7 || abs(COLOR.r - 0.55) > 0.02)) discard;      // living/ocean.gd draws the sea
+	bool ground = is_ground(wp, n, COLOR.a);
 	bool snow = COLOR.a > 0.3 && COLOR.a < 0.7;
 	bool glow = COLOR.a >= 0.7;
 	float depth_here = dot(wp - hero, cam_back);
@@ -48,10 +56,11 @@ void fragment() {
 		if (own * dye > 0.5) {
 			col = dyed(col, COLOR.rgb);
 		}
-		if (up > 0.5 && !glow && COLOR.a < 0.1 && wp.y < 0.3) {      // asphalt grain on the streets
-			vec3 tx = clamp(mat_at(wp, vec3(0, 1, 0), 9.0, 0.0), 0.0, 1.8);
-			col *= mix(vec3(1.0), tx, 0.55);
-		}
+	}
+	if (ground) {
+		col = ground_look(wp, fc, sd, (paint_at(wp, 6.3) * 2.0 + paint_at(wp + vec3(1.7, 0.0, 0.6), 6.3) + paint_at(wp + vec3(-1.7, 0.0, -0.6), 6.3) + paint_at(wp + vec3(0.6, 0.0, -1.7), 6.3) + paint_at(wp + vec3(-0.6, 0.0, 1.7), 6.3)) / 6.0, max(length(fwidth(wp)) * 0.7, 0.0005));
+		if (!covered) col = mix(col, paint_at(wp, 0.0), 0.10);
+		snow = false;
 	}
 	if (snow && !covered) col = mix(col, col * vec3(0.66, 0.76, 0.98), smoothstep(0.30, 0.75, lum(col)));   // night snow, not paper white
 	if (snow && up > 0.0) {

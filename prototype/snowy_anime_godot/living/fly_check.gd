@@ -17,6 +17,8 @@ func run(game) -> void:
 	keys()
 	if g.args.has("flytour"):
 		await tour(float(g.args["flytour"]))
+	elif g.args.has("views"):
+		await views()
 	else:
 		await shots()
 	get_tree().quit()
@@ -50,6 +52,25 @@ func shots() -> void:
 	await wait(60)
 	await snap("f9_turn")
 	keys()
+## places to judge the ground and the sea from: name, x, height, z, looking toward x, z
+const VIEWS := [["g1_street", -40.0, 5.0, 112.0, 0.0, 60.0], ["g2_down", -30.0, 16.0, 95.0, 30.0, 40.0], ["g3_plaza", 40.0, 9.0, 40.0, 90.0, 0.0],
+	["i1_ice", 46.0, 7.0, 190.0, 60.0, 120.0], ["i2_ice", 30.0, 9.0, 178.0, 110.0, 176.0], ["s1_coast", 10.0, 11.0, 205.0, 60.0, 500.0], ["s2_west", -215.0, 34.0, 60.0, -500.0, 100.0], ["s3_home", 40.0, 16.0, 215.0, 0.0, 60.0], ["s4_east", 215.0, 22.0, 60.0, 500.0, -100.0]]
+func views() -> void:
+	f._view_air()
+	f.swing = 1.0
+	for w in VIEWS:
+		f._put(Vector3(w[1], w[2], w[3]), atan2(w[4] - w[1], w[5] - w[3]))
+		f.landed = false
+		f.cam_yaw = f.yaw
+		await wait(70)
+		print(JSON.stringify({"stage": "view", "name": w[0], "at": [f.body.position.x, f.body.position.y, f.body.position.z]}))
+		await snap(w[0])
+	f._view_street(Vector3(20.0, 0.15, 158.0))          # the shore while walking
+	for k in 2:
+		g.player.position = g.city.nav_point(Vector3([20.0, 60.0][k], 0, [170.0, 150.0][k])) + Vector3(0, 0.1, 0)
+		g.look = g.player.position
+		await wait(60)
+		await snap("w%d_shore" % k)
 func tour(secs: float) -> void:
 	f._view_air()
 	f.reset_to_dock()

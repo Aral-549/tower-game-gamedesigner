@@ -42,8 +42,10 @@ If the user does not like the view, the train and the other lanes are redesigned
 | 16 | the same house seen from the street and from the car (user 2026-12-31: "texture is not same") | same painting on it: same wall colour, windows, signs and snow. Replaces the earlier code-drawn colours and patterns | sides the painter never saw borrow from the same house's painted side, then from a fully painted wall elsewhere |
 | 17 | look down while flying | streets, ground and roofs show the painting; parts hidden behind houses take the next clear piece or its tone; ground snow reads as snow | |
 | 18 | any flying car | two colours: hull and pods; the player's car is white and copper | |
-| 19 | look at the moon | a painted moon that fits the city: four flat cool tones, soft brush edges, one violet shadow side, two flat rings of light, clouds in front of it | user rejected the photo-real one ("way too realistic", 2026-12-31) |
+| 19 | look at the moon | a painted moon that fits the city: four flat cool tones, soft brush edges, one violet shadow side, two flat rings of light, a drifting cloud bank hides its lower half, the top always stays visible; dimmer than the neon and lit windows | user: "still too bright", "cover it with clouds and leave it partly visible"; also rejected the photo-real one ("way too realistic", 2026-12-31) |
 | 20 | look closely at any wall while hovering | no dotted or flickering patches between painted and borrowed parts | |
+| 21 | look at the ground, walking or flying (user 2026-12-31: "ground doesnt have any good looking texture") | the same drawn ground in both views: road plates with joints, drains, cracks, light strips and snow banks; cobbles between layered snow drifts; neon-coloured puddles. Replaces the painted ground of case 17 | walls and roofs keep the painting |
+| 22 | fly past the last houses, any side | an anime-style winter sea to a clear horizon: flat blue tones, swell, foam lines, a snowy ice shelf at the shore, rounded drifting ice in dark blue-violet with teal water round it and neon rims (user: the first pale cracked plates looked ugly), neon streaks near the city, icebergs, light buoys; the car may fly about 70 m out before it turns back | landing on water stays refused |
 
 ## Edge cases that must be covered
 - E while in the air: nothing happens except a short "land first" hint.

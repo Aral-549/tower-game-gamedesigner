@@ -16,7 +16,7 @@ const PAD_Y := 44.8
 const PAD_R := 6.4
 const HOVER := 2.5                 # closest it flies over anything it is not allowed to land on
 const TOP_Y := 92.0
-const EDGE := 34.0                 # metres before the map edge where the car starts to turn back
+const EDGE := -72.0                # negative: this far out over the sea, past the map edge, is where the car starts to turn back
 const COLOR := Color(0.86, 0.84, 0.80)
 
 var g                              # living_city
@@ -192,6 +192,8 @@ func _looks() -> void:
 ## One picture of the whole city from the painter's place: how near the nearest surface is at every point.
 ## With it a wall knows whether the painting really shows it, or the house in front of it.
 func bake_paint() -> void:
+	if DisplayServer.get_name() == "headless":      # tests without a screen: there is nothing to draw
+		return
 	var t0 := Time.get_ticks_msec()
 	var m: Dictionary = g.paint.meta
 	var vp := SubViewport.new()
@@ -590,7 +592,8 @@ func _view_air() -> void:
 	g.cam.environment = env_air
 	g.cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 	g.cam.near = 0.15
-	g.cam.far = 620.0
+	g.cam.far = 3600.0
+	g.ocean.mat.set_shader_parameter("air", 1.0)
 	g.front_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	g.snow_rect.visible = false
 	g.player.visible = false
@@ -616,6 +619,7 @@ func _view_street(at: Vector3) -> void:
 	for n in g.city.still_skiffs:
 		n.visible = true
 	g.toon.set_shader_parameter("air", 0.0)
+	g.ocean.mat.set_shader_parameter("air", 0.0)
 	g.cam.environment = env_street
 	g.snow_rect.visible = true
 	g.player.visible = true
@@ -762,7 +766,7 @@ func tick(dt: float) -> void:
 			vy = real.y
 	_cars()
 	_ring_check(p)
-	var lim := Vector3(clampf(body.position.x, CW.X0 + 4.0, CW.X1 - 4.0), clampf(body.position.y, 0.2, TOP_Y + 4.0), clampf(body.position.z, CW.Z0 + 4.0, CW.Z1 - 4.0))
+	var lim := Vector3(clampf(body.position.x, CW.X0 + EDGE - 26.0, CW.X1 - EDGE + 26.0), clampf(body.position.y, 0.2, TOP_Y + 4.0), clampf(body.position.z, CW.Z0 + EDGE - 26.0, CW.Z1 - EDGE + 26.0))
 	if not body.position.is_finite():
 		reset_to_dock()
 	elif lim != body.position:

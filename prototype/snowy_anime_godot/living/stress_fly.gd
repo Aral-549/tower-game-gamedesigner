@@ -125,7 +125,7 @@ func random_flight(n: int) -> void:
 		if not p2.is_finite(): c["nan"] += 1
 		if p2.distance_to(last) > 1.2: c["jump"] += 1
 		if g.city.in_building(p2 + Vector3(0, 0.7, 0), -0.25): c["in_building"] += 1
-		if p2.x < CityWorld.X0 + 3.9 or p2.x > CityWorld.X1 - 3.9 or p2.z < CityWorld.Z0 + 3.9 or p2.z > CityWorld.Z1 - 3.9: c["outside"] += 1
+		if p2.x < CityWorld.X0 + f.EDGE - 26.1 or p2.x > CityWorld.X1 - f.EDGE + 26.1 or p2.z < CityWorld.Z0 + f.EDGE - 26.1 or p2.z > CityWorld.Z1 - f.EDGE + 26.1: c["outside"] += 1
 		if p2.y > 97.0: c["too_high"] += 1
 		if p2.y < 0.15: c["below_floor"] += 1
 		last = p2

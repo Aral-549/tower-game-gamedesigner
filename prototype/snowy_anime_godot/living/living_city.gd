@@ -24,6 +24,7 @@ var traffic
 var mgr
 var player                           # rc_npc.gd reads this name
 var paint
+var ocean
 var fly                              # the flying car (contract sky_lane_flight_v1)
 var cam: Camera3D
 var front_vp: SubViewport
@@ -130,6 +131,9 @@ func _ready() -> void:
 	add_child(fly)
 	fly.setup(self)
 	await fly.bake_paint()
+	ocean = preload("res://living/ocean.gd").new()
+	add_child(ocean)
+	ocean.setup(paint, toon)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)

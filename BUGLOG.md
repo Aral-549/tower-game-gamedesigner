@@ -113,3 +113,10 @@
 - **Stage/module:** `living/air.gdshader` `seen()`, `living/fly.gd` `bake_paint()`
 - **Regression case added:** none yet; `contracts/sky_lane_flight_v1.md` case 20 describes it
 - **Status:** open (fixed in code; a few dots remain on one ledge; golden case missing)
+
+## 2026-12-31 — City never finishes loading without a screen
+- **Symptom:** `stress_fly.gd` with `--headless` hung after "fly_ready"
+- **Root cause:** `bake_paint()` waited for a drawn frame, which never comes in headless mode
+- **Stage/module:** `living/fly.gd` `bake_paint()`
+- **Regression case added:** none yet; any headless run of `living/stress_fly.gd` shows it
+- **Status:** open (fixed in code; golden case missing)
