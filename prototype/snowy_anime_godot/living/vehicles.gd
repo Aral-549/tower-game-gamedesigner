@@ -66,6 +66,8 @@ static func car_mesh(color: Color) -> ArrayMesh:
 	var kind := int(absf(color.r * 97.0 + color.g * 31.0 + color.b * 13.0)) % 3
 	var body := _paint(color)
 	var low := Color(body.r * 0.62, body.g * 0.62, body.b * 0.70, 0.0)
+	# second colour, 137.5 degrees round the wheel from the first; white and black cars get his copper
+	var two := _paint(Color(0.86, 0.42, 0.14) if color.s < 0.3 else Color.from_hsv(fposmod(color.h + 0.381966, 1.0), color.s * 0.85, clampf(color.v, 0.45, 0.85)))
 	var dark := Color(0.13, 0.14, 0.21, 0.0)
 	var glass := Color(0.10, 0.26, 0.38, 0.0)
 	var amber := Color(1.0, 0.56, 0.18, 1.0)
@@ -79,18 +81,18 @@ static func car_mesh(color: Color) -> ArrayMesh:
 	b.code = M.GLASS
 	b.loft([[-1.15, 0.46, 0.90, 1.06, 0.12], [-0.55, 0.56, 0.90, 1.40, 0.20], [0.35, 0.54, 0.86, 1.36, 0.20], [1.25, 0.34, 0.72, 0.84, 0.10]], glass)
 	b.code = M.code(M.HULL, 0.75)
-	b.loft([[-1.2, 0.30, 1.02, 1.20, 0.08], [-0.60, 0.36, 1.32, 1.46, 0.10], [-0.25, 0.34, 1.33, 1.45, 0.10]], body)
+	b.loft([[-1.2, 0.30, 1.02, 1.20, 0.08], [-0.60, 0.36, 1.32, 1.46, 0.10], [-0.25, 0.34, 1.33, 1.45, 0.10]], two)
 	for sx in [-1.0, 1.0]:
 		var x: float = sx * 1.10
 		if kind == 2:              # four round lifters
 			for z in [-1.25, 0.95]:
 				b.code = M.code(M.HULL, 0.75)
-				b.loft([[z - 0.62, 0.20, 0.22, 0.52, 0.05], [z - 0.34, 0.44, 0.16, 0.60, 0.10], [z + 0.34, 0.44, 0.16, 0.60, 0.10], [z + 0.62, 0.20, 0.22, 0.52, 0.05]], low, sx * 1.12)
+				b.loft([[z - 0.62, 0.20, 0.22, 0.52, 0.05], [z - 0.34, 0.44, 0.16, 0.60, 0.10], [z + 0.34, 0.44, 0.16, 0.60, 0.10], [z + 0.62, 0.20, 0.22, 0.52, 0.05]], two, sx * 1.12)
 				b.box(Vector3(sx * 1.12, 0.12, z), Vector3(0.62, 0.07, 0.78), jet)
 				b.code = M.code(M.MACHINE, 0.95)
 				b.box(Vector3(sx * 1.12, 0.62, z), Vector3(0.40, 0.05, 0.46), dark)
 		else:                      # long side pods
-			b.loft([[-2.0, 0.17, 0.30, 0.66, 0.06], [-1.6, 0.27, 0.20, 0.76, 0.10], [0.1, 0.27, 0.18, 0.72, 0.10], [0.75, 0.13, 0.28, 0.56, 0.06]], low, x)
+			b.loft([[-2.0, 0.17, 0.30, 0.66, 0.06], [-1.6, 0.27, 0.20, 0.76, 0.10], [0.1, 0.27, 0.18, 0.72, 0.10], [0.75, 0.13, 0.28, 0.56, 0.06]], two, x)
 			b.box(Vector3(x, 0.14, -0.75), Vector3(0.36, 0.07, 1.5), jet)
 			b.box(Vector3(x + sx * 0.27, 0.46, -0.6), Vector3(0.05, 0.09, 1.25), amber)
 		b.box(Vector3(x, 0.47, -2.03), Vector3(0.26, 0.20, 0.10), jet)
@@ -98,7 +100,7 @@ static func car_mesh(color: Color) -> ArrayMesh:
 		b.box(Vector3(sx * 0.38, 0.74, -2.14), Vector3(0.34, 0.09, 0.08), Color(1.0, 0.14, 0.22, 1.0))
 		b.box(Vector3(sx * 0.55, -0.16, 0.0), Vector3(0.08, 0.12, 2.0), dark)      # landing skids
 		if kind != 2:
-			b.loft([[-2.25, 0.03, 0.90, 1.42, 0.0], [-1.45, 0.03, 0.90, 1.02, 0.0]], body, sx * 0.62)
+			b.loft([[-2.25, 0.03, 0.90, 1.42, 0.0], [-1.45, 0.03, 0.90, 1.02, 0.0]], two, sx * 0.62)
 	if kind == 1:                  # taxi sign
 		b.box(Vector3(0, 1.55, -0.45), Vector3(0.5, 0.15, 0.22), amber)
 	_cache[color] = b.mesh()

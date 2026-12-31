@@ -173,12 +173,15 @@ func _looks() -> void:
 	env_air.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
 	env_air.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env_air.fog_enabled = true
-	env_air.fog_light_color = Color(0.10, 0.10, 0.22)
+	env_air.fog_light_color = Color(0.055, 0.080, 0.21)
 	env_air.fog_light_energy = 1.0
-	env_air.fog_density = 0.0078
+	env_air.fog_density = 0.0060
 	env_air.fog_sky_affect = 0.0
 	env_air.glow_intensity = 0.75
-	env_air.glow_bloom = 0.05
+	env_air.glow_bloom = 0.02
+	env_air.adjustment_enabled = true
+	env_air.adjustment_contrast = 1.14
+	env_air.adjustment_saturation = 1.10
 
 func _effects() -> void:
 	flake_mat = ShaderMaterial.new()

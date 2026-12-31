@@ -174,6 +174,9 @@ func _block(mi: Node3D) -> Node3D:
 
 ## Fibonacci colouring: hue number k is k golden angles (137.5 degrees) round the wheel, so no two are close.
 ## A building takes the hue furthest from its neighbours'. Strength follows 8 : 3 : 2 = calm : clear : bold.
+const MOOD := {"amber_midtown": Color(0.80, 0.56, 0.24), "dead_queens_frozen_bay": Color(0.16, 0.50, 0.58),
+	"upper_terraces": Color(0.66, 0.36, 0.52), "tower_core": Color(0.42, 0.34, 0.70)}
+var zones := {}                      # building -> district
 func _dye(items: Array) -> Dictionary:
 	const HUES := 13
 	const NEAR := 26.0
@@ -187,17 +190,19 @@ func _dye(items: Array) -> Dictionary:
 		if not it[4] or g == null or out.has(g) or _in_skiff(it[0]):
 			continue
 		var at := Vector2(g.global_position.x, g.global_position.z)
-		if not CityWorld.area_at(at.x, at.y) in ["rust_brooklyn", "steam_seam"]:
-			continue
+		var zone := CityWorld.area_at(at.x, at.y)
+		var close := []                   # [hue, distance] of the coloured buildings around it
+		for d in done:
+			var far: float = at.distance_to(d[0])
+			if far < NEAR:
+				close.append([d[1], far])
 		var best := 0
 		var best_s := -1e9
 		for k in HUES:
 			var h := fposmod(0.03 + k * 0.381966, 1.0)
 			var gap := 0.5
-			for d in done:
-				var far: float = at.distance_to(d[0])
-				if far < NEAR:
-					gap = minf(gap, absf(fposmod(h - float(d[1]) + 0.5, 1.0) - 0.5) + far / NEAR * 0.12)
+			for d in close:
+				gap = minf(gap, absf(fposmod(h - float(d[0]) + 0.5, 1.0) - 0.5) + float(d[1]) / NEAR * 0.12)
 			var s: float = gap - float(used[k]) * 0.03
 			if s > best_s:
 				best_s = s
@@ -210,7 +215,11 @@ func _dye(items: Array) -> Dictionary:
 		var val := 0.52 if i < 8 else (0.60 if i < 11 else 0.66)
 		if hue > 0.22 and hue < 0.42:             # plain green looks like a toy: greyer
 			sat *= 0.65
-		out[g] = Color.from_hsv(hue, sat, val)
+		var c := Color.from_hsv(hue, sat, val)
+		if MOOD.has(zone):                        # every district keeps its own mood under the many colours
+			c = c.lerp(MOOD[zone], 0.38)
+		out[g] = c
+		zones[g] = zone
 	print(JSON.stringify({"stage": "dye", "buildings": out.size(), "hues_used": used}))
 	return out
 
@@ -263,11 +272,11 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 				var e := sm.emission
 				col = Color(e.r, e.g, e.b, clampf(sm.emission_energy_multiplier * 0.45, 0.0, 0.9))
 		var own := 0.0
-		if p and not sm.emission_enabled and col.a < 0.1 and dye.has(_block(mi)) and not Color(col, 1.0).is_equal_approx(CW.METAL) and not Color(col, 1.0).is_equal_approx(CW.IVORY):
+		if p and not sm.emission_enabled and col.a < 0.1 and dye.has(_block(mi)) and not Color(col, 1.0).is_equal_approx(CW.METAL) and not Color(col, 1.0).is_equal_approx(CW.PINE) and not (Color(col, 1.0).is_equal_approx(CW.IVORY) and not MOOD.has(zones[_block(mi)])):
 			var dc: Color = dye[_block(mi)]
 			var tone := clampf(col.get_luminance() / 0.42, 0.75, 1.15)           # its darker parts stay darker
 			col = Color(dc.r * tone, dc.g * tone, dc.b * tone, 0.0)
-			own = 1.0
+			own = 0.4 if MOOD.has(zones[_block(mi)]) else 1.0      # 0.4: only from the air; the street painting there keeps its own colours
 		if not p and mesh is BoxMesh and is_equal_approx(maxf(mesh.size.x, mesh.size.z), 4.6):      # the bus stop's loose light bar
 			kill.append(mi)
 			continue

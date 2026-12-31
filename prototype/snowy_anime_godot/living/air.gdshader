@@ -36,10 +36,15 @@ vec3 snow_col(vec3 p, vec3 nz) {
 	float drift = vnoise(p.xz * 0.5 + p.y) * 0.6 + vnoise(p.xz * 2.0) * 0.4;
 	return mix(vec3(0.27, 0.37, 0.62), vec3(0.66, 0.78, 0.98), smoothstep(0.2, 0.7, drift)) + nz * 0.07;      // must read as white snow at night; neon only tints it
 }
+vec3 golden_turn(vec3 c) {      // the same colour turned 137.5 degrees round the wheel: the building's second colour
+	const float C = -0.7373; const float S = 0.6756;
+	const vec3 K = vec3(0.57735);
+	return max(c * C + cross(K, c) * S + K * dot(K, c) * (1.0 - C), vec3(0.004));
+}
 void fragment() {
 	vec3 n = normalize(wn);
 	vec3 base = pow(COLOR.rgb, vec3(1.6)) * vec3(0.50, 0.55, 0.92) * 0.42;
-	if (sd.z > 0.5) base = pow(COLOR.rgb, vec3(1.9)) * vec3(0.80, 0.76, 0.92) * 0.95;      // this building has its own colour
+	if (sd.z > 0.2) base = pow(COLOR.rgb, vec3(1.9)) * vec3(0.80, 0.76, 0.92) * 0.95;      // this building has its own colour
 	bool glow = COLOR.a >= 0.7;
 	bool water = COLOR.a > 0.15 && COLOR.a < 0.3;
 	vec3 nz = haze_at(wp);
@@ -100,14 +105,41 @@ void fragment() {
 			// street: dark ice with the neon lying in it, snow at the sides
 			vec3 tx = clamp(mat_at(wp, vec3(0, 1, 0), 9.0, 0.0), 0.0, 1.8);
 			float ice = smoothstep(0.35, 0.7, vnoise(wp.xz * vec2(0.35, 0.5)));
-			col = vec3(0.022, 0.030, 0.062) * tx + nz * (0.05 + 0.30 * ice);
-			col = mix(col, snow_col(wp, nz) * 0.85, smoothstep(0.36, 0.56, vnoise(wp.xz * 0.16 + 19.0) * 0.6 + vnoise(wp.xz * 0.7) * 0.4) * 0.9);
+			col = vec3(0.024, 0.032, 0.070) * tx * tx + nz * (0.04 + 0.34 * ice) * tx;
+			bool lane = sd.y > 0.5 && sd.y < 1.5 && fc.z > 6.0 && fc.w > 4.0 && fc.w < 10.0;
+			float drift = vnoise(wp.xz * 0.16 + 19.0) * 0.6 + vnoise(wp.xz * 0.7) * 0.4;
+			if (lane) {
+				// a road: wet and dark in the middle, a light strip set into each side, dashes on the wide ones, snow banks
+				bool wide = fc.w > 7.0;
+				float half_w = fc.w * 0.5;
+				float side = half_w - abs(fc.y);
+				vec3 lc = wide ? vec3(0.08, 0.72, 1.0) : vec3(1.0, 0.22, 0.58);
+				float strip = abs(side - 0.75);
+				float worn = smoothstep(0.25, 0.45, vnoise(vec2(fc.x * 0.35, 3.0 + sd.x * 50.0)));
+				float lp = max(px, 0.02);
+				col = mix(col, snow_col(wp, nz) * 0.85, smoothstep(0.62, 0.75, drift) * 0.55);
+				col += lc * 0.22 * exp(-strip * 1.3) * worn;
+				col = mix(col, lc * 1.15, smoothstep(0.09 + lp, 0.09 - lp, strip) * worn * min(1.0, 0.10 / lp));
+				if (wide) col = mix(col, vec3(1.0, 0.62, 0.22) * 0.9, smoothstep(0.08 + lp, 0.08 - lp, abs(fc.y)) * step(0.45, fract(fc.x / 4.0)) * min(1.0, 0.12 / lp));
+				col = mix(col, snow_col(wp, nz), smoothstep(0.55, 0.30, side + (drift - 0.5) * 0.5));
+			} else {
+				col = mix(col, snow_col(wp, nz) * 0.85, smoothstep(0.36, 0.56, drift) * 0.9);
+			}
 		} else {
 			vec3 tx = clamp(mat_at(wp, vec3(0, 1, 0), 10.0, 0.0), 0.0, 1.6);
-			col = snow_col(wp, nz) * mix(vec3(1.0), tx, 0.6);
+			col = snow_col(wp, nz) * mix(vec3(1.0), tx, 0.9);
+			if (wp.y < 1.0) {
+				// neon lies on the snow in big soft pools, blue shade between them
+				float pool = smoothstep(0.42, 0.72, vnoise(wp.xz * 0.055 + 41.0) * 0.7 + vnoise(wp.xz * 0.21) * 0.3);
+				col = mix(col * vec3(0.52, 0.64, 0.95), col * (vec3(0.72, 0.76, 0.90) + nz * 0.75), pool);
+			}
 			if (wp.y > 1.0) {
-				float bare = smoothstep(0.80, 0.86, vnoise(wp.xz * 0.7 + sd.x * 40.0));
-				col = mix(col, base * 1.2 * clamp(mat_at(wp, vec3(0, 1, 0), 1.0, 0.0), 0.0, 1.6), bare * 0.7);
+				float bare = smoothstep(0.50, 0.58, vnoise(wp.xz * 0.55 + sd.x * 40.0) * 0.8 + vnoise(wp.xz * 2.3) * 0.2);
+				vec3 roof = (sd.z > 0.2 && h1(sd.x * 71.0) > 0.5 ? golden_turn(base) : base) * 1.5 + vec3(0.010, 0.014, 0.034);
+				vec2 tile = abs(fract((fc.xy + 0.001) / 1.6) - 0.5);                      // roof plates
+				roof *= 1.0 - 0.55 * smoothstep(0.46 - px * 0.6, 0.49, max(tile.x, tile.y)) * smoothstep(0.5, 0.1, px);
+				vec3 rt = clamp(mat_at(wp, vec3(0, 1, 0), 1.0, 0.0), 0.0, 1.8);
+				col = mix(col, roof * rt * rt + nz * 0.04, bare * 0.95);
 			}
 			if (sd.y > 0.5 && sd.y < 1.5 && fc.z > 1.0) {
 				float e = min(fc.z * 0.5 - abs(fc.x), fc.w * 0.5 - abs(fc.y));
@@ -123,7 +155,26 @@ void fragment() {
 		bool face = sd.y > 0.5 && W > 0.05;
 		vec3 q = face ? vec3(fc.xy, 0.0) + vec3(floor(sd.x * 91.0), 0.0, 0.0) : vec3((wp.x - wp.z) * 0.7071, wp.y, 0.0);
 		vec3 tx = clamp(mat_at(q, vec3(0, 0, 1), des == 0 ? 7.0 : (des == 1 ? 8.0 : (des == 2 ? 1.0 : 0.0)), 0.0), 0.15, 1.8);
-		col = (base * 0.8 + vec3(0.012, 0.016, 0.040)) * tx * cel;
+		vec3 skin = base;
+		if (face && sd.z > 0.2 && W > 2.6 && H > 3.2) {
+			// painted pattern in the second colour: base band, slanted sweep, centre stripe or plates
+			vec3 two = golden_turn(base) * 1.15;
+			float pat = h1(sd.x * 311.0 + 4.0);
+			float edge = max(px, 0.01);
+			float m = 0.0;
+			if (pat < 0.30) m = smoothstep(edge, -edge, fc.y - min(H * 0.22, 4.5));
+			else if (pat < 0.55) m = smoothstep(edge, -edge, abs(fc.x * 0.8 + (fc.y - H * 0.5) * 0.6) - min(W, H) * 0.16);
+			else if (pat < 0.78) m = smoothstep(edge, -edge, abs(fc.x) - W * 0.14);
+			else m = step(0.62, hash2(floor(vec2(fc.x, fc.y) / vec2(2.7, 2.9)) + floor(sd.x * 331.0)));
+			skin = mix(base, two, m * 0.9);
+			// plate seams, and dirt that ran down from every ledge
+			vec2 sm = abs(fract(vec2(fc.x + W * 0.5, fc.y) / vec2(1.35, 1.45)) - 0.5);
+			skin *= 1.0 - 0.5 * smoothstep(0.47 - edge * 0.6, 0.495, max(sm.x, sm.y)) * smoothstep(0.35, 0.08, px);
+			float run = vnoise(vec2(fc.x * 2.6 + sd.x * 90.0, fc.y * 0.16)) * 0.65 + vnoise(vec2(fc.x * 7.0, fc.y * 0.4)) * 0.35;
+			skin = mix(skin, skin * vec3(0.38, 0.33, 0.36), smoothstep(0.52, 0.80, run) * 0.8 * smoothstep(0.30, 0.06, px));
+		}
+		tx = mix(tx, tx * tx, 0.7 * smoothstep(0.20, 0.04, px));                                        // stronger grain
+		col = (skin * 1.05 + vec3(0.008, 0.011, 0.028)) * tx * cel;
 		col += nz * 0.20 * exp(-max(wp.y, 0.0) / 9.0) * tx;                // street light climbing the wall
 		if (face) {
 			px = max(length(fwidth(fc.xy)) * 0.7, 0.0005);
@@ -243,6 +294,6 @@ void fragment() {
 	if (!glow) col += headlights(wp, n) * (0.10 + 0.9 * lum(col));
 	// neon mist lies low over the streets
 	float mist = exp(-max(wp.y, 0.0) / 11.0) * (1.0 - exp(-dist * 0.011));
-	col = mix(col, nz * 0.34 + vec3(0.03, 0.03, 0.09), mist * 0.40);
+	col = mix(col, nz * 0.34 + vec3(0.03, 0.03, 0.09), mist * 0.24);
 	ALBEDO = col;
 }
