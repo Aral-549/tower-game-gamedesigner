@@ -37,6 +37,8 @@ It hands fights to `combat_v1`, painting to the Kaggle jobs, and rooms to the ex
 | 16 | Moth near a person, wall or snow | warm light on the side that faces Moth, shadow points away from Moth; Moth never passes through a wall | Moth trails a walking hero, circles a standing one |
 | 17 | stand next to painted neon | its colour falls on people and dark walls near it; white snow and grey walls give no light | |
 | 18 | snow on people and cars | on heads and shoulders only; flying cars stay almost clean | |
+| 19 | any street or roof in Rust Brooklyn | no level lines across it; real edges, signs and windows stay sharp | user asked 2026-12-31 |
+| 20 | any two neighbouring buildings | clearly different wall colours: golden-angle hues (137.5 degrees), calm : clear : bold = 8 : 3 : 2; the same colour from the street and from the air | user asked 2026-12-31 |
 
 ## Edge cases that must be covered
 - Paint cell missing: plain guide shows, no crash, one log line.

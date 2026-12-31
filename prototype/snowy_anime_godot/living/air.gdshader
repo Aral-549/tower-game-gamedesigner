@@ -39,6 +39,7 @@ vec3 snow_col(vec3 p, vec3 nz) {
 void fragment() {
 	vec3 n = normalize(wn);
 	vec3 base = pow(COLOR.rgb, vec3(1.6)) * vec3(0.50, 0.55, 0.92) * 0.42;
+	if (sd.z > 0.5) base = pow(COLOR.rgb, vec3(1.9)) * vec3(0.80, 0.76, 0.92) * 0.95;      // this building has its own colour
 	bool glow = COLOR.a >= 0.7;
 	bool water = COLOR.a > 0.15 && COLOR.a < 0.3;
 	vec3 nz = haze_at(wp);

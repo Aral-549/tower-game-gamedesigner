@@ -14,5 +14,7 @@ void vertex() {
 void fragment() {
 	float e = 1.0 - clamp((vd - near_d) / (far_d - near_d), 0.0, 1.0);
 	float d = e * 254.0;
-	ALBEDO = to_linear(vec3(floor(d) / 255.0, fract(d), 0.0));
+	vec3 c = vec3(floor(d) / 255.0, fract(d), 0.0);
+	// opengl3 saves the number as it is, vulkan bends it to screen brightness first. Bent numbers put level lines in the paint
+	ALBEDO = OUTPUT_IS_SRGB ? c : to_linear(c);
 }

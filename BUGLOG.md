@@ -99,3 +99,10 @@
 - **Stage/module:** `prototype/snowy_anime_godot/living/world.gdshader` (snow now lies 3 cm higher)
 - **Regression case added:** none yet; needed in `tests/golden/`
 - **Status:** open (code fixed, seen gone in pictures; golden case still needed)
+
+## 2026-12-31 — Level lines across painted streets and roofs
+- **Symptom:** straight pink, yellow and dark lines run level across streets, ice and roofs in the painted city
+- **Root cause:** `city/depth.gdshader` undid a brightness curve that opengl3 never applies, so the saved depth was bent: flat ground became level stairs, and the painter drew a line at each step
+- **Stage/module:** depth render (`tools/render_city.gd`) -> Kaggle paint. Shader now checks `OUTPUT_IS_SRGB`; read back correct in opengl3 and vulkan. The Rust Brooklyn paint was cleaned by `kaggle/remove_lines_v1.py`. `city/render*/tiles/d_*.png` are still the bent ones: render them again before the next painting
+- **Regression case added:** none yet; needed in `tests/golden/` (depth 100, 233.3 and 401 m must read back as 223.52, 155.80 and 70.61)
+- **Status:** open (code fixed; golden case, new depth tiles and the other districts' paint still to do)

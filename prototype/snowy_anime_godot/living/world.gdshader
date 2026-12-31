@@ -10,10 +10,13 @@ uniform float hole_r = 4.2;
 uniform float snow_lock = 0.6;       // how strongly real snow is laid over the paint
 varying vec3 wp;
 varying vec3 wn;
+varying float own;                   // 1 = this building has its own colour (COLOR.rgb)
+uniform float dye = 1.0;
 void vertex() {
 	if (COLOR.a > 0.3 && COLOR.a < 0.7) VERTEX.y += 0.03;      // snow lies on top of the roof, they must not share one height
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	own = CUSTOM1.z;
 }
 void fragment() {
 	vec3 n = wn;
@@ -42,6 +45,20 @@ void fragment() {
 		if (glow) col = COLOR.rgb;
 	} else {
 		col = paint_at(wp, 0.0);
+		if (own * dye > 0.5) {
+			// keep the brushwork's light and dark, change what colour the wall is; windows, neon and its glow keep theirs
+			float L = lum(col);
+			vec3 mine = pow(COLOR.rgb, vec3(1.9));
+			vec3 as_mine = mine / (lum(mine) + 0.02) * (L * 1.65 + 0.010);
+			float lit = smoothstep(0.16, 0.34, L);
+			float hi = max(col.r, max(col.g, col.b)); float lo = min(col.r, min(col.g, col.b));
+			float neon = smoothstep(0.10, 0.24, hi - lo) * step(col.r * 0.55, col.b);      // pink, violet, cyan glow on it
+			col = mix(col, as_mine, 0.85 * (1.0 - lit) * (1.0 - neon));
+		}
+		if (up > 0.5 && !glow && COLOR.a < 0.1 && wp.y < 0.3) {      // asphalt grain on the streets
+			vec3 tx = clamp(mat_at(wp, vec3(0, 1, 0), 9.0, 0.0), 0.0, 1.8);
+			col *= mix(vec3(1.0), tx, 0.55);
+		}
 	}
 	if (snow && !covered) col = mix(col, col * vec3(0.66, 0.76, 0.98), smoothstep(0.30, 0.75, lum(col)));   // night snow, not paper white
 	if (snow && up > 0.0) {

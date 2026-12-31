@@ -162,6 +162,58 @@ func _dome_body(xf: Transform3D, mesh: SphereMesh) -> void:
 	sb.transform = xf
 	add_child(sb)
 
+## the building a piece belongs to (null for streets, bridges and flying things)
+func _block(mi: Node3D) -> Node3D:
+	var top: Node3D = null
+	var n: Node = mi.get_parent()
+	while n is Node3D and n != self:
+		if (n as Node3D).global_position.length() > 0.5:
+			top = n
+		n = n.get_parent()
+	return top
+
+## Fibonacci colouring: hue number k is k golden angles (137.5 degrees) round the wheel, so no two are close.
+## A building takes the hue furthest from its neighbours'. Strength follows 8 : 3 : 2 = calm : clear : bold.
+func _dye(items: Array) -> Dictionary:
+	const HUES := 13
+	const NEAR := 26.0
+	var out := {}
+	var used := []
+	used.resize(HUES)
+	used.fill(0)
+	var done := []                   # [place, hue]
+	for it in items:
+		var g := _block(it[0])
+		if not it[4] or g == null or out.has(g) or _in_skiff(it[0]):
+			continue
+		var at := Vector2(g.global_position.x, g.global_position.z)
+		if not CityWorld.area_at(at.x, at.y) in ["rust_brooklyn", "steam_seam"]:
+			continue
+		var best := 0
+		var best_s := -1e9
+		for k in HUES:
+			var h := fposmod(0.03 + k * 0.381966, 1.0)
+			var gap := 0.5
+			for d in done:
+				var far: float = at.distance_to(d[0])
+				if far < NEAR:
+					gap = minf(gap, absf(fposmod(h - float(d[1]) + 0.5, 1.0) - 0.5) + far / NEAR * 0.12)
+			var s: float = gap - float(used[k]) * 0.03
+			if s > best_s:
+				best_s = s
+				best = k
+		used[best] += 1
+		var hue := fposmod(0.03 + best * 0.381966, 1.0)
+		done.append([at, hue])
+		var i := done.size() * 5 % 13             # spreads the three strengths evenly
+		var sat := 0.40 if i < 8 else (0.58 if i < 11 else 0.74)
+		var val := 0.52 if i < 8 else (0.60 if i < 11 else 0.66)
+		if hue > 0.22 and hue < 0.42:             # plain green looks like a toy: greyer
+			sat *= 0.65
+		out[g] = Color.from_hsv(hue, sat, val)
+	print(JSON.stringify({"stage": "dye", "buildings": out.size(), "hues_used": used}))
+	return out
+
 ## painted: material for what the painting shows. props: material for everything the simulation added.
 func merge_for_paint(painted: Material, props: Material, front_mat: Material) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
@@ -187,6 +239,7 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 			var mm0: MultiMesh = node.multimesh
 			for q in mm0.instance_count:
 				items.append([node, mm0.mesh, node.material_override, node.global_transform * mm0.get_instance_transform(q), false])
+	var dye := _dye(items)
 	var gone := {}
 	for it in items:
 		var mi: Node3D = it[0]
@@ -209,6 +262,12 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 			if sm.emission_enabled:
 				var e := sm.emission
 				col = Color(e.r, e.g, e.b, clampf(sm.emission_energy_multiplier * 0.45, 0.0, 0.9))
+		var own := 0.0
+		if p and not sm.emission_enabled and col.a < 0.1 and dye.has(_block(mi)) and not Color(col, 1.0).is_equal_approx(CW.METAL) and not Color(col, 1.0).is_equal_approx(CW.IVORY):
+			var dc: Color = dye[_block(mi)]
+			var tone := clampf(col.get_luminance() / 0.42, 0.75, 1.15)           # its darker parts stay darker
+			col = Color(dc.r * tone, dc.g * tone, dc.b * tone, 0.0)
+			own = 1.0
 		if not p and mesh is BoxMesh and is_equal_approx(maxf(mesh.size.x, mesh.size.z), 4.6):      # the bus stop's loose light bar
 			kill.append(mi)
 			continue
@@ -244,7 +303,7 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 				bk["c"].append(col)
 				if p:
 					bk["u"].append_array(_face(mesh, vs[q], ns[q] if has_n else Vector3.UP, uv[q] if uv != null and uv.size() == vs.size() else Vector2.ZERO))
-					bk["s"].append_array(PackedFloat32Array([face_seed, 1.0 if mesh is BoxMesh else (2.0 if mesh is CylinderMesh else 0.0), 0.0, 0.0]))
+					bk["s"].append_array(PackedFloat32Array([face_seed, 1.0 if mesh is BoxMesh else (2.0 if mesh is CylinderMesh else 0.0), own, 0.0]))
 				else:
 					var lp: Vector3 = (xf.basis.orthonormalized().inverse() * (bk["v"][-1] - xf.origin)) + Vector3(1, 0, 1) * fposmod(xf.origin.x * 0.37, 1.0)
 					bk["u"].append_array(PackedFloat32Array([lp.x, lp.y, lp.z, code]))
