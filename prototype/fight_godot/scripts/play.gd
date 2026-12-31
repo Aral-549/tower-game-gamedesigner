@@ -67,7 +67,7 @@ func _keys() -> Dictionary:
 func _auto() -> Dictionary:
 	var i := {dir=0, guard=false, attack=false, guard_press=false, attack_press=false, step=false, jump=false, two_taps=false, ability=randf() < 0.02, ability_next=randf() < 0.01}
 	var f := c.foe
-	if "--clumsy" in OS.get_cmdline_user_args(): i.dir = c.side() if c.gap() > 300.0 else 0; return i
+	if "--clumsy" in OS.get_cmdline_user_args(): i.dir = c.side() if c.gap() > 400.0 else 0; return i
 	if f.state == "attack" and f.t < Combat.FOE[f.move].startup:
 		var left: int = Combat.FOE[f.move].startup - f.t
 		match Combat.FOE[f.move].kind:
@@ -77,7 +77,7 @@ func _auto() -> Dictionary:
 			"grab": i.step = left == 4; i.dir = -c.side()
 	elif c.boy.state == "seize": i.attack_press = c.boy.t == 30
 	elif f.state in ["rest", "broken", "ready", "defend"]:
-		if c.gap() > 210.0: i.dir = c.side()
+		if c.gap() > 430.0: i.dir = c.side()
 		else: i.attack_press = c.frame % 2 == 0
 	return i
 
@@ -127,8 +127,8 @@ func _sync() -> void:
 		"seize": _grip()
 	if f.state in ["defend", "glint"] and bot.loop != "ward": bot.loop = "ward"
 	if f.state == "ready":
-		var walking := c.gap() > 490.0
-		var want := "walk" if walking and f.phase == 1 else ("fight" if f.phase == 1 else "wild")
+		var walking := c.her_gap() > 560.0
+		var want := "walk" if walking and f.phase == 1 else ("ward" if c.her_gap() < 520.0 else ("fight" if f.phase == 1 else "wild"))
 		if bot.loop != want: bot.loop = want
 
 func _show(e: Dictionary) -> void:
@@ -179,16 +179,16 @@ func _show(e: Dictionary) -> void:
 				if e.resting: act(bot, "m_hit", -1, 1.3)
 				var line: Dictionary = {light3=Vector2(1, -0.5), heavy=Vector2(1, 0.1), drop=Vector2(0.5, 1), rake=Vector2(1, -0.9), answer=Vector2(1, 0.35)}
 				if line.has(e.move) and c.dead == 0: add_fx("arc", bot.chest(), 0.75 if e.move in ["heavy", "drop"] else 0.5, line[e.move] * Vector2(b.face, 1), Color("#ffb070"))
-				impact(boy.tip(_fist(e.move)), Vector2(b.face, 0.2), 3 if e.move == "heavy" else (2 if e.move == "light3" else 1), bot)
+				impact(_contact(e.move), Vector2(b.face, 0.2), 3 if e.move == "heavy" else (2 if e.move == "light3" else 1), bot)
 			else: _boy_hit(e.move)
 		"guarded":
 			if e.by == "foe":
 				if f.state != "tell" and f.state != "attack":
 					match e.style:
-						"turn": act(bot, "m_turn", -1, 1.3)
-						"slide": act(bot, "m_slide", -1, 1.1); mist(bot, 0.9)
-						_: act(bot, "m_guard" if flip else "m_guard2", -1, 1.4); flip = not flip
-				impact(boy.tip(_fist(e.move)), Vector2(-b.face, -0.9 if e.style == "turn" else -0.3), 2 if e.move == "heavy" else 1, bot, clang)
+						"turn": _block("m_turn", e.move, 1.2)
+						"slide": _block("m_slide", e.move, 1.1); mist(bot, 0.9)
+						_: _block({light2="m_guard_high", light3="m_guard_low", drop="m_guard_low", rake="m_guard_low"}.get(e.move, "m_guard"), e.move, 1.2)
+				impact(_contact(e.move), Vector2(-b.face, -0.9 if e.style == "turn" else -0.3), 2 if e.move == "heavy" else 1, bot, clang)
 			else: act(boy, "guard_hit", -1, 1.4); impact(mid, Vector2(f.face, 0.2), 1, boy, Color("#c8d4e6")); mist(boy, 0.7)
 		"deflected":
 			if e.by == "foe": act(bot, "m_parry", -1, 1.2); act(boy, "hurt", -1, 1.6); impact(mid, Vector2(f.face, -0.5), 2, boy, RED)
@@ -205,6 +205,21 @@ func _show(e: Dictionary) -> void:
 		"memory_rise": _scene_revive(e)
 		"finisher": _scene_finish(e.last)
 		"defeated": if e.who == "boy": _scene_lost()
+
+## Her staff is on his fist in the very frame of the blow, and the freeze frame holds that picture.
+func _block(clip: String, move: String, spd: float) -> void:
+	var u := float(Combat.BOY[move].startup)
+	if boy.clip != "" and boy.keys.size() > 1: boy.f = maxf(boy.f, u); boy.apply(boy.at_frame(boy.f))
+	act(bot, clip, -1, spd); bot.f = bot.keys[1][0]
+	var p: Dictionary = bot.keys[1][2]; var fist := _contact(move)
+	var dx := clampf((fist.x - bot.staff_near(fist, p).x) * bot.facing, -110.0, 110.0)
+	for i in range(1, bot.keys.size()): bot.keys[i][2].x += dx * (1.0 if i < bot.keys.size() - 1 else 0.0)
+	bot.apply(bot.at_frame(bot.f))
+
+## The part of him that touches her: the elbow for the elbow, else a fist.
+func _contact(move: String) -> Vector2:
+	if move == "elbow" and c.dead == 0: return boy.global_transform * ((boy.solve(boy.cur).fore_j as Transform2D) * Vector2(0, -20))
+	return boy.tip(_fist(move))
 
 func _fist(move: String) -> String: return "fist" if move == "light1" or c.dead > 0 else "jfist"
 
@@ -490,7 +505,7 @@ func _mark() -> void:
 	elif c.boy.state == "seize" and c.boy.t >= Combat.SEIZE_FROM: u = 1.0 - float(c.boy.t - Combat.SEIZE_FROM) / (Combat.SEIZE_FOR - Combat.SEIZE_FROM)
 	else: return
 	var at := (_core() - cam.position) * cam.zoom.x + Vector2(640, 360)
-	var r := 20.0 + 46.0 * u; var red := Color("#ff2f45"); var near: bool = c.gap() < 380.0 or f.state != "broken"
+	var r := 20.0 + 46.0 * u; var red := Color("#ff2f45"); var near: bool = c.gap() < Combat.HOLD_FROM or f.state != "broken"
 	if not near: red.a = 0.45
 	for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var k: Vector2 = at + q * r

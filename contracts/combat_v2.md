@@ -71,6 +71,17 @@ Added while building (2026-12-31):
 - Her first life ends with the picture cut along a slant; behind it is her ward, where the second half is fought. Snow falls there too.
 - Used from the video: hanging cuts, flat figures, slice into another place, light on the floor. Left out: damage numbers, big columns of light, explosions.
 
+### F. Arm's length (user, 2026-12-31)
+Applies to every foe that carries a weapon. Distances are between the two body centres.
+| # | Input | Expected output |
+|---|-------|------------------|
+| 25 | he walks at her while she is not broken | he stops at 360: her staff is between them |
+| 26 | he attacks and she defends | his lunge stops where his fist meets the staff, not her body; she is drawn with the staff on the fist: high, middle or low |
+| 27 | he attacks into a real opening (she missed, was deflected or dodged) | his blow reaches her body, then she gives ground back to 360 |
+| 28 | he steps through her or drops on her | allowed; as soon as she is free she glides back to 360. At the edge of the arena he is moved instead |
+| 29 | her posture is full, or her health is 0 | she is broken: he may walk right up to her, and the deathblow is open within 460 |
+| 30 | her staff | exactly as long as she is tall without the crown; every blow lands at the distance the drawing shows |
+
 ### E. Arise
 | # | Input | Expected output | Notes |
 |---|-------|------------------|-------|

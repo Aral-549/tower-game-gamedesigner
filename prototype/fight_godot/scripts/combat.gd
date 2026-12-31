@@ -20,21 +20,26 @@ const STEADY := 0.55      # a boss takes only this share of any balance damage
 const BLOCKED := 0.45     # and of that, this share when she blocks on purpose
 const FOE_HP := 160.0
 const EDGE := 1250.0
+const WALL := 360.0       # arm's length: nobody walks past her staff while she stands
+const CLOSE := 130.0      # body to body, only when she is broken
+const STAFF := 150.0      # how far in front of her the staff is held
+const BODY := 45.0
+const HOLD_FROM := 460.0  # the deathblow starts from here
 const KINDS := ["normal", "thrust", "sweep", "grab"]
 const BOY := {
-	light1 = {startup=6, active=3, recovery=12, health=10.0, posture=8.0, reach=215.0, lunge=120.0},
-	light2 = {startup=7, active=3, recovery=13, health=10.0, posture=8.0, reach=215.0, lunge=100.0},
-	light3 = {startup=11, active=3, recovery=18, health=10.0, posture=8.0, reach=235.0, lunge=130.0},
-	elbow = {startup=9, active=3, recovery=16, health=12.0, posture=12.0, reach=225.0, lunge=360.0},
-	rake = {startup=7, active=3, recovery=16, health=8.0, posture=6.0, reach=240.0, lunge=0.0},
-	drop = {startup=2, active=4, recovery=24, health=18.0, posture=16.0, reach=240.0, lunge=0.0},
-	answer = {startup=5, active=3, recovery=16, health=14.0, posture=16.0, reach=250.0, lunge=150.0},
-	heavy = {startup=16, active=3, recovery=24, health=25.0, posture=25.0, reach=250.0, lunge=220.0},
+	light1 = {startup=6, active=3, recovery=12, health=10.0, posture=8.0, tip=250.0, lunge=170.0},
+	light2 = {startup=7, active=3, recovery=13, health=10.0, posture=8.0, tip=200.0, lunge=150.0},
+	light3 = {startup=11, active=3, recovery=18, health=10.0, posture=8.0, tip=290.0, lunge=170.0},
+	elbow = {startup=9, active=3, recovery=16, health=12.0, posture=12.0, tip=170.0, lunge=360.0},
+	rake = {startup=7, active=3, recovery=16, health=8.0, posture=6.0, tip=190.0, lunge=0.0},
+	drop = {startup=2, active=4, recovery=24, health=18.0, posture=16.0, tip=280.0, lunge=0.0},
+	answer = {startup=5, active=3, recovery=16, health=14.0, posture=16.0, tip=295.0, lunge=170.0},
+	heavy = {startup=16, active=3, recovery=24, health=25.0, posture=25.0, tip=350.0, lunge=240.0},
 }
 ## The arm. at = frame it works, till = frame he is free again.
 const ARM := {
 	hook = {heat=30.0, at=16, till=36, reach=950.0},
-	pulse = {heat=40.0, at=14, till=36, reach=360.0},
+	pulse = {heat=40.0, at=14, till=36, reach=480.0},
 	double = {heat=35.0, at=8, till=20, reach=0.0},
 }
 const ARMS := ["hook", "pulse", "double"]
@@ -43,18 +48,18 @@ const DEAD_FOR := 180
 const COOLING := 0.05
 ## stand = how close she comes; reach = how far the hit goes.
 const FOE := {
-	m_down = {kind="normal", damage=14.0, posture=14.0, startup=26, active=4, recovery=12, reach=460.0, stand=340.0, move=260.0},
-	m_up = {kind="normal", damage=12.0, posture=12.0, startup=24, active=4, recovery=10, reach=440.0, stand=340.0, move=140.0},
-	m_spin = {kind="normal", damage=16.0, posture=18.0, startup=28, active=4, recovery=12, reach=470.0, stand=340.0, move=220.0},
-	m_jab = {kind="normal", damage=9.0, posture=10.0, startup=22, active=3, recovery=9, reach=470.0, stand=340.0, move=140.0},
-	m_late = {kind="normal", damage=22.0, posture=26.0, startup=46, active=4, recovery=20, reach=460.0, stand=330.0, move=200.0},
-	m_leap = {kind="normal", damage=24.0, posture=30.0, startup=46, active=5, recovery=22, reach=470.0, stand=300.0, move=900.0},
-	m_thrust = {kind="thrust", damage=28.0, posture=0.0, startup=26, active=5, recovery=26, reach=560.0, stand=420.0, move=700.0},
-	m_sweep = {kind="sweep", damage=24.0, posture=0.0, startup=28, active=5, recovery=24, reach=500.0, stand=330.0, move=420.0},
-	m_hook = {kind="grab", damage=30.0, posture=0.0, startup=30, active=4, recovery=40, reach=430.0, stand=330.0, move=320.0},
-	m_kick = {kind="normal", damage=13.0, posture=14.0, startup=20, active=4, recovery=9, reach=370.0, stand=280.0, move=300.0},
-	m_heel = {kind="normal", damage=18.0, posture=20.0, startup=26, active=4, recovery=12, reach=350.0, stand=260.0, move=300.0},
-	m_whirl = {kind="normal", damage=15.0, posture=16.0, startup=30, active=4, recovery=12, reach=460.0, stand=330.0, move=320.0},
+	m_down = {kind="normal", damage=14.0, posture=14.0, startup=26, active=4, recovery=12, reach=640.0, stand=520.0, move=260.0},
+	m_up = {kind="normal", damage=12.0, posture=12.0, startup=24, active=4, recovery=10, reach=500.0, stand=420.0, move=140.0},
+	m_spin = {kind="normal", damage=16.0, posture=18.0, startup=28, active=4, recovery=12, reach=640.0, stand=520.0, move=220.0},
+	m_jab = {kind="normal", damage=9.0, posture=10.0, startup=22, active=3, recovery=9, reach=640.0, stand=530.0, move=140.0},
+	m_late = {kind="normal", damage=22.0, posture=26.0, startup=46, active=4, recovery=20, reach=640.0, stand=510.0, move=200.0},
+	m_leap = {kind="normal", damage=24.0, posture=30.0, startup=46, active=5, recovery=22, reach=640.0, stand=480.0, move=900.0},
+	m_thrust = {kind="thrust", damage=28.0, posture=0.0, startup=26, active=5, recovery=26, reach=700.0, stand=540.0, move=700.0},
+	m_sweep = {kind="sweep", damage=24.0, posture=0.0, startup=28, active=5, recovery=24, reach=650.0, stand=510.0, move=420.0},
+	m_hook = {kind="grab", damage=30.0, posture=0.0, startup=30, active=4, recovery=40, reach=600.0, stand=480.0, move=320.0},
+	m_kick = {kind="normal", damage=13.0, posture=14.0, startup=20, active=4, recovery=9, reach=430.0, stand=350.0, move=300.0},
+	m_heel = {kind="normal", damage=18.0, posture=20.0, startup=26, active=4, recovery=12, reach=420.0, stand=340.0, move=300.0},
+	m_whirl = {kind="normal", damage=15.0, posture=16.0, startup=30, active=4, recovery=12, reach=620.0, stand=480.0, move=320.0},
 }
 
 var boy := {}
@@ -83,6 +88,11 @@ func say(kind: String, more := {}) -> void:
 	if log_on: print(JSON.stringify(e))
 
 func gap() -> float: return absf(foe.x - boy.x)
+## She cannot answer a blow right now: broken, or caught in a real opening.
+func open_now() -> bool: return foe.state in ["broken", "seized"] or foe.state != "tell" and not _would_defend()
+## Where a blow of his should stop: fist on the staff, or fist on the body.
+func stop_at(m: Dictionary) -> float: return m.tip + (BODY if open_now() else STAFF)
+func wall() -> float: return CLOSE if foe.state in ["broken", "seized"] else WALL
 func side() -> int: return 1 if foe.x >= boy.x else -1
 ## Whom she sees: the copy, while it stands.
 func mark() -> float: return copy.x if copy.left > 0 else boy.x
@@ -143,7 +153,7 @@ func _arm_works() -> void:
 			say("pulse", {hit=got})
 		"hook":
 			var leaping: bool = f.state == "attack" and f.move == "m_leap"
-			b.hooked = gap() <= a.reach and gap() > 230.0 and not leaping
+			b.hooked = gap() <= a.reach and gap() > 380.0 and not leaping
 			say("hook", {hit=b.hooked})
 
 func _boy(i: Dictionary) -> void:
@@ -159,7 +169,7 @@ func _boy(i: Dictionary) -> void:
 			if b.t == a.at: _arm_works(); b.from = b.x
 			if b.move == "double" and b.t > a.at and b.t <= a.at + 10: b.x -= b.face * 27.0      # he slips out of his own copy
 			if b.move == "hook" and b.hooked and b.t > a.at and b.t <= a.at + 12:
-				b.x = lerpf(b.from, foe.x - b.face * 200.0, pow((b.t - a.at) / 12.0, 1.6))
+				b.x = lerpf(b.from, foe.x - b.face * 300.0, pow((b.t - a.at) / 12.0, 1.6))
 				if b.t == a.at + 12:
 					if foe.state in ["ready", "defend", "glint"]: foe.blocks = 0; foe.landed = false; foe.rest = 34; foe.queue = []; set_state(foe, "rest"); press(foe, 10.0)
 					set_state(b, "idle"); say("hook_in")
@@ -167,10 +177,12 @@ func _boy(i: Dictionary) -> void:
 		"attack":
 			var m: Dictionary = BOY[b.move]
 			if b.move == "rake" and b.t > m.startup and b.t <= m.startup + 10: b.x -= b.face * 15.0
-			if b.t <= m.startup and gap() > 170.0: b.x += b.face * minf(m.lunge / m.startup, gap() - 170.0)
+			if b.t <= m.startup:
+				var more := gap() - stop_at(m)
+				b.x += b.face * clampf(more, -4.0, m.lunge / m.startup)      # he also leans back when he is too near for this blow
 			if b.t >= m.startup + m.active:
 				if i.step or i.guard_press or i.jump: _free(i)
-				elif i.attack_press and foe.state == "broken" and gap() < 380.0: _take_hold()      # she broke during his combo
+				elif i.attack_press and foe.state == "broken" and gap() < HOLD_FROM: _take_hold()      # she broke during his combo
 				elif b.held >= HOLD and b.move != "heavy" and dead == 0: b.held = -999; _swing("heavy")
 				elif i.attack_press and b.move != "heavy" and b.t >= m.startup + m.active + 3: _swing(_flavour(i) if b.move != _flavour(i) and _flavour(i) != "" else ["light1", "light2", "light3"][b.chain % 3])
 				elif b.t >= m.startup + m.active + m.recovery: b.chain = 0; set_state(b, "idle")
@@ -179,7 +191,7 @@ func _boy(i: Dictionary) -> void:
 			if (foe.x - b.x) * b.dir > near or near < 0.0: b.x += b.dir * (32.0 if b.t <= 11 else 6.0)
 			if b.t >= STEP: b.face = side(); set_state(b, "idle")
 		"air":
-			if i.attack_press and foe.state == "broken" and gap() < 380.0: _seize("air"); return
+			if i.attack_press and foe.state == "broken" and gap() < HOLD_FROM: _seize("air"); return
 			if i.attack_press and not b.dive and b.y < -60.0: b.dive = true; b.vy = 21.0; b.face = side(); say("dive")
 			b.x += b.dir * (8.0 if not b.dive else 3.0); b.y += b.vy; b.vy += 0.95
 			if b.y >= 0.0 and b.dive: b.y = 0.0; b.dive = false; _swing("drop")
@@ -192,7 +204,7 @@ func _boy(i: Dictionary) -> void:
 		"two_taps":
 			if i.step or i.guard_press: _free(i)
 			elif b.t >= 60: b.hp = minf(b.hp + 15.0, b.max); set_state(b, "idle"); say("healed")
-	if not b.state in ["step", "air", "thrown"] and gap() < 130.0: b.x -= side() * minf(130.0 - gap(), 12.0)
+	if not b.state in ["step", "air", "thrown"] and gap() < CLOSE: b.x -= side() * minf(CLOSE - gap(), 12.0)
 	b.x = clampf(b.x, -EDGE, EDGE)
 
 func _free(i: Dictionary) -> void:
@@ -202,19 +214,19 @@ func _free(i: Dictionary) -> void:
 	elif i.guard_press or i.guard or (b.state == "guard" and frame - b.guard_at <= DEFLECT):
 		if b.state != "guard": b.face = side(); b.chain = 0; set_state(b, "guard"); say("guard")
 	elif i.attack_press:
-		if foe.state == "broken" and gap() < 380.0: _take_hold()
+		if foe.state == "broken" and gap() < HOLD_FROM: _take_hold()
 		else: b.chain = 0; _swing(_flavour(i) if _flavour(i) != "" else "light1")
 	elif i.get("ability", false) and dead == 0: _use(ARMS[arm])
 	elif i.two_taps: set_state(b, "two_taps"); say("taps")
 	else:
 		if b.state == "guard" or b.state == "attack" or b.state == "two_taps": set_state(b, "idle")
-		if i.dir != 0: b.run = i.dir; b.face = i.dir; b.x += i.dir * 10.0
+		if i.dir != 0: b.run = i.dir; b.face = i.dir; b.x += i.dir * (10.0 if i.dir != side() else clampf(gap() - wall(), 0.0, 10.0))
 		else: b.face = side()
 
 ## Direction and timing choose the blow: straight after a deflect, towards her, away from her.
 func _flavour(i: Dictionary) -> String:
 	if frame - boy.turned_at <= 22: return "answer"
-	if i.dir == side() and gap() > 260.0: return "elbow"
+	if i.dir == side() and gap() > 420.0: return "elbow"
 	if i.dir == -side(): return "rake"
 	return ""
 
@@ -264,8 +276,7 @@ func _foe() -> void:
 	match f.state:
 		"ready":
 			f.face = -her_side()
-			if her_gap() > 480.0: f.x += f.face * (5.0 if f.phase == 1 else 8.0)
-			elif her_gap() < 280.0: f.x -= f.face * 3.0
+			if her_gap() > 560.0: f.x += f.face * (5.0 if f.phase == 1 else 8.0)
 		"tell": if f.t >= TELL: f.face = -her_side(); set_state(f, "attack"); say("foe_swing", {move=f.move})
 		"attack":
 			var m: Dictionary = FOE[f.move]
@@ -280,12 +291,22 @@ func _foe() -> void:
 			if f.since >= LET_GO: f.blocks = 0; f.eager = true; set_state(f, "ready"); say("her_turn")
 		"glint": if f.t >= GLINT + PARRY: _answer()
 		"broken": if f.t >= BROKEN: f.post = 50.0; f.hp = maxf(f.hp, 30.0); _stand_down(); say("recovered")
+	_give_ground()
 	f.x = clampf(f.x, -EDGE, EDGE)
+
+## Case 28: free again and he is inside her staff, so she glides back out.
+func _give_ground() -> void:
+	var f := foe
+	if not (f.state in ["ready", "defend", "glint"] or f.state == "rest" and not open_now()): return
+	if boy.state in ["step", "air", "thrown"] or gap() >= WALL: return
+	var need := minf(WALL - gap(), 16.0); var way := float(side())
+	if absf(f.x + way * need) < EDGE: f.x += way * need
+	else: boy.x -= way * need
 
 func _boy_lands() -> bool:
 	if boy.state != "attack" or boy.spent: return false
 	var m: Dictionary = BOY[boy.move]
-	return boy.t >= m.startup and boy.t < m.startup + m.active and gap() <= m.reach and boy.face == side()
+	return boy.t >= m.startup and boy.t < m.startup + m.active and gap() <= stop_at(m) + 60.0 and boy.face == side()
 
 func _foe_lands() -> bool:
 	if foe.state != "attack" or foe.spent: return false

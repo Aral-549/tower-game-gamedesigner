@@ -10,6 +10,7 @@ const SPECS := {
 	p = {th=86.0, sh=76.0, sole=Vector2(-38, 60), arm_b=Vector2(36, -148), up_b=88.0, fo_b=112.0, tip_b=36.0, arm_j=Vector2(-26, -148), up_j=88.0, fo_j=112.0, tip_j=36.0, neck=Vector2(8, -184)},
 }
 const INNER := {hook=Vector2(-50, 190), foot=Vector2(0, -190), kick=Vector2(-30, -120)}
+const STAFF := 0.894          # her staff is drawn 726 long; this makes it 649, exactly her height
 const ORDER := {
 	b = ["up_b", "fore_b", "hand_b", "TAIL", "thigh_b", "shin_b", "foot_b", "thigh_f", "shin_f", "foot_f", "panel", "torso", "head", "collar", "up_j", "hand_j", "fore_j", "heat"],
 	m = ["SKIRT_b", "thigh_b", "foot_b", "shin_b", "up_b", "hand_b", "fore_b", "thigh_f", "foot_f", "shin_f", "SKIRT_f", "torso", "crown", "head", "crook_b", "crook_a", "crook_h", "up_j", "hand_j", "fore_j"],
@@ -161,7 +162,7 @@ func _fight() -> Dictionary:
 ## Guard up: the crook stands between them, she breathes behind it.
 func _ward() -> Dictionary:
 	var s := sin(floorf(clock / 4.0) * 4.0 * 0.1)
-	return Moves.pose("M_FIGHT", {t=2.0 + 1.5 * s, h=6.0, ja=Vector2(-80 - 2 * s, 0.72), ca=8.0 + 2.0 * s, g1=60.0, g2=-70.0, bt=Vector2(24, 26), ft=Vector2(-40, 44)})
+	return Moves.pose("M_FIGHT", {t=2.0 + 1.5 * s, h=6.0, ja=Vector2(-74 - 2 * s, 0.74), ca=6.0 + 2.0 * s, g1=-155.0, g2=20.0, bt=Vector2(24, 26), ft=Vector2(-40, 44)})
 
 func _wild() -> Dictionary:
 	var s := sin(floorf(clock / 3.0) * 3.0 * 0.15)
@@ -230,22 +231,22 @@ func solve(p: Dictionary) -> Dictionary:
 ## Two hands on one crook. ja = (direction, reach 0..1) of the near hand from its shoulder; the elbow is solved.
 ## The crook sits in that hand at grip g1 with angle ca, and the far hand slides to the nearest point it can hold.
 func _hold(q: Dictionary, o: Dictionary, low: float) -> void:
-	var p := q.duplicate()
+	var p := q.duplicate(); p.g1 = q.g1 * STAFF; p.g2 = q.g2 * STAFF
 	var full: float = spec.up_j + spec.fo_j
 	var sj: Vector2 = spec.arm_j.rotated(deg_to_rad(p.t)); var sb: Vector2 = spec.arm_b.rotated(deg_to_rad(p.t))
 	var hj := sj + _v(0, full * clampf(p.ja.y, 0.2, 0.995), p.ja.x)
 	# On the ground the crook may scrape the snow but never sink into it.
 	if p.air < 0.5 and absf(p.r) < 1.0:
 		for _i in 40:
-			var hook := maxf(_v(150.0 * p.cf, -340.0 - p.g1, p.ca).y, maxf(_v(84.0 * p.cf, -430.0 - p.g1, p.ca).y, _v(0, -400.0 - p.g1, p.ca).y))
-			var iron := _v(0, 284.0 - p.g1, p.ca).y
+			var hook := maxf(_v(134.0 * p.cf, -304.0 - p.g1, p.ca).y, maxf(_v(75.0 * p.cf, -384.0 - p.g1, p.ca).y, _v(0, -358.0 - p.g1, p.ca).y))
+			var iron := _v(0, 254.0 - p.g1, p.ca).y
 			if hj.y + hook > low + 16.0: p.ca -= 1.5 * signf(sin(deg_to_rad(p.ca)))
 			elif hj.y + iron > low + 6.0 and cos(deg_to_rad(p.ca)) > 0.0: p.g1 += 4.0
 			else: break
 	var axis := _v(0, 1, p.ca); var mid := hj - axis * float(p.g1)
 	var along: float = (sb - mid).dot(axis); var off := ((sb - mid) - axis * along).length()
 	var room := sqrt(maxf(full * full * 0.98 - off * off, 0.0))
-	var g2 := clampf(clampf(p.g2, along - room, along + room), -250.0, 260.0)
+	var g2 := clampf(clampf(p.g2, along - room, along + room), -224.0, 232.0)
 	if absf(g2 - p.g1) < 44.0: g2 = p.g1 + (44.0 if g2 >= p.g1 else -44.0)
 	var hb := (mid + axis * g2).lerp(sb + _v(0, full * clampf(p.ba.y, 0.2, 0.995), p.ba.x), p.fr)
 	for a in [["j", sj, hj, p.ca], ["b", sb, hb, null]]:
@@ -256,7 +257,7 @@ func _hold(q: Dictionary, o: Dictionary, low: float) -> void:
 		o["up_" + a[0]] = Transform2D(base, a[1]); o["fore_" + a[0]] = Transform2D(lo, el)
 		o["hand_" + a[0]] = Transform2D(deg_to_rad(p.ca) if a[0] == "j" or p.fr < 0.5 else lo, wr)
 	o.tip_fist = o.hand_b; o.tip_jfist = o.hand_j
-	var ck := Transform2D(deg_to_rad(p.ca), mid) * Transform2D(0.0, Vector2(p.cf, 1.0), 0.0, Vector2.ZERO)
+	var ck := Transform2D(deg_to_rad(p.ca), mid) * Transform2D(0.0, Vector2(p.cf, 1.0) * STAFF, 0.0, Vector2.ZERO)
 	o.crook_a = ck; o.crook_b = ck; o.crook_h = ck * _x(0, Vector2(0, -255))
 	o.tip_hook = ck * _x(0, Vector2(130, -400)); o.tip_foot = ck * _x(0, Vector2(0, 280))
 
@@ -282,6 +283,11 @@ func apply(p: Dictionary) -> void:
 		glow.modulate = Color(1.0, 0.1, 0.2, power * (0.26 + 0.08 * sin(clock * 0.2)))
 	else:
 		dress(parts.head, "p_head_" + p.mood)
+
+## The point of her staff nearest to a point in the world.
+func staff_near(at: Vector2, p: Dictionary) -> Vector2:
+	var k: Transform2D = global_transform * (solve(p).crook_a as Transform2D)
+	return Geometry2D.get_closest_point_to_segment(at, k * Vector2(0, -400), k * Vector2(0, 280))
 
 func core_at() -> Vector2: return glow.global_position
 func tip(which := "jfist") -> Vector2: return global_transform * solve(cur)["tip_" + which].origin

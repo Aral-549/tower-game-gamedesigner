@@ -84,3 +84,10 @@
 - **Stage/module:** `prototype/fight_godot/scripts/combat.gd`, posture and `_can_defend()`
 - **Regression case added:** none yet; needed in `tests/golden/` (combat_v2 cases 2b, 2c, 2d). Simulated again: 0 of 60.
 - **Status:** open (code fixed)
+
+## 2026-12-31 - Fight: he walked through her staff, and her staff was too long
+- **Symptom:** the boy stood against Matron's body while she was blocking; her staff looked taller than she is; big swings passed 300 to 400 px beyond him.
+- **Root cause:** his lunge stopped 170 px from her body whatever she was doing; the staff was drawn 726 long on a 649 tall body; the reach numbers in the rules were smaller than the drawn blows.
+- **Stage/module:** `prototype/fight_godot/scripts/combat.gd` (distances), `fighter.gd` `_hold()` (staff size)
+- **Regression case added:** none yet; needed in `tests/golden/` (combat_v2 cases 25 to 30)
+- **Status:** open (code fixed)
