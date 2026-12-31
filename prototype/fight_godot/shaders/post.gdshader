@@ -11,9 +11,14 @@ uniform float bars = 0.0;
 uniform float seed = 0.0;
 uniform float ground = 0.86;
 uniform float wet = 0.0;
+uniform float slices = 0.0;      // the picture slips sideways in bands, like damaged footage
 float h(float n) { return fract(sin(n * 91.345 + seed * 17.13) * 47453.55); }
 void fragment() {
 	vec2 uv = SCREEN_UV;
+	if (slices > 0.01) {
+		float band = floor(uv.y * 26.0 + h(3.0) * 5.0);
+		uv.x += (h(band) - 0.5) * step(0.55, h(band + 40.0)) * slices * 0.09;
+	}
 	vec2 d = (uv - focus) * split * 0.03;
 	vec3 c = vec3(texture(screen, uv + d).r, texture(screen, uv).g, texture(screen, uv - d).b);
 	float dn = uv.y - ground;

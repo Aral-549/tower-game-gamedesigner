@@ -49,6 +49,8 @@ var sway_v := 0.0
 var last_x := 0.0
 var cables: Array = []
 var clock := 0.0
+var cold := 0.0           # 1 = the arm runs by itself: pale machine light instead of the warm core
+var thread := Color("#e236d4")   # the lit thread in his cables, a thing of hers; every Arise takes some of its colour
 
 static func texture(n: String) -> Texture2D:
 	if _meta.is_empty(): _meta = JSON.parse_string(FileAccess.get_file_as_string("res://parts/parts.json"))
@@ -154,6 +156,11 @@ func _idle() -> Dictionary:
 func _fight() -> Dictionary:
 	var s := sin(floorf(clock / 4.0) * 4.0 * 0.085)
 	return Moves.pose("M_FIGHT", {t=12.0 + 2.0 * s, h=2.0 - 2.0 * s, ja=Vector2(-58 - 3 * s, 0.7), ca=44.0 + 4.0 * s})
+
+## Guard up: the crook stands between them, she breathes behind it.
+func _ward() -> Dictionary:
+	var s := sin(floorf(clock / 4.0) * 4.0 * 0.1)
+	return Moves.pose("M_FIGHT", {t=2.0 + 1.5 * s, h=6.0, ja=Vector2(-80 - 2 * s, 0.72), ca=8.0 + 2.0 * s, g1=60.0, g2=-70.0, bt=Vector2(24, 26), ft=Vector2(-40, 44)})
 
 func _wild() -> Dictionary:
 	var s := sin(floorf(clock / 3.0) * 3.0 * 0.15)
@@ -261,7 +268,7 @@ func apply(p: Dictionary) -> void:
 	if kind == "b":
 		dress(parts.hand_b, "b_hand_" + p.hs); dress(parts.hand_j, "b_jhand%d" % p.fist); dress(parts.head, "b_head_" + p.mood)
 		parts.heat.modulate.a = p.heat
-		glow.modulate = Color(1.0, 0.5, 0.12, p.heat * p.heat * 0.45)
+		glow.modulate = Color(1.0, 0.5, 0.12, p.heat * p.heat * 0.45).lerp(Color(0.45, 0.85, 1.0, 0.75), cold)
 		if front != p.front:
 			front = p.front
 			for n in ["up_b", "fore_b", "hand_b"]: body.move_child(parts[n], -1 if front else 1 + ["up_b", "fore_b", "hand_b"].find(n))
@@ -281,6 +288,19 @@ func reach(p: Dictionary, target: Vector2) -> Dictionary:
 	p.x = 0.0; p.y = 0.0
 	var d: Vector2 = global_transform.affine_inverse() * target - solve(p).tip_jfist.origin
 	p.x = d.x; p.y = d.y
+	return p
+
+## Bends the near arm so that the claw reaches a point in the world. bend: 1 or -1, which way the elbow goes.
+func aim(p: Dictionary, target: Vector2, bend := 1.0) -> Dictionary:
+	var hip: Transform2D = (solve(p).torso as Transform2D) * _x(-p.t, Vector2.ZERO)
+	var sh: Vector2 = (spec.arm_j as Vector2).rotated(deg_to_rad(p.t))
+	var d: Vector2 = (global_transform * hip).affine_inverse() * target - sh
+	var u: float = spec.up_j; var w: float = spec.fo_j + spec.tip_j
+	var l := clampf(d.length(), absf(u - w) + 3.0, u + w - 2.0)
+	var base := atan2(-d.x, d.y) + bend * acos(clampf((u * u + l * l - w * w) / (2.0 * u * l), -1.0, 1.0))
+	var el := sh + Vector2(0, u).rotated(base); var to := sh + d.normalized() * l
+	var a := rad_to_deg(base); var b := rad_to_deg(atan2(-(to.x - el.x), to.y - el.y)) - a
+	p.ja = Vector2(p.ja.x + wrapf(a - p.ja.x, -180.0, 180.0), wrapf(b, -180.0, 180.0))
 	return p
 
 func _secondary() -> void:
@@ -321,7 +341,7 @@ func _draw_cables(n: Node2D) -> void:
 		var pts := PackedVector2Array()
 		for q in a: pts.append(n.get_global_transform().affine_inverse() * q[0])
 		n.draw_polyline(pts, Color("#10141d"), 17.0, true)
-		n.draw_polyline(pts, Color("#e236d4"), 2.5, true)
+		n.draw_polyline(pts, thread, 2.5, true)
 		var e := pts[-1]; var d := (pts[-1] - pts[-2]).normalized(); var s := d.orthogonal()
 		var plug := PackedVector2Array([e - d * 5 - s * 11, e + d * 14 - s * 11, e + d * 14 + s * 11, e - d * 5 + s * 11])
 		n.draw_colored_polygon(plug, Color("#7b87a0"))

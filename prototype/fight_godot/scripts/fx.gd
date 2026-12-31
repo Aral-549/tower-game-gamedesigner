@@ -21,6 +21,7 @@ static func make(k: String, at: Vector2, sz := 1.0, d := Vector2.RIGHT, c := Col
 			n.life = 26; n.z_index = 5
 			for i in int(6 * sz): n.bits.append([Vector2(randf_range(-20, 20), -4), Vector2(n.dir.x * randf_range(4, 15), randf_range(-1.6, -0.1)) * sqrt(sz), randf_range(16, 34) * sz])
 		"alert": n.life = 22
+		"glint": n.life = 16
 		"line": n.life = 10
 	return n
 
@@ -57,5 +58,8 @@ func _draw() -> void:
 			for r in [0.0, PI / 2.0]: _lens(Vector2(-92, 0).rotated(r + PI / 4.0) * k, Vector2(92, 0).rotated(r + PI / 4.0) * k, 13.0, red)
 			draw_arc(Vector2.ZERO, 50.0 * k, 0, TAU, 40, red, 5.0, true)
 			for r in [0.0, PI / 2.0]: _lens(Vector2(-58, 0).rotated(r + PI / 4.0) * k, Vector2(58, 0).rotated(r + PI / 4.0) * k, 4.5, Color(1, 0.92, 0.92, a))
+		"glint":
+			var g := sin(u * PI)
+			for r in [0.0, PI / 2.0]: _lens(Vector2(-70 if r == 0.0 else -120, 0).rotated(r) * g, Vector2(70 if r == 0.0 else 120, 0).rotated(r) * g, 7.0 * g, Color.WHITE)
 		"line":
 			_lens(-dir * 2400.0, dir * 2400.0, 16.0 * (1.0 - u) * size, Color.WHITE)

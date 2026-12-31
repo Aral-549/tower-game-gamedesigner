@@ -34,8 +34,8 @@ var follow := true
 var big := false
 var kick := 0.0
 var bw_left := 0
-var fades := {split=0.0, lines=0.0, gray=0.0, bars=0.0}
-var goal := {split=0.0, lines=0.0, gray=0.0, bars=0.0}
+var fades := {slices=0.0, split=0.0, lines=0.0, gray=0.0, bars=0.0}
+var goal := {slices=0.0, split=0.0, lines=0.0, gray=0.0, bars=0.0}
 var flash := Color(1, 1, 1, 0)
 var flash_fade := 0.1
 var focus := Vector2.ZERO
@@ -119,7 +119,7 @@ func _look() -> void:
 		m.set_shader_parameter("ambient", Color(0.42, 0.5, 0.78) if memory.visible else Color(0.86, 0.92, 1.0).lerp(Color(0.46, 0.52, 0.74), dark))
 		m.set_shader_parameter("right_col", Color(0.8, 0.86, 1.0) if memory.visible else Color(1.0, 0.74, 0.46)); m.set_shader_parameter("left_col", Color(0.25, 0.35, 0.8) if memory.visible else Color(0.42, 0.72, 0.98))
 	spark_power *= 0.8
-	for k in fades: fades[k] = lerpf(fades[k], goal[k], 0.16); post.set_shader_parameter(k, fades[k])
+	for k in fades: fades[k] = lerpf(fades[k], goal[k], 0.16); post.set_shader_parameter(k, fades[k])   # each fades back to its goal
 	post.set_shader_parameter("flash", flash); flash.a = maxf(flash.a - flash_fade, 0.0)
 	post.set_shader_parameter("focus", (focus - cam.position) * z / Vector2(1280, 720) + Vector2(0.5, 0.5))
 	post.set_shader_parameter("seed", floorf(frame / 3.0))

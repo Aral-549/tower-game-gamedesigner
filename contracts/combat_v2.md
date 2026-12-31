@@ -19,6 +19,9 @@ Endings are decided later; this file only counts how often Arise is used.
 |---|-------|------------------|-------|
 | 1 | boy attacks a `boss` that is ready, resting (after its first 20 frames) or early in a normal wind-up | she drops the attack and defends | block, turn aside, or slide back; never the same three times running |
 | 2 | he keeps attacking a defending boss | she stays in defence and starts no attack of her own; her posture climbs | attacking is now pressure |
+| 2b | any balance damage to a boss | 0.55 of the listed value; 0.45 of that again for a blow she blocks on purpose | first numbers to tune |
+| 2c | her chain landed a hit on him | no opening in her recovery or rest | openings are earned; otherwise mashing attack wins every fight |
+| 2d | she parries after the glint | his posture +30, hers -12 | |
 | 3 | 3 to 5 blocked hits in a row (varies) | a glint, 14 frames, then she parries and answers with one attack | he can stop and deflect it |
 | 4 | he stops attacking for 40 frames | she takes the initiative | the fight changes hands |
 | 5 | he hits in the last third of a wind-up, or during a red attack | she is committed: he takes the risk | |
@@ -30,7 +33,7 @@ Endings are decided later; this file only counts how often Arise is used.
 | # | Input | Expected output | Notes |
 |---|-------|------------------|-------|
 | 9 | boss breaks | red mark on her chest; the world dims | waits up to 120 frames |
-| 10 | attack within 380 | he closes and seizes her; time slows; second mark | the picture depends on where he is: front, air, behind, or just after a thrust counter |
+| 10 | attack within 380, also in the middle of his combo | he closes and seizes her; time slows; second mark | the picture depends on where he is: front, air, behind, or just after a thrust counter |
 | 11 | attack again within 60 slowed frames | the blow lands on the frame of the press | the hit belongs to the player |
 | 12 | no second press | she tears free; posture 60; no life lost | |
 | 13 | last life | three presses, each a different action: seize, tear the core loose, shut it off | |

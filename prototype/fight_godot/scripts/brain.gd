@@ -14,6 +14,7 @@ func _init(s := 1) -> void: rng.seed = s
 
 func think(c: Combat) -> void:
 	if c.foe.state != "ready": delay = -1; return
+	if c.foe.eager: c.foe.eager = false; delay = 6      # he let go: she takes over
 	if delay < 0: delay = int(rng.randi_range(18, 46) * (1.0 if c.foe.phase == 1 else 0.65))
 	delay -= 1
 	if delay > 0: return

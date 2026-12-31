@@ -70,3 +70,17 @@
 - **Stage/module:** `living/fly.gd` `_rings()`, `living/city_sim.gd` `merge_for_paint()`: rings within 8.6 m of our lane are hidden and not solid while flying. The city layout is unchanged, so the other lanes will meet the same clash.
 - **Regression case added:** none yet (case to add: a straight flight dock to dock passes 4 rings with 0 hits)
 - **Status:** open (code fixed for this lane only)
+
+## 2026-12-31 - Fight: deathblow could not start in the middle of a combo
+- **Symptom:** Matron broke while the boy was swinging; every further attack press hit the air until she recovered.
+- **Root cause:** the deathblow was only checked when he stood free, not while an attack was running.
+- **Stage/module:** `prototype/fight_godot/scripts/combat.gd`, `_boy()`
+- **Regression case added:** none yet; needed in `tests/golden/` (combat_v2 case 10)
+- **Status:** open (code fixed)
+
+## 2026-12-31 - Fight: mashing attack won every fight
+- **Symptom:** in 60 simulated fights, pressing only attack beat Matron 60 times, in about 17 seconds.
+- **Root cause:** blocked hits broke her balance, and she was open to hits even after landing her own.
+- **Stage/module:** `prototype/fight_godot/scripts/combat.gd`, posture and `_can_defend()`
+- **Regression case added:** none yet; needed in `tests/golden/` (combat_v2 cases 2b, 2c, 2d). Simulated again: 0 of 60.
+- **Status:** open (code fixed)

@@ -12,15 +12,25 @@ var flip := false
 var hud := Control.new()
 var shown := {boy=100.0, foe=Combat.FOE_HP}
 var help := 900
+var clang := Color("#bfe6ff")
+var held := false              # his claw is in her
+var core_out := false          # last life: her core is in his hand, still wired to her
+var wire := Node2D.new()
+const SAVE := "user://boy.cfg"
 
 func _ready() -> void:
 	build(); big = true; title.visible = false
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--only="): brain.only = a.trim_prefix("--only=")
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE) == OK: c.arise_total = int(cfg.get_value("boy", "arise_total", 0))
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--arise="): c.arise_total = int(a.trim_prefix("--arise="))   # for trying the later stages
+	c.rng.randomize()
 	c.log_on = "--log" in OS.get_cmdline_user_args()
-	boy = add_fighter("b", c.boy.x, 1); bot = add_fighter("m", 900, -1)
+	boy = add_fighter("b", c.boy.x, 1); boy.thread = _thread(c.arise_total); bot = add_fighter("m", 900, -1)
 	cam.position = Vector2(0, -345); cam.zoom = Vector2(0.62, 0.62)
 	var layer := CanvasLayer.new(); layer.layer = 2; add_child(layer)
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.draw.connect(_draw_hud); layer.add_child(hud)
+	wire.z_index = 28; wire.draw.connect(_draw_wire); world.add_child(wire)
 	ticked.connect(_step)
 	bot.loop = "walk"; dark = 0.3
 	while bot.position.x > c.foe.x: bot.position.x -= 7.5; await ticked
@@ -58,13 +68,14 @@ func _auto() -> Dictionary:
 			"thrust": i.step = left == 4; i.dir = c.side()
 			"sweep": i.jump = left == 12
 			"grab": i.step = left == 4; i.dir = -c.side()
-	elif f.state in ["rest", "broken"]:
+	elif c.boy.state == "seize": i.attack_press = c.boy.t == 30
+	elif f.state in ["rest", "broken", "ready", "defend"]:
 		if c.gap() > 210.0: i.dir = c.side()
-		else: i.attack_press = true
+		else: i.attack_press = c.frame % 2 == 0
 	return i
 
 func _step() -> void:
-	hud.queue_redraw()
+	hud.queue_redraw(); wire.queue_redraw()
 	if scene or ended != "": return
 	help = maxi(help - 1, 0)
 	var i := _auto() if "--auto" in OS.get_cmdline_user_args() else _keys()
@@ -106,6 +117,8 @@ func _sync() -> void:
 			elif boy.clip in ["guard", "deflect_a", "deflect_b", "guard_hit", "kneel", "jump", "two_taps", "thrown"]: relax(boy)
 		"air":
 			boy.clip = ""; boy.loop = "jump"; boy.lift = b.y
+		"seize": _grip()
+	if f.state in ["defend", "glint"] and bot.loop != "ward": bot.loop = "ward"
 	if f.state == "ready":
 		var walking := c.gap() > 490.0
 		var want := "walk" if walking and f.phase == 1 else ("fight" if f.phase == 1 else "wild")
@@ -125,6 +138,13 @@ func _show(e: Dictionary) -> void:
 			for q in 2: after(12 + 18 * q, func() -> void:
 				if c.foe.state == "tell": kick = 0.014; shake = 3; add_fx("sparks", Vector2(bot.tip("foot").x, 0), 0.35, Vector2.UP, RED); mist(bot, 0.4)
 				if c.foe.state == "tell" and q == 1: add_fx("alert", bot.head_top() + Vector2(0, -70), 1.0))
+		"glint": act(bot, "m_glint", -1, 1.2); spark_at = bot.tip("jfist"); spark_power = 1.4; add_fx("glint", bot.tip("hook"), 1.0, Vector2.RIGHT, clang)
+		"her_turn": relax(bot)
+		"seize": _seize_shown(e)
+		"core_loose": _core_loose()
+		"tore_free":
+			held = false; core_out = false; slow = 1; goal.gray = 0.0; free_cam(); dark = 0.55 if f.phase == 2 else 0.3
+			act(bot, "m_parry", -1, 1.0); act(boy, "hurt", -1, 1.2); impact(mid, Vector2(f.face, -0.3), 2, boy, clang)
 		"step": act(boy, "step" if e.dir == c.side() else "step_back", -1, 1.5); ghosts(boy, 5, 2); mist(boy, 0.5)
 		"jump": ghosts(boy, 4, 2); mist(boy, 0.6)
 		"landed": boy.clip = ""; boy.loop = "idle"; mist(boy, 0.7)
@@ -137,10 +157,16 @@ func _show(e: Dictionary) -> void:
 				impact(boy.tip("fist" if e.move == "light1" else "jfist"), Vector2(b.face, 0.2), 3 if e.move == "heavy" else (2 if e.move == "light3" else 1), bot)
 			else: _boy_hit(e.move)
 		"guarded":
-			if e.by == "foe": act(bot, "m_guard" if flip else "m_guard2", -1, 1.4); flip = not flip; impact(boy.tip("jfist"), Vector2(-b.face, -0.5), 1, boy, RED)
+			if e.by == "foe":
+				if f.state != "tell" and f.state != "attack":
+					match e.style:
+						"turn": act(bot, "m_turn", -1, 1.3)
+						"slide": act(bot, "m_slide", -1, 1.1); mist(bot, 0.9)
+						_: act(bot, "m_guard" if flip else "m_guard2", -1, 1.4); flip = not flip
+				impact(boy.tip("fist" if e.move == "light1" else "jfist"), Vector2(-b.face, -0.9 if e.style == "turn" else -0.3), 2 if e.move == "heavy" else 1, bot, clang)
 			else: act(boy, "guard_hit", -1, 1.4); impact(mid, Vector2(f.face, 0.2), 1, boy, Color("#c8d4e6")); mist(boy, 0.7)
 		"deflected":
-			if e.by == "foe": act(bot, "m_guard", -1, 1.4); act(boy, "hurt", -1, 1.6); impact(mid, Vector2(f.face, -0.5), 2, boy, RED)
+			if e.by == "foe": act(bot, "m_parry", -1, 1.2); act(boy, "hurt", -1, 1.6); impact(mid, Vector2(f.face, -0.5), 2, boy, RED)
 			else: act(boy, "deflect_a" if flip else "deflect_b", -1, 1.4); flip = not flip; impact(mid, Vector2(f.face, -0.7), 2, bot); mist(boy, 0.6)
 		"countered":
 			if e.attack == "thrust": act(boy, "counter", 4); act(bot, "m_pinned"); mist(boy, 1.6)
@@ -148,10 +174,10 @@ func _show(e: Dictionary) -> void:
 			impact(boy.tip() if e.attack == "thrust" else bot.head_top(), Vector2(b.face, -0.4), 3, bot)
 		"broken":
 			shake = 9
-			if e.who == "foe": act(bot, "m_broken"); add_fx("alert", bot.head_top(), 0.8)
+			if e.who == "foe": act(bot, "m_broken"); spark_power = 1.2
 			else: boy.play_keys("kneel", [[4, "x", Moves.pose("KNEEL", {mood="hard"})], [400, "l", Moves.pose("KNEEL", {mood="hard"})]], [])
 		"recovered": relax(bot)
-		"memory_rise": _scene_revive()
+		"memory_rise": _scene_revive(e)
 		"finisher": _scene_finish(e.last)
 		"defeated": if e.who == "boy": _scene_lost()
 
@@ -189,21 +215,174 @@ func _leave() -> void:
 	for k in press: press[k] = 0
 	brain.delay = 40; scene = false
 
-func _scene_revive() -> void:
-	scene = true; await _fall(1.3); bot.play_keys("rest", [[8, "s", bot.call("_" + ("wild" if bot.torn else "fight"))]], [])
-	await wait(30)
-	await _revive(false); _leave()
+func _scene_revive(e: Dictionary) -> void:
+	scene = true; held = false; slow = 1
+	var cfg := ConfigFile.new(); cfg.set_value("boy", "arise_total", e.total)
+	if OS.get_cmdline_user_args().is_empty(): cfg.save(SAVE)      # only a real game counts, not tests
+	bot.play_keys("rest", [[10, "s", bot.call("_" + ("wild" if bot.torn else "idle"))]], [])
+	var from := frame
+	await _fall(1.5); await over_or(boy, 26); await _arise(e.stage, e.n > 1, e.total)
+	if c.log_on: print(JSON.stringify({stage="arise_shown", ticks=frame - from, look=e.stage}))
+	var broken: bool = c.foe.state == "broken"
+	_leave()
+	if broken: bot.play("m_broken"); bot.f = 20.0
+
+func over_or(n: Fighter, most: int) -> void:
+	for i in most:
+		if n.clip == "lie" or (n.clip == "fall" and n.f > 34.0): return
+		await ticked
+
+func _thread(total: int) -> Color: return Color("#e236d4").lerp(Color("#5b6273"), clampf(total / 9.0, 0.0, 1.0))
+
+static func mix(a: Dictionary, b: Dictionary, u: float) -> Dictionary:
+	var o := {}
+	for k in b: o[k] = lerp(a[k], b[k], u) if b[k] is float or b[k] is Vector2 else (b[k] if u > 0.5 else a[k])
+	return o
+
+## contracts/combat_v2.md E, idea 1: the arm gets up first and brings him along.
+## look 1: it helps him. 2: it hauls him. 3: it stands ready before he is awake.
+func _arise(look: int, can_skip: bool, total: int) -> void:
+	boy.settle(); boy.loop = ""; boy.cur.r = 0.0; press.attack = 0
+	var s := boy.facing; var at := boy.position
+	var hand := at + Vector2(-206 * s, -2)
+	var lie := Moves.pose("DOWN"); var p := lie.duplicate()
+	goal.gray = 0.82; goal.bars = 0.1; goal.lines = 0.0; dark = 0.9; moth_free = true; moth_goal = at + Vector2(-60 * s, -330)
+	glide(at + Vector2(-90 * s, -150), 1.05, 0.045)
+	# She thinks it is over and turns to go.
+	bot.settle(); bot.facing = -bot.facing; bot.loop = "wild" if bot.torn else "walk"
+	var quick: float = [1.0, 0.75, 0.6][look - 1]
+	var skip := func() -> bool: return can_skip and press.attack > 0
+	for i in int(24 * quick):
+		boy.apply(lie.duplicate()); bot.position.x += 2.4 * bot.facing; await ticked
+		if skip.call(): break
+	# One finger, then the hand.
+	for i in 22:
+		if skip.call(): break
+		p = lie.duplicate(); var on := i in [4, 5, 11, 12, 13, 17, 18, 19, 20, 21]
+		p.fist = 1 if on else 0; p.ja = Vector2(-14 - (5 if on else 0), -10 - (8 if on else 0)); boy.cold = 0.7 if on else 0.15
+		boy.apply(p); bot.position.x += 2.4 * bot.facing; await ticked
+	# It swings over by itself and digs in.
+	boy.cold = 1.0
+	var up := Moves.pose("DOWN", {ja=Vector2(-104, -24), fist=0}); var dug := boy.aim(Moves.pose("DOWN", {fist=1, ja=Vector2(-200, -40)}), hand)
+	for i in 14:
+		if skip.call(): break
+		boy.apply(mix(p, up, Moves.ease_of("o", i / 9.0)) if i < 9 else mix(up, dug, Moves.ease_of("x", (i - 8) / 5.0))); await ticked
+	boy.apply(dug); stop = 4; shake = 7; spark_at = hand; spark_power = 1.0
+	add_fx("sparks", hand, 0.45, Vector2(s, -1.4), clang); add_fx("mist", hand, 1.1, Vector2.LEFT); add_fx("mist", hand, 1.1, Vector2.RIGHT)
+	bot.loop = "wild" if bot.torn else "idle"
+	# Three pulls, like a jack. Everything else on him just hangs.
+	var pulls := [Moves.pose("DOWN", {r=-60.0, y=140.0, x=-14.0, t=4.0, h=-14.0, bt=Vector2(-12, 8), ft=Vector2(-34, 46), fist=1}),
+		Moves.pose("DOWN", {r=-30.0, y=104.0, x=-34.0, t=12.0, h=-24.0, bt=Vector2(-46, 40), ft=Vector2(-78, 84), fist=1}),
+		Moves.pose("KNEEL", {x=-50.0, t=40.0, h=64.0, fist=1, heat=0.0, mood="closed"})]
+	var a := dug
+	for n in 3:
+		if skip.call(): break
+		var pull := int([12, 8, 7][look - 1]); var rest := int([8, 5, 2][look - 1])
+		glide(at + Vector2(-60 * s, -190 - 40 * n), 1.0, 0.07)
+		for i in pull + rest:
+			p = mix(a, pulls[n], Moves.ease_of("x", minf((i + 1.0) / pull, 1.0)))
+			p.ba = Vector2(-p.r + 10.0 * sin(i * 0.5) * (1.0 - float(i) / (pull + rest)), -6.0)
+			boy.apply(boy.aim(p, hand)); boy.jitter = 1.0
+			if i == 1: shake = 2.0 + look; add_fx("sparks", boy.tip("jfist"), 0.2, Vector2(s, -1), clang)
+			await ticked
+		a = pulls[n]
+	# Up. The head is still down.
+	var slump := Moves.pose("NEUTRAL", {x=-30.0, t=30.0, h=62.0, ba=Vector2(2, -4), ja=Vector2(-10, -16), fist=1, heat=0.0, mood="closed"})
+	if look == 3: slump = Moves.pose("BLOCK", {x=-10.0, t=22.0, h=66.0, ba=Vector2(6, -4), hs="open", heat=0.0, mood="closed"})
+	var got_up := int([22, 15, 9][look - 1])
+	for i in got_up:
+		if skip.call(): break
+		var u := (i + 1.0) / got_up
+		p = mix(a, slump, Moves.ease_of("s" if look < 3 else "x", u)); p.ba = Vector2(4.0 * sin(i * 0.6), -4)
+		if u < 0.45: p = boy.aim(p, hand)
+		boy.apply(p); await ticked
+	if look == 3: shake = 6; mist(boy, 0.8)
+	bot.facing = -bot.facing      # she hears it
+	# The hand rises in front of his face. His eyes open last, and the colour comes back without all of hers.
+	var see: Dictionary = slump.duplicate() if look == 3 else Moves.pose("NEUTRAL", {x=-30.0, t=20.0, h=34.0, ba=Vector2(4, -8), ja=Vector2(-34, -112), fist=0, heat=0.0, mood="closed"})
+	var ready_ := Moves.pose("READY", {x=-30.0})
+	glide(at + Vector2(-20 * s, -330), 1.12, 0.09)
+	var stare := int([42, 32, 24][look - 1]); var open := int([20, 20, 16][look - 1])
+	for i in stare:
+		if skip.call(): break
+		p = mix(slump, see, Moves.ease_of("s", minf(i / 16.0, 1.0)))
+		if i >= open:
+			p.mood = "calm" if look == 1 else "hard"; p.h = lerpf(p.h, 16.0, Moves.ease_of("o", minf((i - open) / 8.0, 1.0)))
+			goal.gray = 0.0; dark = 0.6
+			if look < 3 and i > open + 8: p.fist = 1 if (i / 4) % 2 == 0 and look == 2 else 0
+		boy.apply(p); await ticked
+	var old := boy.thread; var now := _thread(total); a = boy.cur.duplicate()
+	for i in 10:
+		var u := (i + 1) / 10.0
+		boy.thread = old.lerp(now, u); boy.cold = 1.0 - u; boy.apply(mix(a, ready_, Moves.ease_of("s", u))); await ticked
+	boy.cold = 0.0; boy.thread = now; goal.gray = 0.0; moth_free = false
+
+## Deathblow, first press. Time slows and her core is under his hand.
+func _seize_shown(e: Dictionary) -> void:
+	held = true; slow = 2; goal.gray = 0.45; dark = 0.85; press.attack = 0
+	boy.settle(); boy.clip = ""; boy.loop = ""
+	act(bot, "m_seized"); c.boy.start = boy.cur.duplicate()
+	glide(Vector2((c.boy.x + c.foe.x) * 0.5, -300), 0.98, 0.09, -3.0 * c.boy.face)
+
+func _core() -> Vector2: return bot.core_at()
+
+func _draw_wire() -> void:
+	if not core_out: return
+	var a := _core(); var b := boy.tip("jfist"); var on := clampf(bot.power, 0.0, 1.0)
+	for k in 3:
+		var pts := PackedVector2Array(); var sag := 46.0 + 26.0 * k + 5.0 * sin(boy.clock * 0.3 + k)
+		for i in 13: pts.append(a.lerp(b, i / 12.0) + Vector2(0, sag * sin(PI * i / 12.0)))
+		wire.draw_polyline(pts, Color("#10141d"), 8.0, true); wire.draw_polyline(pts, Color("#5b2430").lerp(Color("#ff4a5c"), on * (0.6 + 0.4 * sin(boy.clock * 0.9 - k))), 2.6, true)
+	var hexa := PackedVector2Array(); var small := PackedVector2Array()
+	for i in 6: hexa.append(b + Vector2(25, 0).rotated(i * PI / 3.0)); small.append(b + Vector2(15, 0).rotated(i * PI / 3.0))
+	wire.draw_colored_polygon(hexa, Color("#10141d")); wire.draw_colored_polygon(small, Color("#2b2f3c").lerp(Color("#ff5266"), on))
+
+## The claw stays on her core while the rules wait for the next press.
+func _grip() -> void:
+	var b := c.boy; boy.clip = ""; boy.loop = ""
+	var base := {front="PUNCH", counter="COIL", behind="PUNCH", air="VAULT"}[b.how] as String
+	var more := {front={t=16.0, h=-4.0}, counter={t=30.0, h=-20.0, bt=Vector2(46, 20)}, behind={t=22.0, h=4.0, ba=Vector2(-70, -40)}, air={t=24.0, h=20.0, y=-60.0}}[b.how] as Dictionary
+	if b.how == "air" and b.t > 9 or b.step_n > 1: base = "PUNCH"; more = {t=18.0, h=0.0}
+	var p := Moves.pose(base, more); p.x = 0.0; p.fist = 0 if b.t < 7 and b.step_n == 1 else 1; p.mood = "hard"; p.heat = 0.5 + 0.4 * minf(b.t / 40.0, 1.0)
+	var u := minf(b.t / 7.0, 1.0)
+	p = boy.aim(p, Vector2(b.x + b.face * 150.0, -262) if b.step_n > 1 else _core())
+	boy.apply(mix(b.start, p, Moves.ease_of("x", u)))
+	if b.t == 6 and b.step_n == 1: impact(_core(), Vector2(b.face, 0), 2, bot, clang); boy.trail_pts.clear()
+	boy.jitter = 1.5; bot.power = 0.7 + 0.5 * float(int(b.t / 3.0) % 2)
+	if b.t % 9 == 0: add_fx("sparks", boy.tip("jfist"), 0.25, Vector2(-b.face, -0.8), clang)
+
+## Last life, second press: the core comes away, still wired to her.
+func _core_loose() -> void:
+	impact(_core(), Vector2(-c.boy.face, -0.2), 3, bot, clang); fades.slices = 0.8; stop = 8; press.attack = 0
+	act(bot, "m_struck", -1, 0.5); c.boy.start = boy.cur.duplicate(); core_out = true
 
 func _scene_lost() -> void:
 	scene = true; await _fall(1.1); goal.gray = 0.9; goal.bars = 0.1; dark = 0.8
 	glide(boy.position + Vector2(-140 * boy.facing, -240), 0.85, 0.05); await wait(80); ended = "Matron keeps him.  R: fight again"
 
 func _scene_finish(last: bool) -> void:
-	_enter(); bot.play("m_broken"); bot.f = 20.0
-	if last: await _final(); ended = "Matron is down.  R: fight again"; return
-	var at := await strike(boy, bot, "light3", 50, 1.4)
-	impact(at, Vector2(boy.facing, 0.3), 4, bot); await wait(14)
-	await _tear(); _leave()
+	scene = true; slow = 1; press.attack = 0
+	if c.boy.how == "behind": bot.facing = boy.facing
+	var at := _core(); var s := boy.facing
+	if last: await _shut_off(at); ended = "Matron is down.  R: fight again"; return
+	# The arm fires on the frame of the press.
+	var p := boy.aim(Moves.pose("PUNCH", {t=40.0, h=6.0, x=26.0, fist=1}), at + Vector2(60 * s, -20))
+	boy.cur = p; boy.apply(p); boy.play_keys("drive", [[12, "l", p], [20, "x", Moves.pose("READY", {t=-6.0, ja=Vector2(70, -60), x=-20.0, mood="shout"})], [34, "s", Moves.pose("READY", {x=-20.0})]], [])
+	bot.play("m_struck")
+	impact(at, Vector2(s, 0), 3, bot, clang); stop = 14; shake = 16; fades.slices = 1.4; add_fx("line", at, 1.0, Vector2(s, -0.12)); add_fx("sparks", at + Vector2(90 * s, -10), 1.5, Vector2(s, -0.2), clang)
+	held = false; goal.gray = 0.0; glide(at + Vector2(40 * s, 0), 0.8, 0.1); await wait(40)
+	boy.cur.x = 0.0; await _tear(); _leave()
+
+## Third press on her last life: he closes his hand and the light goes out. No explosion.
+func _shut_off(at: Vector2) -> void:
+	var s := boy.facing; var hold := boy.cur.duplicate()
+	impact(boy.tip("jfist"), Vector2(-s, -0.4), 2, null, clang); stop = 10; fades.slices = 1.0
+	held = false; bot.play("m_off"); glide(at + Vector2(-30 * s, 10), 1.12, 0.05); goal.bars = 0.1; goal.gray = 0.7
+	for i in 46:
+		bot.power = maxf(0.0, 1.0 - i / 30.0) * (1.0 if i % 7 < 5 else 0.5); boy.apply(hold.duplicate()); await ticked
+	bot.power = 0.0; core_out = false; add_fx("mist", boy.tip("jfist"), 0.3, Vector2(s, 0)); boy.play_keys("lower", [[30, "s", Moves.pose("NEUTRAL")]], []); goal.gray = 0.0; await over(boy)
+	boy.loop = "stand"; dark = 0.5; moth_free = true; moth_goal = boy.position + Vector2(-170 * s, -330); glide(boy.position + Vector2(20 * s, -250), 0.9, 0.06); await wait(12)
+	boy.play("two_taps", 1.3); await over(boy); goal.bars = 0.0
 
 func _bar(at: Vector2, w: float, h: float, u: float, col: Color, back := -1.0) -> void:
 	hud.draw_rect(Rect2(at - Vector2(2, 2), Vector2(w + 4, h + 4)), Color(0.05, 0.07, 0.13, 0.75))
@@ -222,6 +401,21 @@ func _text(at: Vector2, s: String, size := 20, center := false, col := Color("#f
 	var p := at - Vector2(w * 0.5 if center else 0.0, 0)
 	hud.draw_string_outline(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color("#10141d")); hud.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
+## The deathblow mark: four corners that close on her core while time runs out.
+func _mark() -> void:
+	var f := c.foe; var u := 0.0
+	if f.state == "broken": u = 1.0 - float(f.t) / Combat.BROKEN
+	elif c.boy.state == "seize" and c.boy.t >= Combat.SEIZE_FROM: u = 1.0 - float(c.boy.t - Combat.SEIZE_FROM) / (Combat.SEIZE_FOR - Combat.SEIZE_FROM)
+	else: return
+	var at := (_core() - cam.position) * cam.zoom.x + Vector2(640, 360)
+	var r := 20.0 + 46.0 * u; var red := Color("#ff2f45"); var near: bool = c.gap() < 380.0 or f.state != "broken"
+	if not near: red.a = 0.45
+	for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var k: Vector2 = at + q * r
+		for w in [[7.0, Color(0.05, 0.06, 0.1, red.a * 0.8)], [3.0, red]]: hud.draw_polyline(PackedVector2Array([k - Vector2(q.x * 15, 0), k, k - Vector2(0, q.y * 15)]), w[1], w[0], true)
+	hud.draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 10)), red)
+	if near: _text(at + Vector2(0, r + 34), "J", 24, true, Color("#fff2f2"))
+
 func _draw_hud() -> void:
 	shown.boy = move_toward(shown.boy, c.boy.hp, 0.6); shown.foe = move_toward(shown.foe, c.foe.hp, 0.8)
 	if ended != "": _text(Vector2(640, 360), ended, 34, true); return
@@ -233,5 +427,5 @@ func _draw_hud() -> void:
 	_bar(Vector2(48, 664), 300, 11, c.boy.hp / 100.0, Color("#2ad0a8"), shown.boy / 100.0)
 	for i in 2: hud.draw_rect(Rect2(48 + i * 22, 640, 14, 14), Color("#9fc0ff") if i < 2 - c.revivals else Color(0.05, 0.07, 0.13, 0.7))
 	_posture(Vector2(640, 668), 360, c.boy.post / 100.0)
-	if c.foe.state == "broken": _text(Vector2(640, 600), "Attack now to finish", 28, true, Color("#ffd9a0"))
+	_mark()
 	if help > 0: _text(Vector2(640, 706), "A D move    J hit, hold for heavy    K guard    Shift step    Space jump    H two taps to heal", 17, true)
