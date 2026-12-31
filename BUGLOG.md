@@ -89,5 +89,6 @@
 - **Symptom:** the boy stood against Matron's body while she was blocking; her staff looked taller than she is; big swings passed 300 to 400 px beyond him.
 - **Root cause:** his lunge stopped 170 px from her body whatever she was doing; the staff was drawn 726 long on a 649 tall body; the reach numbers in the rules were smaller than the drawn blows.
 - **Stage/module:** `prototype/fight_godot/scripts/combat.gd` (distances), `fighter.gd` `_hold()` (staff size)
+- **Also found by `prototype/fight_godot/tools/reach_check.gd`:** 9 more blows whose rule distance did not match the drawing (kicks hit from 87 px too far, the leap landed 321 px past him). Fixed; the check now reports 0. The old demo reel used its own shorter distances; fixed too.
 - **Regression case added:** none yet; needed in `tests/golden/` (combat_v2 cases 25 to 30)
 - **Status:** open (code fixed)

@@ -33,7 +33,7 @@ func strike(a: Fighter, d: Fighter, n: String, surface := 62.0, spd := 1.35, sta
 	var key: String = "tip_" + (point.trail if point.trail != "" else "jfist")
 	var gap: float = absf(d.position.x + d.cur.x * d.scale.x - a.position.x) - surface * absf(d.scale.y)
 	var fix: float = gap / a.scale.y - a.solve(point)[key].origin.x
-	if a.kind == "m" and stand > 0.0: fix = maxf(absf(d.position.x - a.position.x) - stand, -30.0) - point.x   # her reach is long: she keeps her distance
+	if a.kind == "m" and stand > 0.0: fix = maxf(absf(d.position.x - a.position.x) - stand, -170.0) - point.x   # her reach is long: she keeps her distance
 	elif a.kind == "m": fix = maxf(fix, -point.x)
 	for i in ks.size():
 		if ks[i][0] >= c.hit: ks[i][2].x += fix
@@ -99,7 +99,7 @@ func after(n: int, what: Callable) -> void:
 
 ## One boss attack that the boy deflects. The spark sits on his arm, where the crook meets it.
 func clash(c: String, spd: float, flip: bool, power := 1) -> void:
-	await strike(bot, boy, c, 30, spd, 285.0 if c in ["m_kick", "m_heel"] else 370.0)
+	await strike(bot, boy, c, 30, spd, Combat.FOE[c].stand)      # the same distances as the real fight
 	boy.play("deflect_a" if flip else "deflect_b", 1.6)
 	var at := boy.chest() + Vector2(70 * boy.facing, -40 if flip else 20)
 	impact(at, Vector2(bot.facing, -0.7), power, boy, Color("#ff8a2e") if flip else RED); mist(boy, 0.5)
@@ -131,7 +131,7 @@ func _matron() -> void:
 	free_cam(); boy.play("guard", 2.0); await wait(16)
 
 	say("Flowing combo")
-	bot.loop = "fight"; await close_in(470, 12.0)
+	bot.loop = "fight"; await close_in(560, 12.0)
 	var chain := ["m_down", "m_up", "m_spin", "m_jab", "m_jab", "m_down", "m_up"]
 	for i in chain.size():
 		await clash(chain[i], 1.35 + i * 0.07, i % 2 == 0, 2 if chain[i] == "m_spin" else 1); await wait(3)
@@ -142,16 +142,16 @@ func _matron() -> void:
 	await wait(16)
 
 	say("She blocks too")
-	await dash(330)
+	await dash(420)
 	for i in 3:
-		var at := await strike(boy, bot, ["light1", "light2", "light1"][i], 100, 1.8)
-		bot.play("m_guard" if i % 2 == 0 else "m_guard2", 1.5); impact(at, Vector2(-boy.facing, -0.5), 1, boy, RED); await wait(3)
+		var at := await strike(boy, bot, ["light1", "light2", "light1"][i], 150, 1.8)
+		bot.play("m_guard" if i % 2 == 0 else "m_guard_high", 1.5); impact(at, Vector2(-boy.facing, -0.5), 1, boy, RED); await wait(3)
 	bot.play("m_glide", 1.2); ghosts(bot, 5, 2, Color("#8a1a30")); mist(bot, 1.0); await over(boy)
 
 	say("Leaping slam")
 	await over(bot)
 	after(27, func() -> void: boy.play("step", 1.3); ghosts(boy, 7, 2))
-	await strike(bot, boy, "m_leap", -260, 1.25)
+	await strike(bot, boy, "m_leap", -260, 1.25, 645.0)
 	var hit_at := bot.tip("hook") * Vector2(1, 0)
 	focus = hit_at; shake = 17; kick = 0.05; stop = 4; add_fx("mist", hit_at, 2.4, Vector2.LEFT); add_fx("mist", hit_at, 2.4, Vector2.RIGHT); add_fx("sparks", hit_at, 1.2, Vector2.UP, Color("#eaf4ff"))
 	await wait(12); boy.settle()
@@ -198,14 +198,14 @@ func _matron() -> void:
 	await _revive()
 
 	say("Posture break")
-	await dash(330)
+	await dash(420)
 	await punish(["light1", "light2", "light1", "light2", "light3"], 1.9)
 	bot.play("m_broken"); shake = 9; await wait(30)
 
 	await _tear()
 
 	say("Faster, wilder, all kicks")
-	await close_in(330, 22.0)
+	await close_in(420, 22.0)
 	chain = ["m_kick", "m_heel", "m_whirl", "m_kick", "m_heel", "m_kick"]
 	for i in chain.size():
 		await clash(chain[i], 1.4 + i * 0.08, i % 2 == 1, 2 if chain[i] == "m_heel" else 1)

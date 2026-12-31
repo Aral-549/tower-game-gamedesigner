@@ -45,6 +45,7 @@ var flash_fade := 0.1
 var focus := Vector2.ZERO
 var moth_goal := Vector2.ZERO
 var moth_free := false
+var relief := 1.0        # 0 = the old flat light
 
 func build() -> void:
 	RenderingServer.set_default_clear_color(Color("#0b1020"))
@@ -125,6 +126,7 @@ func _look() -> void:
 		m.set_shader_parameter("zoom", z / 0.62); m.set_shader_parameter("ground", foot)
 		m.set_shader_parameter("core", screen.call(n.core_at())); m.set_shader_parameter("core_power", (0.15 + n.cur.heat * 0.65) if n.kind == "b" else (n.power * 0.24 if n.kind == "m" else 0.0))
 		m.set_shader_parameter("core_col", Color(1.0, 0.55, 0.2) if n.kind == "b" else Color(1.0, 0.1, 0.2))
+		m.set_shader_parameter("relief", relief); m.set_shader_parameter("lamp", screen.call(moth.position)); m.set_shader_parameter("lamp_power", 0.9); m.set_shader_parameter("snow", 0.0 if memory.visible else 0.8)
 		m.set_shader_parameter("spark", screen.call(spark_at)); m.set_shader_parameter("spark_power", spark_power)
 		m.set_shader_parameter("ambient", Color(0.42, 0.5, 0.78) if memory.visible else Color(0.66, 0.52, 0.70) if ward.visible else Color(0.86, 0.92, 1.0).lerp(Color(0.46, 0.52, 0.74), dark))
 		m.set_shader_parameter("right_col", Color(0.8, 0.86, 1.0) if memory.visible else Color(1.0, 0.42, 0.42) if ward.visible else Color(1.0, 0.74, 0.46)); m.set_shader_parameter("left_col", Color(0.25, 0.35, 0.8) if memory.visible else Color(0.62, 0.36, 0.72) if ward.visible else Color(0.42, 0.72, 0.98))

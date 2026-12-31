@@ -49,16 +49,16 @@ const COOLING := 0.05
 ## stand = how close she comes; reach = how far the hit goes.
 const FOE := {
 	m_down = {kind="normal", damage=14.0, posture=14.0, startup=26, active=4, recovery=12, reach=640.0, stand=520.0, move=260.0},
-	m_up = {kind="normal", damage=12.0, posture=12.0, startup=24, active=4, recovery=10, reach=500.0, stand=420.0, move=140.0},
-	m_spin = {kind="normal", damage=16.0, posture=18.0, startup=28, active=4, recovery=12, reach=640.0, stand=520.0, move=220.0},
+	m_up = {kind="normal", damage=12.0, posture=12.0, startup=24, active=4, recovery=10, reach=450.0, stand=390.0, move=140.0},
+	m_spin = {kind="normal", damage=16.0, posture=18.0, startup=28, active=4, recovery=12, reach=700.0, stand=545.0, move=220.0},
 	m_jab = {kind="normal", damage=9.0, posture=10.0, startup=22, active=3, recovery=9, reach=640.0, stand=530.0, move=140.0},
 	m_late = {kind="normal", damage=22.0, posture=26.0, startup=46, active=4, recovery=20, reach=640.0, stand=510.0, move=200.0},
-	m_leap = {kind="normal", damage=24.0, posture=30.0, startup=46, active=5, recovery=22, reach=640.0, stand=480.0, move=900.0},
-	m_thrust = {kind="thrust", damage=28.0, posture=0.0, startup=26, active=5, recovery=26, reach=700.0, stand=540.0, move=700.0},
+	m_leap = {kind="normal", damage=24.0, posture=30.0, startup=46, active=5, recovery=22, reach=800.0, stand=645.0, move=900.0},
+	m_thrust = {kind="thrust", damage=28.0, posture=0.0, startup=26, active=5, recovery=26, reach=740.0, stand=585.0, move=700.0},
 	m_sweep = {kind="sweep", damage=24.0, posture=0.0, startup=28, active=5, recovery=24, reach=650.0, stand=510.0, move=420.0},
-	m_hook = {kind="grab", damage=30.0, posture=0.0, startup=30, active=4, recovery=40, reach=600.0, stand=480.0, move=320.0},
-	m_kick = {kind="normal", damage=13.0, posture=14.0, startup=20, active=4, recovery=9, reach=430.0, stand=350.0, move=300.0},
-	m_heel = {kind="normal", damage=18.0, posture=20.0, startup=26, active=4, recovery=12, reach=420.0, stand=340.0, move=300.0},
+	m_hook = {kind="grab", damage=30.0, posture=0.0, startup=30, active=4, recovery=40, reach=710.0, stand=555.0, move=320.0},
+	m_kick = {kind="normal", damage=13.0, posture=14.0, startup=20, active=4, recovery=9, reach=385.0, stand=345.0, move=300.0},
+	m_heel = {kind="normal", damage=18.0, posture=20.0, startup=26, active=4, recovery=12, reach=385.0, stand=340.0, move=300.0},
 	m_whirl = {kind="normal", damage=15.0, posture=16.0, startup=30, active=4, recovery=12, reach=620.0, stand=480.0, move=320.0},
 }
 
