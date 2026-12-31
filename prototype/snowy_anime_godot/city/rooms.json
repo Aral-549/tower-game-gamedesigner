@@ -1,0 +1,35 @@
+{
+ "_note": "2D rooms. All numbers are 0-1 of the picture (x right, y down). floor = where you can walk. exit = the door back to the street. char_h = character height as part of picture height (a door is about 0.4). links = doors to other rooms.",
+ "_default": {
+  "floor": [[0.12, 0.62], [0.3, 0.5], [0.75, 0.5], [0.9, 0.6], [0.88, 0.9], [0.12, 0.9]],
+  "exit": [0.84, 0.62],
+  "char_h": 0.28
+ },
+ "00_references/master_style_boys_workshop.jpg": {
+  "floor": [[0.02, 0.66], [0.5, 0.56], [0.98, 0.66], [0.98, 0.98], [0.02, 0.98]],
+  "exit": [0.5, 0.95],
+  "char_h": 0.36
+ },
+ "02_infrastructure_and_vehicles/business_tower_lobby.jpg": {
+  "floor": [[0.05, 0.66], [0.28, 0.5], [0.86, 0.5], [0.98, 0.6], [0.72, 0.98], [0.05, 0.98]],
+  "exit": [0.74, 0.66],
+  "char_h": 0.3,
+  "links": [{"at": [0.24, 0.58], "to": "02_infrastructure_and_vehicles/business_tower_upper_office.jpg", "name": "Mag-Lift up"}]
+ },
+ "02_infrastructure_and_vehicles/business_tower_upper_office.jpg": {
+  "exit": [0.84, 0.62],
+  "exit_to_room": "02_infrastructure_and_vehicles/business_tower_lobby.jpg",
+  "exit_name": "Mag-Lift down",
+  "char_h": 0.28
+ },
+ "03_story_landmarks_and_hero_rooms/tower_floor1_white_infinite_space.jpg": {
+  "floor": [[0.0, 0.55], [1.0, 0.55], [1.0, 1.0], [0.0, 1.0]],
+  "exit": [0.5, 0.95],
+  "char_h": 0.12
+ },
+ "01_boroughs/amber_midtown/interior_AM_R2.jpg": {
+  "floor": [[0.06, 0.58], [0.5, 0.45], [0.96, 0.55], [0.96, 0.92], [0.06, 0.92]],
+  "exit": [0.72, 0.56],
+  "char_h": 0.3
+ }
+}

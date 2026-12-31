@@ -1,0 +1,72 @@
+# Bug Log
+
+## 2026-12-26 -- object sheet check accepted NaN sizes
+- **Symptom:** `objects.py check` passed a row with `width_m = nan`.
+- **Root cause:** `float("nan") < 0` is False, so NaN slipped through the number checks.
+- **Stage/module:** `prototype/city_walk_godot/tools/objects.py` `check()`
+- **Regression case added:** `tests/golden/test_object_bundle.py` -- `test_nan_is_not_a_valid_number`
+- **Status:** fixed
+
+## 2026-12-26 -- object sheet check crashed on a short row
+- **Symptom:** a row with fewer columns than the header gave a Python traceback, not an error line.
+- **Root cause:** missing cells come back as `None`; `.strip()` on `None` crashed.
+- **Stage/module:** `tools/objects.py` `check()`
+- **Regression case added:** `tests/golden/test_object_bundle.py` -- `test_short_row_reports_error_not_traceback`
+- **Status:** fixed
+
+## 2026-12-26 -- room prop with an unknown parent passed
+- **Symptom:** `parent = r_nowhere` passed the check.
+- **Root cause:** only an empty parent was checked, not that it names a real id.
+- **Stage/module:** `tools/objects.py` `check()`
+- **Regression case added:** `tests/golden/test_object_bundle.py` -- `test_room_prop_with_unknown_parent_fails`
+- **Status:** fixed
+
+## 2026-12-31 -- quick guard tap failed on the last deflect frame
+- **Symptom:** guard tapped (not held) exactly 12 frames before a hit: the boy was hit instead of deflecting.
+- **Root cause:** the guard state ended one frame before the 12-frame window did (`<` instead of `<=`).
+- **Stage/module:** `prototype/fight_godot/scripts/combat.gd` `_free()`
+- **Regression case added:** not yet -- needs a separate test pass (`tests/golden/` has no combat file so far)
+- **Status:** open (code fixed, regression case missing)
+
+## 2026-12-31 -- hit near the wall pushed the boy out of the arena
+- **Symptom:** in random fights the boy's position went past the arena edge.
+- **Root cause:** knockback was applied after the position was limited to the arena.
+- **Stage/module:** `prototype/fight_godot/scripts/combat.gd` `tick()`
+- **Regression case added:** not yet -- needs a separate test pass
+- **Status:** open (code fixed, regression case missing)
+
+---
+
+## 2026-12-31 - City: hero steps out of a door into a wall
+- **Symptom:** in the living city stress run, 8 of 98 doors put the hero's body partly inside a building when leaving the room.
+- **Root cause:** `CityWorld.doors` positions are computed from a rough building radius, so some lie closer to a wall than the hero's own radius. `city.gd` uses the same points.
+- **Stage/module:** `prototype/snowy_anime_godot/living/living_city.gd` `_leave()` (fixed there with `hero.gd` `clear_spot()`); the points in `city/city_world.gd` are unchanged.
+- **Regression case added:** none yet (case to add: leave every door, the hero's body must be free of solids)
+- **Status:** open (code fixed in the living city, stress run now shows 0 of 98 blocked)
+
+---
+
+## 2026-12-31 - City: nobody on the streets after adding barriers
+- **Symptom:** the living city started with 0 people (stage log `people count 0`); `polys_main` 13 of 3047, 0 usable doors. Loading also took 37 s.
+- **Root cause:** `rc_city.gd` `setup_data()` tries 8 start points for the walk map but leaves `anchor` on the last one tried, not the best; a different random draw put it on an islet. Separately, `wait_sync()` probes from one fixed point that lies on an islet, so it always waited its full 30 s.
+- **Stage/module:** `living/sim/real_city/rc_city.gd` (patched by `sync_sim.sh`), `living/city_sim.gd` `wait_sync()`. The original `prototype/npc_life_godot/real_city/rc_city.gd` still has the start-point fault.
+- **Regression case added:** none yet (case to add: at least 90 of 98 doors reachable and people count above 0 at start, for several seeds)
+- **Status:** open (code fixed in the living city copy only)
+
+---
+
+## 2026-12-31 - Flying: a borrowed car cannot lift off
+- **Symptom:** in the take-a-car run, 1 of 39 parked city cars never rose, always at (15.2, -35.9).
+- **Root cause:** the traffic simulation parks that car partly inside a round tower (radius 11 m); the flying body started wedged in the wall. An earlier variant pushed the car under the city's hidden floor at y = 0.
+- **Stage/module:** `prototype/snowy_anime_godot/living/fly.gd` `enter()` (now `_clear_pose()`), `surface()` and the height limit in `tick()`.
+- **Regression case added:** none yet (case to add: take every parked car, each must rise 5 m in 2 s). `living/stress_fly.gd` checks it but is not a golden test.
+- **Status:** open (code fixed; 46 of 46 lift in the last stress runs)
+
+---
+
+## 2026-12-31 - Flying: another lane's rings block our lane
+- **Symptom:** once rings were solid, the scripted pilot crashed on the straight line between the docks.
+- **Root cause:** the first rings of the Rust Brooklyn - Dead Queens lane hang inside the Rust Brooklyn - Steam Seam lane (`CityWorld.LANES` share docks and height).
+- **Stage/module:** `living/fly.gd` `_rings()`, `living/city_sim.gd` `merge_for_paint()`: rings within 8.6 m of our lane are hidden and not solid while flying. The city layout is unchanged, so the other lanes will meet the same clash.
+- **Regression case added:** none yet (case to add: a straight flight dock to dock passes 4 rings with 0 hits)
+- **Status:** open (code fixed for this lane only)

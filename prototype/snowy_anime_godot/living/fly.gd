@@ -1,0 +1,876 @@
+extends Node3D
+## Flying one car from behind, along the Rust Brooklyn - Steam Seam ring lane. Contract: contracts/sky_lane_flight_v1.md
+## living_city.gd owns the street; this node owns everything between "get in" and "get out".
+const Veh := preload("res://living/vehicles.gd")
+const CW := preload("res://city/city_world.gd")
+const LANE := ["rust_brooklyn", "steam_seam"]
+const CRUISE := 18.0
+const SHIFT_V := 25.0
+const RING_V := 30.0
+const RING_T := 2.0
+const BACK_V := 6.0
+const LIFT := 11.0
+const TURN := 1.45
+const REST := 0.30                 # origin of a car standing on its skids, above the surface
+const PAD_Y := 44.8
+const PAD_R := 6.4
+const HOVER := 2.5                 # closest it flies over anything it is not allowed to land on
+const TOP_Y := 92.0
+const EDGE := 34.0                 # metres before the map edge where the car starts to turn back
+const COLOR := Color(0.86, 0.84, 0.80)
+
+var g                              # living_city
+var body: CharacterBody3D
+var vis: Node3D
+var mesh: MeshInstance3D
+var trails: Array = []
+var flying := false                # the car view is on
+var landed := true
+var busy := false                  # a fade is running
+var v := 0.0                       # forward speed
+var hv := Vector3.ZERO             # ground-plane velocity
+var vy := 0.0
+var yaw := 0.0
+var yaw_v := 0.0
+var bank := 0.0
+var pitch := 0.0
+var ring_t := 0.0
+var push := Vector3.ZERO
+var auto = null                    # scripted keys for checks: {fwd, turn, up, boost}
+var last_dock := "rust_brooklyn"
+var rings: Array = []              # {node, mat, pos, s, flash}
+var lane_a := Vector2.ZERO
+var lane_d := Vector2.ZERO
+var lane_len := 0.0
+var last_s := 0.0
+var surf := {"y": 0.0, "kind": "none"}
+var land_msg := ""
+var msg := ""
+var msg_t := 0.0
+var air_mat: ShaderMaterial
+var env_air: Environment
+var env_street: Environment
+var flake_mat: ShaderMaterial
+var flakes: MultiMeshInstance3D
+var drift := Vector3.ZERO
+var trail_mat: ShaderMaterial
+var sparks: CPUParticles3D
+var gust: CPUParticles3D
+var hoops: Array = []              # every ring of every lane: [centre, axis]; all are solid
+var others: Array = []             # cars on the other lanes, far company
+var fade: ColorRect
+var speed_label: Label
+var finder: Label
+var cam_yaw := 0.0
+var cam_pos := Vector3.ZERO
+var cam_len := 8.6
+var cam_roll := 0.0
+var swing := 1.0
+var prev_pos := Vector3.ZERO
+var hits := 0
+var hit_cd := 0.0
+var passed := 0
+var stuck_probe := 0
+
+func setup(game) -> void:
+	g = game
+	_car()
+	_rings()
+	_looks()
+	_effects()
+	_company()
+	_ui()
+	var foot := foot_spot("rust_brooklyn")
+	_put(foot, _open_yaw(foot))
+	g._log({"stage": "fly_ready", "car": [snappedf(foot.x, 0.1), snappedf(foot.z, 0.1)], "rings": rings.size(), "lane_m": snappedf(lane_len, 0.1)})
+
+# ================================================================= building the parts
+func _car() -> void:
+	body = CharacterBody3D.new()
+	body.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	body.collision_mask = 3
+	body.wall_min_slide_angle = 0.0
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(2.7, 1.15, 4.4)
+	cs.shape = sh
+	cs.position.y = 0.66
+	body.add_child(cs)
+	add_child(body)
+	vis = Veh.make_car(COLOR)
+	mesh = vis.get_child(0)
+	add_child(vis)
+	trail_mat = ShaderMaterial.new()
+	trail_mat.shader = preload("res://living/trail.gdshader")
+	for sx in [-1.10, 1.10]:
+		for flat in [true, false]:
+			var q := QuadMesh.new()
+			q.size = Vector2(0.55, 1.0)
+			q.center_offset = Vector3(0, -0.5, 0)
+			var mi := MeshInstance3D.new()
+			mi.mesh = q
+			mi.material_override = trail_mat
+			mi.position = Vector3(sx, 0.47, -2.08)
+			mi.basis = Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) if flat else Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT)
+			mi.visible = false
+			vis.add_child(mi)
+			trails.append(mi)
+
+func _rings() -> void:
+	lane_a = CW.m(CW.DOCKS_PX[LANE[0]])
+	# the city lists this lane from Steam Seam to Rust Brooklyn; the rings are the same either way
+	var b := CW.m(CW.DOCKS_PX[LANE[1]])
+	lane_len = lane_a.distance_to(b)
+	lane_d = (b - lane_a) / lane_len
+	var n := int(lane_len / 22.0)
+	for i in range(1, n):
+		var t := float(i) / n
+		var p := lane_a.lerp(b, t)
+		var tor := TorusMesh.new()
+		tor.inner_radius = 3.52
+		tor.outer_radius = 4.10
+		tor.rings = 48
+		tor.ring_segments = 10
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var mi := MeshInstance3D.new()
+		mi.mesh = tor
+		mi.material_override = m
+		mi.position = Vector3(p.x, CW.LANE_Y + sin(t * PI) * 10.0, p.y)
+		mi.rotation_degrees = Vector3(90, rad_to_deg(atan2(lane_d.x, lane_d.y)), 0)
+		mi.visible = false
+		add_child(mi)
+		rings.append({"node": mi, "mat": m, "pos": mi.position, "s": lane_len * t, "flash": 0.0})
+
+	for ln in CW.LANES:
+		var a := CW.m(CW.DOCKS_PX[ln[0]])
+		var c := CW.m(CW.DOCKS_PX[ln[1]])
+		var d := (c - a).normalized()
+		var m2 := int(a.distance_to(c) / 22.0)
+		for i in range(1, m2):
+			var t2 := float(i) / m2
+			var p2 := a.lerp(c, t2)
+			if not (LANE.has(ln[0]) and LANE.has(ln[1])) and in_lane(p2):
+				continue                  # another lane's ring hanging in ours: hidden while flying
+			hoops.append([Vector3(p2.x, CW.LANE_Y + sin(t2 * PI) * 10.0, p2.y), Vector3(d.x, 0, d.y)])
+
+static func in_lane(p: Vector2) -> bool:
+	return CW._seg_dist(p, CW.m(CW.DOCKS_PX[LANE[0]]), CW.m(CW.DOCKS_PX[LANE[1]])) < 8.6
+
+func _looks() -> void:
+	air_mat = ShaderMaterial.new()
+	air_mat.shader = preload("res://living/air.gdshader")
+	g.Mats.setup([air_mat])
+	env_street = g.cam.environment
+	env_air = env_street.duplicate()
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://living/sky.gdshader")
+	var sky := Sky.new()
+	sky.sky_material = sm
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env_air.background_mode = Environment.BG_SKY
+	env_air.sky = sky
+	env_air.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env_air.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env_air.fog_enabled = true
+	env_air.fog_light_color = Color(0.10, 0.10, 0.22)
+	env_air.fog_light_energy = 1.0
+	env_air.fog_density = 0.0078
+	env_air.fog_sky_affect = 0.0
+	env_air.glow_intensity = 0.75
+	env_air.glow_bloom = 0.05
+
+func _effects() -> void:
+	flake_mat = ShaderMaterial.new()
+	flake_mat.shader = preload("res://living/flakes.gdshader")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	mm.mesh = q
+	mm.instance_count = 4200
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for k in mm.instance_count:
+		mm.set_instance_transform(k, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(k, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	flakes = MultiMeshInstance3D.new()
+	flakes.multimesh = mm
+	flakes.material_override = flake_mat
+	flakes.custom_aabb = AABB(Vector3(-900, -300, -900), Vector3(1800, 900, 1800))
+	flakes.visible = false
+	add_child(flakes)
+	sparks = _burst(70, 0.45, 5.0, 14.0, 0.05, Color(3.0, 1.7, 0.5))
+	gust = _burst(90, 0.9, 3.0, 7.0, 0.12, Color(0.72, 0.84, 1.0))
+	gust.one_shot = false
+	gust.explosiveness = 0.0
+	gust.spread = 90.0
+	gust.flatness = 0.75
+
+func _burst(n: int, life: float, v0: float, v1: float, size: float, c: Color) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = n
+	p.lifetime = life
+	p.local_coords = false
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = v0
+	p.initial_velocity_max = v1
+	p.gravity = Vector3(0, -12, 0)
+	p.scale_amount_min = size * 0.6
+	p.scale_amount_max = size * 1.6
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	sm.radial_segments = 6
+	sm.rings = 3
+	p.mesh = sm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	p.material_override = m
+	add_child(p)
+	return p
+
+func _company() -> void:
+	var k := 0
+	for ln in CW.LANES:
+		if LANE.has(ln[0]) and LANE.has(ln[1]):
+			continue
+		for back in [false, true]:
+			var a := CW.m(CW.DOCKS_PX[ln[1] if back else ln[0]])
+			var b := CW.m(CW.DOCKS_PX[ln[0] if back else ln[1]])
+			var c := Veh.make_car([Color(0.2, 0.45, 0.7), Color(0.7, 0.2, 0.35), Color(0.75, 0.75, 0.8), Color(0.85, 0.65, 0.15)][k % 4])
+			c.visible = false
+			add_child(c)
+			others.append({"node": c, "a": a, "b": b, "t": fposmod(k * 0.37, 1.0), "len": a.distance_to(b)})
+			k += 1
+
+func _ui() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 3
+	add_child(cl)
+	speed_label = g._label(34)
+	speed_label.visible = false
+	cl.add_child(speed_label)
+	finder = g._label(24)
+	cl.add_child(finder)
+	var fl := CanvasLayer.new()
+	fl.layer = 8
+	add_child(fl)
+	fade = ColorRect.new()
+	fade.color = Color(0.62, 0.72, 0.92, 0.0)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fl.add_child(fade)
+
+# ================================================================= where a car may stand
+func _ray_down(p: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, maxf(p.y, 0.3) + 1.0, p.z), p + Vector3(0, -130, 0), 3)      # the city has a hidden floor at y = 0
+	q.exclude = [body.get_rid(), g.player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+## {y, kind}: pad | street | roof | water, for the ground under a point
+func surface(p: Vector3) -> Dictionary:
+	var h := _ray_down(p)
+	if h.is_empty() or h["position"].y < -0.6:
+		return {"y": -1.75, "kind": "water"}
+	var y: float = h["position"].y
+	if absf(y - PAD_Y) < 0.4 and dock_near(p, PAD_R) != "":
+		return {"y": y, "kind": "pad"}
+	if y < 0.4 and h["normal"].y > 0.95:
+		return {"y": y, "kind": "street" if CW.walkable(p.x, p.z) else "water"}
+	return {"y": y, "kind": "roof"}
+
+func dock_near(p: Vector3, r: float) -> String:
+	for k in CW.DOCKS_PX:
+		if CW.m(CW.DOCKS_PX[k]).distance_to(Vector2(p.x, p.z)) < r:
+			return k
+	return ""
+
+func _box_free(p: Vector3, yw: float, grow := 0.3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(2.7 + grow, 1.2, 4.5 + grow)
+	q.shape = sh
+	q.collision_mask = 3
+	q.transform = Transform3D(Basis(Vector3.UP, yw), p + Vector3(0, 0.95, 0))
+	q.exclude = [body.get_rid(), g.player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+## "" when the car may land here, else a short reason
+func why_not(p: Vector3, yw: float, s: Dictionary) -> String:
+	if s["kind"] == "pad":
+		return ""
+	if s["kind"] != "street":
+		return "Land on a street or a sky dock"
+	var at := Vector3(p.x, s["y"] + REST, p.z)
+	var f := Vector3(sin(yw), 0, cos(yw))
+	var r := Vector3(f.z, 0, -f.x)
+	for c in [f * 2.2 + r * 1.3, f * 2.2 - r * 1.3, -f * 2.2 + r * 1.3, -f * 2.2 - r * 1.3]:
+		if not CW.walkable(at.x + c.x, at.z + c.z):
+			return "No room to land here"
+	if not _box_free(at, yw):
+		return "No room to land here"
+	for n in g.mgr.npcs:
+		if n.visible and absf(n.position.x - at.x) < 3.4 and absf(n.position.z - at.z) < 3.4:
+			return "Somebody is standing there"
+	for c in g.traffic.cars:
+		if g.traffic.alt(c) < 4.0 and Vector2(c.pos.x - at.x, c.pos.z - at.z).length() < 5.4:
+			return "Another car is there"
+	if _exit_spot(at, yw) == Vector3.INF:
+		return "No room to get out here"
+	return ""
+
+func _exit_spot(p: Vector3, yw: float) -> Vector3:
+	var f := Vector3(sin(yw), 0, cos(yw))
+	var r := Vector3(f.z, 0, -f.x)
+	for o in [r * 2.1, -r * 2.1, r * 2.6 + f, -r * 2.6 - f, f * 3.2, -f * 3.2]:
+		var q: Vector3 = Vector3(p.x + o.x, 0.15, p.z + o.z)
+		if g.player._free_at(q) and g.city.reachable(g.city.nav_point(q)):
+			return q
+	return Vector3.INF
+
+func foot_spot(dock: String) -> Vector3:
+	var c := CW.m(CW.DOCKS_PX[dock])
+	var best := Vector3(c.x, REST, c.y)
+	var score := -1.0
+	for r in [12.0, 14.0, 16.0, 19.0, 23.0, 28.0, 34.0, 42.0]:
+		for k in 24:
+			var q: Vector2 = c + Vector2.from_angle(TAU * k / 24.0) * r
+			if not CW.walkable(q.x, q.y) or CW.area_at(q.x, q.y) != dock:
+				continue
+			var p := Vector3(q.x, 0.4, q.y)
+			var s := surface(p)
+			if s["kind"] != "street":
+				continue
+			var yw := _open_yaw(p)
+			if why_not(p, yw, s) != "":
+				continue
+			var near_doors := 0.0
+			for d in CW.doors:
+				if d["pos"].distance_to(q) < 4.5:
+					near_doors = 6.0
+			var sc: float = minf(g.city.dist_to_solid(q), 5.0) - r * 0.12 - near_doors - (3.0 if g.city.on_road(p) else 0.0)
+			if sc > score or score < 0.0 and best.y == REST:
+				score = sc
+				best = Vector3(q.x, s["y"] + REST, q.y)
+	return best
+
+func _open_yaw(p: Vector3) -> float:
+	var best := 0.0
+	var far := -1.0
+	for k in 16:
+		var a := TAU * k / 16.0
+		var d := Vector3(sin(a), 0, cos(a))
+		if not _box_free(p, a):
+			continue
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p + Vector3(0, 1, 0) + d * 40.0, 3)
+		q.exclude = [body.get_rid(), g.player.get_rid()]
+		var h := get_world_3d().direct_space_state.intersect_ray(q)
+		var l: float = 40.0 if h.is_empty() else p.distance_to(h["position"])
+		l *= 1.35 + (d.x * lane_d.x + d.z * lane_d.y) * (1.0 if p.distance_to(Vector3(lane_a.x, 0, lane_a.y)) < lane_len * 0.5 else -1.0)      # look towards the lane, not the sea
+		if l > far:
+			far = l
+			best = a
+	return best
+
+func _put(p: Vector3, yw: float) -> void:
+	yaw = yw
+	yaw_v = 0.0
+	v = 0.0
+	vy = 0.0
+	hv = Vector3.ZERO
+	push = Vector3.ZERO
+	ring_t = 0.0
+	bank = 0.0
+	pitch = 0.0
+	body.position = p
+	body.rotation = Vector3(0, yaw, 0)
+	body.velocity = Vector3.ZERO
+	body.reset_physics_interpolation()
+	body.force_update_transform()
+	prev_pos = p
+	vis.transform = Transform3D(body.basis, p)
+	last_s = _lane_s(p)
+
+# ================================================================= in and out
+## the landed car the hero could take: this one, or one of the city's
+func near_car() -> Variant:
+	if flying or busy:
+		return null
+	var pp: Vector3 = g.player.position
+	if landed and pp.distance_to(body.position) < 3.6:
+		return self
+	for c in g.traffic.cars:
+		if c.state == "parked" and g.traffic.alt(c) < 0.45 and pp.distance_to(c.pos) < 3.4:
+			return c
+	return null
+
+func enter(c) -> void:
+	if busy or flying or c == null:
+		return
+	busy = true
+	if c != self:
+		if not is_instance_valid(c.node):
+			busy = false
+			return
+		var yw: float = c.node.rotation.y
+		var p := _clear_pose(Vector3(c.pos.x, 0.08 + REST, c.pos.z), yw)
+		if p == Vector3.INF:
+			busy = false
+			say("It is stuck")
+			return
+		mesh.mesh = c.node.get_child(0).mesh
+		g.traffic._remove(c)
+		_put(p, yw)
+	landed = true
+	g.player.vel = Vector3.ZERO
+	g._log({"stage": "fly_enter", "own": c == self})
+	await _fade_to(1.0, 0.22)
+	_view_air()
+	swing = 0.0
+	await _fade_to(0.0, 0.35)
+	busy = false
+
+## the city sometimes parks a car partly inside a round wall; the nearest place where it is free
+func _clear_pose(p: Vector3, yw: float) -> Vector3:
+	if _box_free(p, yw, 0.1):
+		return p
+	for d in [0.3, 0.6, 1.0, 1.5, 2.1, 2.8, 3.6]:
+		for k in 16:
+			var q: Vector3 = p + Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * d
+			if CW.walkable(q.x, q.z) and _box_free(q, yw, 0.1):
+				return q
+	return Vector3.INF
+
+func start_on_dock() -> void:
+	_view_air()
+	reset_to_dock()
+	swing = 1.0
+
+func leave() -> void:
+	if busy or not flying:
+		return
+	if not landed:
+		say("Land first")
+		return
+	busy = true
+	var out := Vector3.INF
+	if surf["kind"] != "pad":
+		out = _exit_spot(body.position, yaw)
+	await _fade_to(1.0, 0.25)
+	if out == Vector3.INF:          # a dock pad: the lift takes hero and car down to the street
+		var d := dock_near(body.position, 60.0)
+		var foot := foot_spot(d if d != "" else last_dock)
+		_put(foot, _open_yaw(foot))
+		out = _exit_spot(foot, yaw)
+	_view_street(out)
+	g._log({"stage": "fly_leave", "at": [snappedf(out.x, 0.1), snappedf(out.z, 0.1)]})
+	await _fade_to(0.0, 0.3)
+	busy = false
+
+func _fade_to(a: float, secs: float) -> void:
+	var from := fade.color.a
+	var t := 0.0
+	while t < secs:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		fade.color.a = lerpf(from, a, clampf(t / secs, 0.0, 1.0))
+	fade.color.a = a
+
+func _view_air() -> void:
+	flying = true
+	for n in g.city.painted_nodes:
+		n.material_override = air_mat
+	for n in g.city.still_skiffs:
+		n.visible = false
+	g.toon.set_shader_parameter("air", 1.0)
+	g.cam.environment = env_air
+	g.cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	g.cam.near = 0.15
+	g.cam.far = 620.0
+	g.front_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	g.snow_rect.visible = false
+	g.player.visible = false
+	g.player.get_child(0).disabled = true
+	g.prompt.text = ""
+	g.hint.text = "W S speed    A D turn    Space up    Ctrl down    Shift boost    E get out    R back to dock"
+	flakes.visible = true
+	speed_label.visible = true
+	finder.visible = false
+	for r in rings:
+		r["node"].visible = true
+	for o in others:
+		o["node"].visible = true
+	cam_yaw = yaw
+	cam_pos = vis.position
+	cam_len = 8.6
+
+func _view_street(at: Vector3) -> void:
+	flying = false
+	swing = 1.0
+	for n in g.city.painted_nodes:
+		n.material_override = g.world_mat
+	for n in g.city.still_skiffs:
+		n.visible = true
+	g.toon.set_shader_parameter("air", 0.0)
+	g.cam.environment = env_street
+	g.snow_rect.visible = true
+	g.player.visible = true
+	g.player.get_child(0).disabled = false
+	g.player.position = at if at != Vector3.INF else g.player.spawn
+	g.player.vel = Vector3.ZERO
+	g.player.velocity = Vector3.ZERO
+	g.player.act = ""
+	g.look = g.player.position
+	g.hint.text = g.HINT
+	flakes.visible = false
+	speed_label.visible = false
+	gust.emitting = false
+	for t in trails:
+		t.visible = false
+	for r in rings:
+		r["node"].visible = false
+	for o in others:
+		o["node"].visible = false
+	vis.transform = Transform3D(Basis(Vector3.UP, yaw), body.position)
+	g._view_update(0.0)
+
+func reset_to_dock() -> void:
+	if not flying:
+		return
+	var c := CW.m(CW.DOCKS_PX[last_dock])
+	var to := lane_d if last_dock == LANE[0] else -lane_d
+	if not LANE.has(last_dock):
+		to = (lane_a - c).normalized()
+	_put(Vector3(c.x, PAD_Y + 2.6, c.y), atan2(to.x, to.y))
+	landed = false
+	cam_yaw = yaw
+	g._log({"stage": "fly_reset", "dock": last_dock})
+
+func say(t: String) -> void:
+	msg = t
+	msg_t = 1.4
+
+# ================================================================= flying (physics step)
+func _keys() -> Dictionary:
+	if auto != null:
+		return auto
+	if busy:
+		return {"fwd": 0.0, "turn": 0.0, "up": 0.0, "boost": false}
+	var on := func(k: int) -> float: return 1.0 if Input.is_physical_key_pressed(k) else 0.0
+	return {"fwd": clampf(on.call(KEY_W) + on.call(KEY_UP) - on.call(KEY_S) - on.call(KEY_DOWN), -1.0, 1.0),
+		"turn": clampf(on.call(KEY_D) + on.call(KEY_RIGHT) - on.call(KEY_A) - on.call(KEY_LEFT), -1.0, 1.0),
+		"up": on.call(KEY_SPACE) - on.call(KEY_CTRL), "boost": on.call(KEY_SHIFT) > 0.0}
+
+func _lane_s(p: Vector3) -> float:
+	return (Vector2(p.x, p.z) - lane_a).dot(lane_d)
+
+func tick(dt: float) -> void:
+	prev_pos = body.position
+	var i := _keys()
+	msg_t = maxf(msg_t - dt, 0.0)
+	hit_cd = maxf(hit_cd - dt, 0.0)
+	var p := body.position
+	surf = surface(p)
+	if landed:
+		if i["up"] > 0.0:
+			landed = false
+			vy = 2.0
+			g._log({"stage": "fly_lift", "y": snappedf(p.y, 0.1)})
+		else:
+			bank = lerpf(bank, 0.0, minf(dt * 6.0, 1.0))
+			pitch = lerpf(pitch, 0.0, minf(dt * 6.0, 1.0))
+			return
+	var d := dock_near(p, 14.0)
+	if d != "" and p.y > 30.0:
+		last_dock = d
+	# ---- speed along the nose
+	ring_t = maxf(ring_t - dt, 0.0)
+	var want := 0.0
+	if i["fwd"] > 0.0:
+		want = SHIFT_V if i["boost"] else CRUISE
+	elif i["fwd"] < 0.0:
+		want = -BACK_V
+	if ring_t > 0.0 and i["fwd"] >= 0.0:
+		want = maxf(want, lerpf(CRUISE, RING_V, ring_t / RING_T))
+	var rate := 11.0 if want > v else 9.0
+	if i["fwd"] < 0.0 and v > 0.0:
+		rate = 24.0
+	v = move_toward(v, want, rate * dt)
+	yaw_v = lerpf(yaw_v, -float(i["turn"]) * TURN * lerpf(1.0, 0.78, clampf(absf(v) / RING_V, 0.0, 1.0)), minf(dt * 5.0, 1.0))
+	# ---- the edge of the map turns the car back
+	var out := Vector2(maxf(absf(p.x - (CW.X0 + CW.X1) * 0.5) - ((CW.X1 - CW.X0) * 0.5 - EDGE), 0.0), maxf(absf(p.z - (CW.Z0 + CW.Z1) * 0.5) - ((CW.Z1 - CW.Z0) * 0.5 - EDGE), 0.0))
+	if out.length() > 0.0:
+		var home := Vector2((CW.X0 + CW.X1) * 0.5 - p.x, (CW.Z0 + CW.Z1) * 0.5 - p.z)
+		var off := wrapf(atan2(home.x, home.y) - yaw, -PI, PI)
+		var k := clampf(out.length() / 14.0, 0.0, 1.0)
+		if absf(off) > 0.5:
+			yaw_v = lerpf(yaw_v, signf(off) * 1.9, k)
+		if msg_t <= 0.0:
+			say("Turning back to the city")
+	yaw = wrapf(yaw + yaw_v * dt, -PI, PI)
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	# ---- height
+	var up: float = i["up"]
+	vy = lerpf(vy, up * LIFT, minf(dt * 3.6, 1.0))
+	_guide(i, f, dt)
+	land_msg = ""
+	var floor_y: float = surf["y"] + HOVER
+	if up < 0.0 and p.y < surf["y"] + 7.0:
+		land_msg = why_not(p, yaw, surf)
+		if land_msg == "" and absf(v) < 4.0:
+			floor_y = surf["y"] + REST
+			vy = maxf(vy, -clampf((p.y - floor_y) * 1.6 + 0.5, 0.5, LIFT))
+			v = move_toward(v, 0.0, 14.0 * dt)
+			if p.y <= floor_y + 0.06:
+				landed = true
+				_settle(floor_y)
+				return
+		elif land_msg == "":
+			land_msg = "Slow down to land"
+		if land_msg != "" and p.y < floor_y + 0.8:
+			say(land_msg)
+	if surf["kind"] == "pad" and up >= 0.0:
+		floor_y = surf["y"] + 1.2
+	if p.y < floor_y and up <= 0.0 or p.y < floor_y - 0.4:
+		if floor_y - p.y < 4.0:          # further than that means it hangs beside a wall, not over a roof
+			vy = maxf(vy, minf((floor_y - p.y) * 3.0, 6.0))
+	elif vy < 0.0:
+		vy = maxf(vy, -maxf((p.y - floor_y) * 2.6, 0.0))
+	if p.y > TOP_Y:
+		vy = minf(vy, (TOP_Y - p.y) * 2.0)
+	# ---- move
+	hv = hv.lerp(f * v, minf(dt * 4.2, 1.0))
+	push = push.lerp(Vector3.ZERO, minf(dt * 5.0, 1.0))
+	body.rotation = Vector3(0, yaw, 0)
+	body.velocity = Vector3(hv.x, vy, hv.z) + push
+	var asked := body.velocity
+	body.move_and_slide()
+	for k in body.get_slide_collision_count():
+		var c := body.get_slide_collision(k)
+		_hit(c.get_position(), c.get_normal(), maxf(-asked.dot(c.get_normal()), 0.0))
+		if up < 0.0 and c.get_normal().y > 0.3 and msg_t <= 0.0:
+			say("No room to land here")
+	if body.get_slide_collision_count() > 0:
+		var real := body.get_real_velocity()
+		hv = Vector3(real.x, 0, real.z).limit_length(maxf(hv.length(), 1.0))
+		v = clampf(v, -BACK_V, maxf(hv.dot(f) + 1.5, 1.5)) if v > 0.0 else maxf(v, hv.dot(f) - 1.5)
+		if absf(real.y) < absf(vy):
+			vy = real.y
+	_cars()
+	_ring_check(p)
+	var lim := Vector3(clampf(body.position.x, CW.X0 + 4.0, CW.X1 - 4.0), clampf(body.position.y, 0.2, TOP_Y + 4.0), clampf(body.position.z, CW.Z0 + 4.0, CW.Z1 - 4.0))
+	if not body.position.is_finite():
+		reset_to_dock()
+	elif lim != body.position:
+		body.position = lim
+	bank = lerpf(bank, clampf(yaw_v * (0.10 + absf(v) * 0.022), -0.62, 0.62), minf(dt * 5.0, 1.0))
+	pitch = lerpf(pitch, clampf(-vy * 0.028 + (want - v) * 0.006, -0.32, 0.32), minf(dt * 4.0, 1.0))
+
+func _settle(y: float) -> void:
+	body.position.y = y
+	v = 0.0
+	vy = 0.0
+	hv = Vector3.ZERO
+	push = Vector3.ZERO
+	yaw_v = 0.0
+	g._log({"stage": "fly_land", "on": surf["kind"], "at": [snappedf(body.position.x, 0.1), snappedf(body.position.z, 0.1)]})
+
+## a light hand on the wheel: near the next ring the car drifts towards its middle, unless the player steers away
+func _guide(i: Dictionary, f: Vector3, dt: float) -> void:
+	var r = next_ring()
+	if r == null or i["fwd"] <= 0.0 or i["up"] != 0.0:
+		return
+	var rel: Vector3 = r["pos"] - (body.position + Vector3(0, 0.7, 0))
+	var ahead := rel.dot(f)
+	var side := (rel - f * ahead - Vector3(0, rel.y, 0))
+	if ahead < 1.0 or ahead > 34.0 or side.length() > 8.0 or absf(rel.y) > 12.0:
+		return
+	vy = lerpf(vy, clampf(rel.y / maxf(ahead / maxf(v, 6.0), 0.35), -7.0, 7.0), minf(dt * 5.0, 1.0))
+	if i["turn"] == 0.0:
+		push += side.limit_length(3.0) * 9.0 * dt      # push fades at 5 per second, so this settles near 1.8 m/s per metre off
+
+func next_ring() -> Variant:
+	var s := _lane_s(body.position)
+	var dir := signf(sin(yaw) * lane_d.x + cos(yaw) * lane_d.y)
+	var best = null
+	for r in rings:
+		var a: float = (r["s"] - s) * dir
+		if a > 0.0 and (best == null or a < (best["s"] - s) * dir):
+			best = r
+	return best
+
+func _ring_check(from: Vector3) -> void:
+	var s := _lane_s(body.position)
+	for r in rings:
+		r["flash"] = maxf(r["flash"] - 1.0 / 60.0, 0.0)
+		if (last_s - r["s"]) * (s - r["s"]) <= 0.0 and last_s != s:
+			var t: float = clampf((r["s"] - last_s) / (s - last_s), 0.0, 1.0)
+			var at := from.lerp(body.position, t) + Vector3(0, 0.7, 0)
+			var rel: Vector3 = at - r["pos"]
+			var d := rel.length()
+			if d < 2.75:
+				ring_t = RING_T
+				v = maxf(v, 0.0) if v < CRUISE * 0.5 else maxf(v, RING_V - 4.0)
+				r["flash"] = 0.9
+				passed += 1
+				g._log({"stage": "fly_ring", "n": rings.find(r) + 1, "speed": snappedf(hv.length(), 0.1)})
+	last_s = s
+	var me := body.position + Vector3(0, 0.7, 0)
+	for h in hoops:
+		var rel: Vector3 = me - h[0]
+		if absf(rel.y) > 5.6 or rel.length_squared() > 32.0:
+			continue
+		var ax := rel.dot(h[1])
+		var flat: Vector3 = rel - h[1] * ax
+		var rad := flat.length()
+		var tube := Vector2(ax, rad - 3.8)
+		if tube.length() < 1.05:
+			var away: Vector3 = (h[1] * tube.x + flat / maxf(rad, 0.01) * tube.y).normalized()
+			body.move_and_collide(away * (1.05 - tube.length()))
+			_hit(me - away, away, maxf(-Vector3(hv.x, vy, hv.z).dot(away), 0.0))
+
+func _hit(at: Vector3, n: Vector3, hard: float) -> void:
+	if hard < 2.5 or hit_cd > 0.0:
+		return
+	hit_cd = 0.25
+	hits += 1
+	push += n * minf(hard * 0.25, 4.0)
+	v *= 0.55
+	hv *= 0.7
+	ring_t = 0.0
+	sparks.position = at
+	sparks.direction = n
+	sparks.restart()
+	sparks.emitting = true
+	g._log({"stage": "fly_hit", "hard": snappedf(hard, 0.1), "at": [snappedf(at.x, 0.1), snappedf(at.y, 0.1), snappedf(at.z, 0.1)]})
+
+## other flying cars are not in the physics world: keep a car's length from them
+func _cars() -> void:
+	var p := body.position
+	for c in g.traffic.cars:
+		_part(p, Vector3(c.pos.x, g.traffic.alt(c), c.pos.z), c.heading)
+	for o in others:
+		_part(p, o["node"].position, o["node"].basis.z)
+
+func _part(p: Vector3, q: Vector3, h: Vector3) -> void:
+	var rel := p - q
+	if absf(rel.y) > 1.7 or absf(rel.x) > 5.5 or absf(rel.z) > 5.5:
+		return
+	var l := clampf(rel.dot(h), -1.6, 1.6)
+	var o := rel - h * l
+	o.y *= 1.4
+	if o.length() < 2.9:
+		var n := o.normalized() if o.length() > 0.05 else Vector3.UP
+		body.move_and_collide(n * (2.9 - o.length()))
+		_hit(p - n, n, maxf(-hv.dot(n), 0.0))
+
+# ================================================================= every drawn frame
+func frame(dt: float) -> void:
+	var fr := Engine.get_physics_interpolation_fraction()
+	var pos := prev_pos.lerp(body.position, fr) if not landed else body.position
+	var bob := 0.0
+	if not landed:
+		bob = sin(g.clock * 1.9) * 0.10 * clampf(1.0 - absf(v) / 8.0, 0.0, 1.0)
+	vis.transform = Transform3D(Basis(Vector3.UP, yaw + yaw_v * (fr - 1.0) / 60.0) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, -bank), pos + Vector3(0, bob, 0))
+	_company_move(dt)
+	var power := 0.0 if landed else clampf(absf(v) / CRUISE, 0.0, 1.0) + (1.0 if ring_t > 0.0 else 0.0) * ring_t / RING_T
+	trail_mat.set_shader_parameter("power", power)
+	for t in trails:
+		t.visible = power > 0.03
+		t.scale = Vector3(1, 0.3 + 5.0 * power, 1)
+	var low: bool = not landed and body.position.y - surf["y"] < 7.0
+	gust.emitting = low
+	if low:
+		gust.position = Vector3(pos.x, surf["y"] + 0.15, pos.z)
+	_camera(dt, pos)
+	drift += Vector3(1.4, -3.0, 0.6) * dt
+	drift = Vector3(fposmod(drift.x, 44.0), fposmod(drift.y, 44.0), fposmod(drift.z, 44.0))
+	flake_mat.set_shader_parameter("drift", drift)
+	flake_mat.set_shader_parameter("cam_vel", Vector3(hv.x, vy, hv.z))
+	var nxt = next_ring()
+	for r in rings:
+		var on: bool = r == nxt
+		var k: float = r["flash"]
+		var c := Color(0.25, 0.85, 1.0) * (1.6 + 0.5 * sin(g.clock * 5.0)) if on else Color(0.55, 0.16, 0.42)
+		r["mat"].albedo_color = c.lerp(Color(3.0, 3.0, 3.0), clampf(k * 1.2, 0.0, 1.0))
+		r["node"].scale = Vector3.ONE * (1.0 + 0.14 * sin(clampf(k / 0.9, 0.0, 1.0) * PI))
+	var vs := get_viewport().get_visible_rect().size
+	speed_label.text = "%d km/h" % int(hv.length() * 3.6)
+	speed_label.position = Vector2(vs.x - speed_label.size.x - 40.0, vs.y - 80.0)
+	g.prompt.text = msg if msg_t > 0.0 else ("Space  Lift off        E  Get out" if landed else "")
+	g.prompt.position = Vector2((vs.x - g.prompt.size.x) * 0.5, vs.y * 0.90)
+
+func _camera(dt: float, pos: Vector3) -> void:
+	var quick := clampf(absf(v) / RING_V, 0.0, 1.0)
+	cam_yaw = lerp_angle(cam_yaw, yaw, 1.0 - exp(-dt * 4.0))
+	cam_roll = lerpf(cam_roll, clampf(bank * 0.28, -0.17, 0.17), 1.0 - exp(-dt * 4.0))
+	var back := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
+	var from := pos + Vector3(0, 1.1, 0)
+	var off := back * lerpf(7.4, 8.8, quick) + Vector3(0, 2.7 - clampf(vy * 0.10, -0.9, 0.9), 0)
+	if swing < 1.0:                    # from high over the street down to behind the car
+		swing = minf(swing + dt / 1.15, 1.0)
+		var e := 1.0 - pow(1.0 - swing, 3.0)
+		off = (CW.cam_basis().z * 13.0 + Vector3(0, 9.0, 0)).lerp(off, e)
+	var full := off.length()
+	var q := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.45
+	q.shape = ball
+	q.collision_mask = 3
+	q.exclude = [body.get_rid(), g.player.get_rid()]
+	q.transform = Transform3D(Basis(), from)
+	q.motion = off
+	var clear: float = get_world_3d().direct_space_state.cast_motion(q)[0] * full
+	cam_len = minf(clear, lerpf(cam_len, full, 1.0 - exp(-dt * 3.0)))
+	cam_pos = from + off.normalized() * maxf(cam_len, 0.6)
+	var aim := pos + Vector3(0, 1.5, 0) - back * lerpf(5.0, 9.0, quick) + Vector3(0, clampf(vy * 0.10, -1.2, 1.2), 0)
+	if swing < 1.0:
+		aim = (pos + Vector3(0, 0.8, 0)).lerp(aim, 1.0 - pow(1.0 - swing, 3.0))
+	g.cam.global_transform = Transform3D(Basis.looking_at(aim - cam_pos, Vector3.UP) * Basis(Vector3.BACK, cam_roll), cam_pos)
+	g.cam.fov = lerpf(g.cam.fov, lerpf(62.0, 82.0, quick), 1.0 - exp(-dt * 3.0))
+
+func _company_move(dt: float) -> void:
+	for o in others:
+		o["t"] = fposmod(o["t"] + dt * 13.0 / o["len"], 1.0)
+		var t: float = o["t"]
+		var d: Vector2 = (o["b"] - o["a"]) / o["len"]
+		var side := Vector2(-d.y, d.x) * 1.5
+		var p: Vector2 = o["a"].lerp(o["b"], t) + side
+		var gap: float = o["node"].position.distance_to(vis.position)
+		o["lift"] = move_toward(o.get("lift", 0.0), 6.5 if gap < 26.0 else 0.0, (7.0 if gap < 26.0 else 2.0) * dt)      # over the player, never into them
+		o["node"].position = Vector3(p.x, CW.LANE_Y - 0.6 + sin(t * PI) * 10.0 + 17.0 * (1.0 - smoothstep(0.02, 0.20, minf(t, 1.0 - t))) + o["lift"], p.y)
+		o["node"].rotation = Vector3(-atan(cos(t * PI) * PI * 10.0 / o["len"]), atan2(d.x, d.y), 0)
+
+## on the street: a small pointer to the waiting car, and nobody walks through it
+func street_frame() -> void:
+	var on: bool = landed and not g.in_room and not busy
+	var d: float = g.player.position.distance_to(body.position)
+	finder.visible = on and d > 9.0 and d < 260.0
+	if not finder.visible:
+		return
+	finder.text = "Flying car  %d m" % int(d)
+	var vs := get_viewport().get_visible_rect().size
+	var s: Vector2 = g.cam.unproject_position(body.position + Vector3(0, 2.6, 0)) - finder.size * 0.5
+	finder.position = s.clamp(Vector2(26, 70), vs - finder.size - Vector2(26, 26))
+
+func street_tick(dt: float) -> void:
+	if not landed:
+		return
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var r := Vector3(f.z, 0, -f.x)
+	for n in g.mgr.npcs:
+		var rel: Vector3 = n.position - body.position
+		if not n.visible or absf(rel.x) > 3.0 or absf(rel.z) > 3.0:
+			continue
+		var ex := 1.65 - absf(rel.dot(r))
+		var ez := 2.55 - absf(rel.dot(f))
+		if ex > 0.0 and ez > 0.0:
+			var side: Vector3 = (r * signf(rel.dot(r)) if ex < ez else f * signf(rel.dot(f)))
+			n.position = g.city.nav_point(n.position + side * minf(minf(ex, ez), 2.0 * dt))

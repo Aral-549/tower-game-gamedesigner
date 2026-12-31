@@ -1,0 +1,131 @@
+{
+  "world_name": "Snowy Cyberpunk Tower City",
+  "scale": "NYC-scale river-split metropolis (~8km x 6km logical layout, 6 connected boroughs)",
+  "starting_spawn": {
+    "borough": "rust_brooklyn",
+    "scene": "00_references/master_style_boys_workshop.jpg",
+    "exit_to": "rust_brooklyn_street"
+  },
+  "roam_and_collision_rules": {
+    "walkable_on_foot": [
+      "All 5 borough street layouts, plazas, and sidewalks",
+      "All pedestrian bridges, West Overpass, West Skybridge, East Ice Causeway, Freight Rail Bridge, Frozen Bay solid ice sheet, and Tower Snow Plaza",
+      "All 15 residential interiors, Business Tower lobby and upper office floors, hero story rooms, and Floor 1 White Infinite Space"
+    ],
+    "gated_access": [
+      {
+        "id": "heat_wall_gate_4",
+        "between": ["rust_brooklyn", "steam_seam", "amber_midtown"],
+        "unlock_condition": "Worker ID pass OR bypass via Steam-Pipe Catacombs"
+      },
+      {
+        "id": "business_tower_lift",
+        "between": ["business_tower_lobby", "business_tower_upper_office"],
+        "unlock_condition": "Enter Lobby Mag-Lift after passing centered entrance security scanner"
+      },
+      {
+        "id": "aero_skiff_sky_lanes",
+        "between": ["amber_midtown", "upper_terraces", "dead_queens_frozen_bay", "tower_core"],
+        "unlock_condition": "Board Aero-Skiff at any Sky-Dock or summon via Moth in open plazas"
+      },
+      {
+        "id": "tower_floor_1_door",
+        "between": ["tower_clean_exterior", "tower_floor1_white_infinite_space"],
+        "unlock_condition": "Walk up the Tower snow plaza to the glowing vertical entrance slit"
+      }
+    ],
+    "hard_blocked_out_of_bounds": [
+      "West Frozen River and East Ice Channel open/cracked water (players can only cross on the marked bridges or Frozen Bay ice sheet)",
+      "Solid Heat Wall structure outside Gate 4 and the Catacomb tunnel",
+      "Outer blizzard sea beyond Dead Queens and cliff drops west of Upper Terraces",
+      "Sheer building walls, skyscraper facades, and interior outer perimeter walls (StaticBody2D + CollisionPolygon2D)"
+    ]
+  },
+  "boroughs": [
+    {
+      "id": "rust_brooklyn",
+      "name": "Rust Brooklyn",
+      "assets_folder": "01_boroughs/rust_brooklyn",
+      "hero_interiors": [
+        "00_references/master_style_boys_workshop.jpg",
+        "03_story_landmarks_and_hero_rooms/prosthetic_chop_shop_interior.jpg"
+      ],
+      "exits": [
+        { "id": "C-01", "label": "Gate 4 Footbridge", "target_borough": "steam_seam", "access": "gated", "spawn_tag": "from_rust_brooklyn_gate4" },
+        { "id": "C-02", "label": "Steam-Pipe Catacombs", "target_borough": "steam_seam", "access": "open", "spawn_tag": "from_rust_brooklyn_catacombs" },
+        { "id": "C-08", "label": "Frozen Bay Ice Crossing", "target_borough": "dead_queens_frozen_bay", "access": "open", "spawn_tag": "from_rust_brooklyn_ice" }
+      ]
+    },
+    {
+      "id": "steam_seam",
+      "name": "The Steam Seam",
+      "assets_folder": "01_boroughs/steam_seam",
+      "landmark_assets": [
+        "02_infrastructure_and_vehicles/heat_wall_checkpoint.jpg"
+      ],
+      "exits": [
+        { "id": "C-01", "label": "Gate 4 South", "target_borough": "rust_brooklyn", "access": "open", "spawn_tag": "from_steam_seam_gate4" },
+        { "id": "C-02", "label": "Catacombs South", "target_borough": "rust_brooklyn", "access": "open", "spawn_tag": "from_steam_seam_catacombs" },
+        { "id": "C-03", "label": "Heat Wall North Crossing", "target_borough": "amber_midtown", "access": "gated", "spawn_tag": "from_steam_seam_north" },
+        { "id": "C-04", "label": "West Suspension Overpass", "target_borough": "upper_terraces", "access": "open", "spawn_tag": "from_steam_seam_west" },
+        { "id": "C-07", "label": "East Freight Rail Bridge", "target_borough": "dead_queens_frozen_bay", "access": "open", "spawn_tag": "from_steam_seam_east" }
+      ]
+    },
+    {
+      "id": "amber_midtown",
+      "name": "Amber Midtown",
+      "assets_folder": "01_boroughs/amber_midtown",
+      "landmark_assets": [
+        "02_infrastructure_and_vehicles/business_tower_exteriors.jpg",
+        "02_infrastructure_and_vehicles/business_tower_lobby.jpg",
+        "02_infrastructure_and_vehicles/business_tower_upper_office.jpg",
+        "02_infrastructure_and_vehicles/aero_skiff_sky_dock.jpg",
+        "03_story_landmarks_and_hero_rooms/warm_city_robot_repair_bay_interior.jpg"
+      ],
+      "exits": [
+        { "id": "C-03", "label": "Heat Wall South", "target_borough": "steam_seam", "access": "open", "spawn_tag": "from_midtown_south" },
+        { "id": "C-05", "label": "West River Skybridge", "target_borough": "upper_terraces", "access": "open", "spawn_tag": "from_midtown_west" },
+        { "id": "C-06", "label": "East Ice Causeway", "target_borough": "dead_queens_frozen_bay", "access": "open", "spawn_tag": "from_midtown_east" },
+        { "id": "C-09", "label": "North Perimeter Avenue", "target_borough": "tower_core", "access": "open", "spawn_tag": "from_midtown_north" }
+      ]
+    },
+    {
+      "id": "upper_terraces",
+      "name": "Upper Terraces",
+      "assets_folder": "01_boroughs/upper_terraces",
+      "hero_interiors": [
+        "01_boroughs/upper_terraces/interior_mothers_quarters_hero.jpg"
+      ],
+      "exits": [
+        { "id": "C-04", "label": "West Suspension Overpass", "target_borough": "steam_seam", "access": "open", "spawn_tag": "from_upper_terraces_south" },
+        { "id": "C-05", "label": "West River Skybridge", "target_borough": "amber_midtown", "access": "open", "spawn_tag": "from_upper_terraces_east" },
+        { "id": "C-10", "label": "Observatory Ridge Road", "target_borough": "tower_core", "access": "open", "spawn_tag": "from_upper_terraces_north" }
+      ]
+    },
+    {
+      "id": "dead_queens_frozen_bay",
+      "name": "Dead Queens & Frozen Bay",
+      "assets_folder": "01_boroughs/dead_queens_frozen_bay",
+      "exits": [
+        { "id": "C-06", "label": "East Ice Causeway", "target_borough": "amber_midtown", "access": "open", "spawn_tag": "from_dead_queens_west" },
+        { "id": "C-07", "label": "East Freight Rail Bridge", "target_borough": "steam_seam", "access": "open", "spawn_tag": "from_dead_queens_rail" },
+        { "id": "C-08", "label": "Frozen Bay Ice Crossing", "target_borough": "rust_brooklyn", "access": "open", "spawn_tag": "from_dead_queens_ice" },
+        { "id": "C-11", "label": "North Icefield Road", "target_borough": "tower_core", "access": "open", "spawn_tag": "from_dead_queens_north" }
+      ]
+    },
+    {
+      "id": "tower_core",
+      "name": "Tower Plaza & Floor 1 Void",
+      "landmark_assets": [
+        "03_story_landmarks_and_hero_rooms/tower_clean_exterior.jpg",
+        "03_story_landmarks_and_hero_rooms/tower_floor1_white_infinite_space.jpg"
+      ],
+      "exits": [
+        { "id": "C-09", "label": "North Perimeter Avenue", "target_borough": "amber_midtown", "access": "open", "spawn_tag": "from_tower_south" },
+        { "id": "C-10", "label": "Observatory Ridge Road", "target_borough": "upper_terraces", "access": "open", "spawn_tag": "from_tower_west" },
+        { "id": "C-11", "label": "North Icefield Road", "target_borough": "dead_queens_frozen_bay", "access": "open", "spawn_tag": "from_tower_east" },
+        { "id": "F1-DOOR", "label": "Tower Glowing Vertical Doorway", "target_scene": "tower_floor1_white_infinite_space", "access": "open", "spawn_tag": "floor1_entry" }
+      ]
+    }
+  ]
+}
