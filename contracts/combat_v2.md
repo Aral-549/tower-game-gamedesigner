@@ -57,6 +57,20 @@ Endings are decided later; this file only counts how often Arise is used.
 | 23 | attack in the air | claw drop |
 | 24 | attack right after a deflect | fast answer that turns with the force of the block |
 
+Added while building (2026-12-31):
+| # | Case | Expected output |
+|---|------|------------------|
+| 24b | Moth Double | the copy stays where he stood; he slips about 270 px back out of it. If she cuts it, her chain ends and she can be hit |
+| 24c | Pulse Palm on a boss | she is pushed into her rest; the first defence she would have made after it fails. A hit she could not have stopped anyway does not use it up |
+| 24d | Rail Hook on her leap, or closer than 230 px | no hold; he recovers in the open |
+| 24e | Keys | L or E uses the arm, I or Q changes the ability |
+
+### Look rules from the reference video (user, 2026-12-31)
+- A strong cut stays in the air about 40 frames and thins out; small hits do not get one.
+- Deathblow: 7 frames of black figures on one flat colour, once, never repeated as a flicker.
+- Her first life ends with the picture cut along a slant; behind it is her ward, where the second half is fought. Snow falls there too.
+- Used from the video: hanging cuts, flat figures, slice into another place, light on the floor. Left out: damage numbers, big columns of light, explosions.
+
 ### E. Arise
 | # | Input | Expected output | Notes |
 |---|-------|------------------|-------|

@@ -1,7 +1,7 @@
 class_name Combat
 extends RefCounted
-## Rules of contracts/combat_v1.md and combat_v2.md (A, B, E) for the boy against a boss. No drawing here: read `events` after tick().
-## Not built yet: normal and mini enemies, the vault, arm abilities, the extra moves (v2 parts C and D).
+## Rules of contracts/combat_v1.md and combat_v2.md for the boy against a boss. No drawing here: read `events` after tick().
+## Not built yet: normal and mini enemies, the vault, Hard-light Plate and Overclock.
 
 const DEFLECT := 12
 const DEFLECT_MASH := 6
@@ -25,8 +25,22 @@ const BOY := {
 	light1 = {startup=6, active=3, recovery=12, health=10.0, posture=8.0, reach=215.0, lunge=120.0},
 	light2 = {startup=7, active=3, recovery=13, health=10.0, posture=8.0, reach=215.0, lunge=100.0},
 	light3 = {startup=11, active=3, recovery=18, health=10.0, posture=8.0, reach=235.0, lunge=130.0},
+	elbow = {startup=9, active=3, recovery=16, health=12.0, posture=12.0, reach=225.0, lunge=360.0},
+	rake = {startup=7, active=3, recovery=16, health=8.0, posture=6.0, reach=240.0, lunge=0.0},
+	drop = {startup=2, active=4, recovery=24, health=18.0, posture=16.0, reach=240.0, lunge=0.0},
+	answer = {startup=5, active=3, recovery=16, health=14.0, posture=16.0, reach=250.0, lunge=150.0},
 	heavy = {startup=16, active=3, recovery=24, health=25.0, posture=25.0, reach=250.0, lunge=220.0},
 }
+## The arm. at = frame it works, till = frame he is free again.
+const ARM := {
+	hook = {heat=30.0, at=16, till=36, reach=950.0},
+	pulse = {heat=40.0, at=14, till=36, reach=360.0},
+	double = {heat=35.0, at=8, till=20, reach=0.0},
+}
+const ARMS := ["hook", "pulse", "double"]
+const DOUBLE_FOR := 90
+const DEAD_FOR := 180
+const COOLING := 0.05
 ## stand = how close she comes; reach = how far the hit goes.
 const FOE := {
 	m_down = {kind="normal", damage=14.0, posture=14.0, startup=26, active=4, recovery=12, reach=460.0, stand=340.0, move=260.0},
@@ -53,11 +67,15 @@ var log_on := false
 var arise_total := 0      # the whole game; the owner of the save file sets it
 var rng := RandomNumberGenerator.new()
 var was_pressed := false
+var heat := 0.0
+var dead := 0              # frames the arm still hangs
+var arm := 0               # which ability is chosen
+var copy := {x=0.0, left=0}
 
 func _init(s := 1) -> void:
 	rng.seed = s
-	boy = {x=-420.0, y=0.0, vy=0.0, face=1, state="idle", t=0, hp=100.0, max=100.0, post=0.0, calm=999, move="", spent=false, chain=0, guard_at=-999, window=DEFLECT, dir=0, held=0, run=0, how="", from=0.0, from_y=0.0, step_n=0, start={}}
-	foe = {x=420.0, y=0.0, face=-1, state="ready", t=0, hp=FOE_HP, max=FOE_HP, post=0.0, calm=999, move="", spent=false, queue=[], rest=40, lives=2, phase=1, blocks=0, limit=4, style="", landed=false, same=0, since=0, slide=0.0, eager=false, broke_by=""}
+	boy = {x=-420.0, y=0.0, vy=0.0, face=1, state="idle", t=0, hp=100.0, max=100.0, post=0.0, calm=999, move="", spent=false, chain=0, guard_at=-999, window=DEFLECT, dir=0, held=0, run=0, how="", from=0.0, from_y=0.0, step_n=0, start={}, dive=false, turned_at=-999, hooked=false}
+	foe = {x=420.0, y=0.0, face=-1, state="ready", t=0, hp=FOE_HP, max=FOE_HP, post=0.0, calm=999, move="", spent=false, queue=[], rest=40, lives=2, phase=1, blocks=0, limit=4, style="", numb=false, landed=false, same=0, since=0, slide=0.0, eager=false, broke_by=""}
 
 func say(kind: String, more := {}) -> void:
 	var e := {kind=kind, frame=frame}
@@ -66,6 +84,10 @@ func say(kind: String, more := {}) -> void:
 
 func gap() -> float: return absf(foe.x - boy.x)
 func side() -> int: return 1 if foe.x >= boy.x else -1
+## Whom she sees: the copy, while it stands.
+func mark() -> float: return copy.x if copy.left > 0 else boy.x
+func her_gap() -> float: return absf(foe.x - mark())
+func her_side() -> int: return 1 if foe.x >= mark() else -1
 func guarding() -> bool: return boy.state == "guard"
 static func arise_stage(total: int) -> int: return 1 if total <= 3 else (2 if total <= 8 else 3)
 
@@ -76,7 +98,7 @@ func tick(i: Dictionary) -> void:
 	events.clear()
 	if over: return
 	frame += 1
-	_boy(i); _foe()
+	_arm(i); _boy(i); _foe()
 	var mine := _boy_lands(); var hers := _foe_lands()   # both are decided before either is applied
 	if mine: _hurt_foe()
 	if hers: _hurt_boy()
@@ -94,6 +116,36 @@ func tick(i: Dictionary) -> void:
 
 func _stand_down() -> void: foe.queue = []; foe.rest = 50; foe.blocks = 0; foe.slide = 0.0; foe.broke_by = ""; set_state(foe, "ready")
 
+func _arm(i: Dictionary) -> void:
+	if copy.left > 0:
+		copy.left -= 1
+		if copy.left == 0: say("double_gone")
+	if dead > 0:
+		dead -= 1; heat = 100.0 * dead / DEAD_FOR
+		if dead == 0: say("arm_back")
+	else: heat = maxf(heat - COOLING, 0.0)
+	if i.get("ability_next", false): arm = (arm + 1) % ARMS.size(); say("arm_chosen", {arm=ARMS[arm]})
+
+func _use(what: String) -> void:
+	boy.face = side(); boy.chain = 0; boy.move = what; boy.from = boy.x; boy.hooked = false; set_state(boy, "arm")
+	heat += ARM[what].heat; say("arm", {arm=what})
+	if heat >= 100.0: heat = 100.0; dead = DEAD_FOR; say("arm_dead")
+
+func _arm_works() -> void:
+	var b := boy; var f := foe; var a: Dictionary = ARM[b.move]
+	match b.move:
+		"double": copy = {x=b.x, left=DOUBLE_FOR}; say("double")
+		"pulse":
+			var got: bool = gap() <= a.reach and f.state != "broken"
+			if got:
+				f.numb = true; f.queue = []; f.slide = 0.0
+				if f.state in ["defend", "glint", "ready"]: f.blocks = 0; f.landed = false; f.rest = 40; set_state(f, "rest")
+			say("pulse", {hit=got})
+		"hook":
+			var leaping: bool = f.state == "attack" and f.move == "m_leap"
+			b.hooked = gap() <= a.reach and gap() > 230.0 and not leaping
+			say("hook", {hit=b.hooked})
+
 func _boy(i: Dictionary) -> void:
 	var b := boy; b.t += 1; b.run = 0
 	b.held = b.held + 1 if i.attack else 0
@@ -102,14 +154,25 @@ func _boy(i: Dictionary) -> void:
 		b.guard_at = frame
 	match b.state:
 		"idle", "guard": _free(i)
+		"arm":
+			var a: Dictionary = ARM[b.move]
+			if b.t == a.at: _arm_works(); b.from = b.x
+			if b.move == "double" and b.t > a.at and b.t <= a.at + 10: b.x -= b.face * 27.0      # he slips out of his own copy
+			if b.move == "hook" and b.hooked and b.t > a.at and b.t <= a.at + 12:
+				b.x = lerpf(b.from, foe.x - b.face * 200.0, pow((b.t - a.at) / 12.0, 1.6))
+				if b.t == a.at + 12:
+					if foe.state in ["ready", "defend", "glint"]: foe.blocks = 0; foe.landed = false; foe.rest = 34; foe.queue = []; set_state(foe, "rest"); press(foe, 10.0)
+					set_state(b, "idle"); say("hook_in")
+			elif b.t >= a.till + (14 if b.move == "hook" else 0): set_state(b, "idle")
 		"attack":
 			var m: Dictionary = BOY[b.move]
+			if b.move == "rake" and b.t > m.startup and b.t <= m.startup + 10: b.x -= b.face * 15.0
 			if b.t <= m.startup and gap() > 170.0: b.x += b.face * minf(m.lunge / m.startup, gap() - 170.0)
 			if b.t >= m.startup + m.active:
 				if i.step or i.guard_press or i.jump: _free(i)
 				elif i.attack_press and foe.state == "broken" and gap() < 380.0: _take_hold()      # she broke during his combo
-				elif b.held >= HOLD and b.move != "heavy": b.held = -999; _swing("heavy")
-				elif i.attack_press and b.move != "heavy" and b.t >= m.startup + m.active + 3: _swing(["light1", "light2", "light3"][b.chain % 3])
+				elif b.held >= HOLD and b.move != "heavy" and dead == 0: b.held = -999; _swing("heavy")
+				elif i.attack_press and b.move != "heavy" and b.t >= m.startup + m.active + 3: _swing(_flavour(i) if b.move != _flavour(i) and _flavour(i) != "" else ["light1", "light2", "light3"][b.chain % 3])
 				elif b.t >= m.startup + m.active + m.recovery: b.chain = 0; set_state(b, "idle")
 		"step":
 			var near := 200.0 if b.dir == side() and foe.state == "attack" and FOE[foe.move].kind == "thrust" else -9999.0
@@ -117,8 +180,10 @@ func _boy(i: Dictionary) -> void:
 			if b.t >= STEP: b.face = side(); set_state(b, "idle")
 		"air":
 			if i.attack_press and foe.state == "broken" and gap() < 380.0: _seize("air"); return
-			b.x += b.dir * 8.0; b.y += b.vy; b.vy += 0.95
-			if b.y >= 0.0: b.y = 0.0; b.face = side(); set_state(b, "idle"); say("landed")
+			if i.attack_press and not b.dive and b.y < -60.0: b.dive = true; b.vy = 21.0; b.face = side(); say("dive")
+			b.x += b.dir * (8.0 if not b.dive else 3.0); b.y += b.vy; b.vy += 0.95
+			if b.y >= 0.0 and b.dive: b.y = 0.0; b.dive = false; _swing("drop")
+			elif b.y >= 0.0: b.y = 0.0; b.face = side(); set_state(b, "idle"); say("landed")
 		"hurt": if b.t >= 18: set_state(b, "idle")
 		"thrown": if b.t >= 62: b.face = side(); set_state(b, "idle")
 		"counter": if b.t >= 22: set_state(b, "idle")
@@ -133,19 +198,28 @@ func _boy(i: Dictionary) -> void:
 func _free(i: Dictionary) -> void:
 	var b := boy
 	if i.step: b.dir = i.dir if i.dir != 0 else -side(); b.chain = 0; b.face = side(); set_state(b, "step"); say("step", {dir=b.dir})
-	elif i.jump: b.vy = -19.0; b.dir = i.dir; b.face = side(); set_state(b, "air"); say("jump")
+	elif i.jump: b.vy = -19.0; b.dir = i.dir; b.face = side(); b.dive = false; set_state(b, "air"); say("jump")
 	elif i.guard_press or i.guard or (b.state == "guard" and frame - b.guard_at <= DEFLECT):
 		if b.state != "guard": b.face = side(); b.chain = 0; set_state(b, "guard"); say("guard")
 	elif i.attack_press:
 		if foe.state == "broken" and gap() < 380.0: _take_hold()
-		else: b.chain = 0; _swing("light1")
+		else: b.chain = 0; _swing(_flavour(i) if _flavour(i) != "" else "light1")
+	elif i.get("ability", false) and dead == 0: _use(ARMS[arm])
 	elif i.two_taps: set_state(b, "two_taps"); say("taps")
 	else:
 		if b.state == "guard" or b.state == "attack" or b.state == "two_taps": set_state(b, "idle")
 		if i.dir != 0: b.run = i.dir; b.face = i.dir; b.x += i.dir * 10.0
 		else: b.face = side()
 
+## Direction and timing choose the blow: straight after a deflect, towards her, away from her.
+func _flavour(i: Dictionary) -> String:
+	if frame - boy.turned_at <= 22: return "answer"
+	if i.dir == side() and gap() > 260.0: return "elbow"
+	if i.dir == -side(): return "rake"
+	return ""
+
 func _swing(m: String) -> void:
+	if m == "answer": boy.turned_at = -999
 	boy.move = m; boy.chain += 1; boy.face = side(); set_state(boy, "attack"); say("swing", {move=m})
 
 func _take_hold() -> void: _seize("behind" if foe.face == side() else ("counter" if foe.broke_by == "thrust" else "front"))
@@ -181,7 +255,7 @@ func foe_attack(chain: Array) -> bool:
 	foe.queue = chain.duplicate(); foe.landed = false; _next(); return true
 
 func _next() -> void:
-	foe.move = foe.queue.pop_front(); foe.face = -side()
+	foe.move = foe.queue.pop_front(); foe.face = -her_side()
 	if FOE[foe.move].kind != "normal": set_state(foe, "tell"); say("tell", {move=foe.move})
 	else: set_state(foe, "attack"); say("foe_swing", {move=foe.move})
 
@@ -189,13 +263,13 @@ func _foe() -> void:
 	var f := foe; f.t += 1
 	match f.state:
 		"ready":
-			f.face = -side()
-			if gap() > 480.0: f.x += f.face * (5.0 if f.phase == 1 else 8.0)
-			elif gap() < 280.0: f.x -= f.face * 3.0
-		"tell": if f.t >= TELL: f.face = -side(); set_state(f, "attack"); say("foe_swing", {move=f.move})
+			f.face = -her_side()
+			if her_gap() > 480.0: f.x += f.face * (5.0 if f.phase == 1 else 8.0)
+			elif her_gap() < 280.0: f.x -= f.face * 3.0
+		"tell": if f.t >= TELL: f.face = -her_side(); set_state(f, "attack"); say("foe_swing", {move=f.move})
 		"attack":
 			var m: Dictionary = FOE[f.move]
-			if f.t <= m.startup and (boy.x - f.x) * f.face > m.stand: f.x += f.face * minf(m.move / m.startup, gap() - m.stand)
+			if f.t <= m.startup and (mark() - f.x) * f.face > m.stand: f.x += f.face * minf(m.move / m.startup, her_gap() - m.stand)
 			if f.t >= m.startup + m.active + m.recovery:
 				if f.queue.is_empty(): set_state(f, "rest")
 				else: _next()
@@ -216,7 +290,7 @@ func _boy_lands() -> bool:
 func _foe_lands() -> bool:
 	if foe.state != "attack" or foe.spent: return false
 	var m: Dictionary = FOE[foe.move]
-	return foe.t >= m.startup and foe.t < m.startup + m.active and gap() <= m.reach and foe.face == -side()
+	return foe.t >= m.startup and foe.t < m.startup + m.active and her_gap() <= m.reach and foe.face == -her_side()
 
 func _hurt_foe() -> void:
 	var m: Dictionary = BOY[boy.move]; var f := foe
@@ -236,6 +310,11 @@ func _hurt_foe() -> void:
 
 ## v2 case 1: free to act, past the open part of her rest, or early in a normal wind-up.
 func _can_defend() -> bool:
+	if not _would_defend(): return false
+	if foe.numb: foe.numb = false; return false      # Pulse Palm: her next defence is gone
+	return true
+
+func _would_defend() -> bool:
 	match foe.state:
 		"ready", "defend": return true
 		"rest": return foe.landed or foe.t >= OPEN      # an opening is earned: her blow must have been turned, dodged or missed
@@ -262,6 +341,7 @@ func _answer() -> void:
 
 func _hurt_boy() -> void:
 	var m: Dictionary = FOE[foe.move]; var b := boy
+	if copy.left > 0: foe.spent = true; copy.left = 0; foe.queue = []; say("double_hit"); return      # she cut the copy: an opening
 	if b.state == "step":
 		var toward: bool = b.dir == side()
 		if m.kind == "thrust" and toward and b.t <= 12: foe.spent = true; _counter("thrust"); return
@@ -271,7 +351,7 @@ func _hurt_boy() -> void:
 	if b.state == "thrown" or b.state == "counter": return
 	foe.spent = true
 	if m.kind == "normal" and b.state == "guard":
-		if frame - b.guard_at <= b.window: say("deflected", {by="boy", move=foe.move}); press(foe, 20.0)
+		if frame - b.guard_at <= b.window: b.turned_at = frame; heat = heat if dead > 0 else maxf(heat - 12.0, 0.0); say("deflected", {by="boy", move=foe.move}); press(foe, 20.0)
 		else: say("guarded", {by="boy", move=foe.move}); b.x -= side() * 30.0; press(b, m.posture)
 		return
 	foe.landed = true; b.hp = maxf(b.hp - m.damage, 0.0); b.y = 0.0; b.chain = 0

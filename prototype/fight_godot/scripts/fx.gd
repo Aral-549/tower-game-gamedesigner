@@ -22,6 +22,10 @@ static func make(k: String, at: Vector2, sz := 1.0, d := Vector2.RIGHT, c := Col
 			for i in int(6 * sz): n.bits.append([Vector2(randf_range(-20, 20), -4), Vector2(n.dir.x * randf_range(4, 15), randf_range(-1.6, -0.1)) * sqrt(sz), randf_range(16, 34) * sz])
 		"alert": n.life = 22
 		"glint": n.life = 16
+		"arc": n.life = 40; n.z_index = 28
+		"pool":
+			n.life = 24; n.z_index = -3; var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; n.material = add
+		"hexa": n.life = 20; n.z_index = 26
 		"line": n.life = 10
 	return n
 
@@ -58,6 +62,25 @@ func _draw() -> void:
 			for r in [0.0, PI / 2.0]: _lens(Vector2(-92, 0).rotated(r + PI / 4.0) * k, Vector2(92, 0).rotated(r + PI / 4.0) * k, 13.0, red)
 			draw_arc(Vector2.ZERO, 50.0 * k, 0, TAU, 40, red, 5.0, true)
 			for r in [0.0, PI / 2.0]: _lens(Vector2(-58, 0).rotated(r + PI / 4.0) * k, Vector2(58, 0).rotated(r + PI / 4.0) * k, 4.5, Color(1, 0.92, 0.92, a))
+		"arc":      # a cut that stays in the air: long, thin, sharp at both ends
+			var r := 520.0 * size; var grow := minf(age / 3.0, 1.0); var thick := 30.0 * size * pow(1.0 - u, 1.6); var n := 26
+			var mid := -dir * r; var a0 := dir.angle() - 0.95; var outer := PackedVector2Array(); var inner := PackedVector2Array()
+			for i in n + 1:
+				var k := float(i) / n; var d := Vector2.from_angle(a0 + 1.9 * grow * k); var w := thick * pow(sin(PI * k), 1.5)
+				outer.append(mid + d * (r + w)); inner.append(mid + d * (r - w * 0.35))
+			for i in n:
+				if thick <= 0.6: break
+				var w := Color(1, 1, 1, 0.96 if age < 26 else 0.96 * (1.0 - (age - 26) / 14.0)); var ws := PackedColorArray([w, w, w])
+				for q in [PackedVector2Array([outer[i], outer[i + 1], inner[i + 1]]), PackedVector2Array([outer[i], inner[i + 1], inner[i]])]: draw_primitive(q, ws, PackedVector2Array())
+			draw_polyline(outer, Color(col, 0.75 * (1.0 - u)), 3.0, true)
+		"pool":
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.13))
+			for i in 5: draw_circle(Vector2.ZERO, (120.0 + 95.0 * i) * size, Color(col, 0.11 * (1.0 - u)), true, -1, true)
+		"hexa":
+			for w in [[0.0, 7.0], [0.14, 2.5]]:
+				var rr: float = 430.0 * size * (1.0 - pow(1.0 - u, 3.0)) * (1.0 - w[0]); var pts := PackedVector2Array()
+				for i in 7: pts.append(Vector2(rr, 0).rotated(i * PI / 3.0 + 0.2 + u * 0.3))
+				draw_polyline(pts, Color(col, 0.9 * (1.0 - u)), w[1] * (1.0 - u * 0.6), true)
 		"glint":
 			var g := sin(u * PI)
 			for r in [0.0, PI / 2.0]: _lens(Vector2(-70 if r == 0.0 else -120, 0).rotated(r) * g, Vector2(70 if r == 0.0 else 120, 0).rotated(r) * g, 7.0 * g, Color.WHITE)

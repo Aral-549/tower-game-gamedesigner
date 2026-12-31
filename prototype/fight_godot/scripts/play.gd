@@ -5,7 +5,13 @@ extends "res://scripts/showcase.gd"
 
 var c := Combat.new()
 var brain := MatronBrain.new(randi())
-var press := {attack=0, guard=0, step=0, jump=0, two_taps=0}
+var press := {attack=0, guard=0, step=0, jump=0, two_taps=0, ability=0, ability_next=0}
+var twin: Fighter = null   # Moth's projected copy
+var twin_look := ShaderMaterial.new()
+var past: Array = []       # his last poses; the copy plays them half a beat late
+var claw := Sprite2D.new() # the claw while it is out on its cable
+var claw_from := 0
+const NAMES := {hook="Rail Hook", pulse="Pulse Palm", double="Moth Double"}
 var scene := true
 var ended := ""
 var flip := false
@@ -31,6 +37,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new(); layer.layer = 2; add_child(layer)
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.draw.connect(_draw_hud); layer.add_child(hud)
 	wire.z_index = 28; wire.draw.connect(_draw_wire); world.add_child(wire)
+	Fighter.dress(claw, "b_jhand0"); claw.scale = Vector2(0.8, 0.8); claw.z_index = 29; claw.visible = false; world.add_child(claw)
 	ticked.connect(_step)
 	bot.loop = "walk"; dark = 0.3
 	while bot.position.x > c.foe.x: bot.position.x -= 7.5; await ticked
@@ -45,7 +52,7 @@ func _input(e: InputEvent) -> void:
 	if not e.is_pressed() or e.is_echo(): return
 	var k := ""
 	if e is InputEventKey:
-		k = {KEY_J: "attack", KEY_K: "guard", KEY_SHIFT: "step", KEY_SPACE: "jump", KEY_W: "jump", KEY_UP: "jump", KEY_H: "two_taps"}.get(e.physical_keycode, "")
+		k = {KEY_J: "attack", KEY_K: "guard", KEY_SHIFT: "step", KEY_SPACE: "jump", KEY_W: "jump", KEY_UP: "jump", KEY_H: "two_taps", KEY_L: "ability", KEY_E: "ability", KEY_I: "ability_next", KEY_Q: "ability_next"}.get(e.physical_keycode, "")
 	elif e is InputEventMouseButton: k = {MOUSE_BUTTON_LEFT: "attack", MOUSE_BUTTON_RIGHT: "guard"}.get(e.button_index, "")
 	if k != "": press[k] = 9   # remembered for 9 frames, so an early press still counts
 
@@ -54,11 +61,11 @@ static func key(k: Key) -> bool: return Input.is_physical_key_pressed(k)
 func _keys() -> Dictionary:
 	var left := key(KEY_A) or key(KEY_LEFT); var right := key(KEY_D) or key(KEY_RIGHT)
 	var i := {dir=int(right) - int(left), guard=key(KEY_K) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT), attack=key(KEY_J) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
-		guard_press=press.guard == 9, attack_press=press.attack > 0, step=press.step > 0, jump=press.jump > 0, two_taps=press.two_taps > 0}
+		guard_press=press.guard == 9, attack_press=press.attack > 0, step=press.step > 0, jump=press.jump > 0, two_taps=press.two_taps > 0, ability=press.ability > 0, ability_next=press.ability_next == 9}
 	return i
 
 func _auto() -> Dictionary:
-	var i := {dir=0, guard=false, attack=false, guard_press=false, attack_press=false, step=false, jump=false, two_taps=false}
+	var i := {dir=0, guard=false, attack=false, guard_press=false, attack_press=false, step=false, jump=false, two_taps=false, ability=randf() < 0.02, ability_next=randf() < 0.01}
 	var f := c.foe
 	if "--clumsy" in OS.get_cmdline_user_args(): i.dir = c.side() if c.gap() > 300.0 else 0; return i
 	if f.state == "attack" and f.t < Combat.FOE[f.move].startup:
@@ -75,14 +82,14 @@ func _auto() -> Dictionary:
 	return i
 
 func _step() -> void:
-	hud.queue_redraw(); wire.queue_redraw()
+	hud.queue_redraw(); wire.queue_redraw(); _gear()
 	if scene or ended != "": return
 	help = maxi(help - 1, 0)
 	var i := _auto() if "--auto" in OS.get_cmdline_user_args() else _keys()
 	brain.think(c); c.tick(i)
 	for k in press: press[k] = maxi(press[k] - 1, 0)
 	for e in c.events.duplicate():
-		if e.kind in ["swing", "step", "jump", "guard", "taps"]: for k in {swing=["attack"], step=["step"], jump=["jump"], guard=["guard"], taps=["two_taps"]}[e.kind]: press[k] = 0
+		if e.kind in ["swing", "step", "jump", "guard", "taps", "arm"]: for k in {swing=["attack"], step=["step"], jump=["jump"], guard=["guard"], taps=["two_taps"], arm=["ability"]}[e.kind]: press[k] = 0
 		_show(e)
 		if scene: return
 	_sync()
@@ -116,7 +123,7 @@ func _sync() -> void:
 			if b.run != 0 and boy.clip != "": boy.settle()
 			elif boy.clip in ["guard", "deflect_a", "deflect_b", "guard_hit", "kneel", "jump", "two_taps", "thrown"]: relax(boy)
 		"air":
-			boy.clip = ""; boy.loop = "jump"; boy.lift = b.y
+			boy.clip = ""; boy.loop = "dive" if b.dive else "jump"; boy.lift = b.y
 		"seize": _grip()
 	if f.state in ["defend", "glint"] and bot.loop != "ward": bot.loop = "ward"
 	if f.state == "ready":
@@ -129,7 +136,23 @@ func _show(e: Dictionary) -> void:
 	boy.position.x = b.x; bot.position.x = f.x; boy.facing = b.face; bot.facing = f.face
 	var mid := boy.chest() + Vector2(70 * c.side(), -20)
 	match e.kind:
-		"swing": act(boy, e.move, Combat.BOY[e.move].startup)
+		"swing":
+			act(boy, "light1" if c.dead > 0 else e.move, Combat.BOY[e.move].startup)      # with a dead arm he only has his own hand
+			if e.move in ["elbow", "answer"]: ghosts(boy, 4, 2); mist(boy, 0.6)
+			if e.move == "drop": shake = 10; mist(boy, 1.8)
+		"dive": boy.clip = ""; ghosts(boy, 5, 2)
+		"arm": act(boy, e.arm); claw_from = c.frame
+		"hook":
+			if e.hit: impact(claw.position, Vector2(b.face, 0), 2, bot, clang); ghosts(boy, 6, 2)
+			else: act(boy, "hook_miss")
+		"hook_in": mist(boy, 1.4); shake = 6; act(bot, "m_hit", -1, 1.4)
+		"pulse": _pulse_shown(e.hit)
+		"double": _twin_on()
+		"double_hit":
+			impact(Vector2(twin.position.x if twin else b.x, -230), Vector2(f.face, 0), 2, null, Color("#5fe9ff")); _twin_off()
+		"double_gone": _twin_off()
+		"arm_dead": add_fx("mist", boy.tip("jfist"), 1.0, Vector2(-b.face, -1)); add_fx("sparks", boy.tip("jfist"), 0.6, Vector2.DOWN)
+		"arm_back": add_fx("glint", boy.tip("jfist"), 0.7, Vector2.RIGHT, Color("#ffb347"))
 		"foe_swing":
 			act(bot, e.move, Combat.FOE[e.move].startup)
 			if e.move == "m_leap": mist(bot, 1.2)
@@ -154,7 +177,9 @@ func _show(e: Dictionary) -> void:
 		"hit":
 			if e.who == "foe":
 				if e.resting: act(bot, "m_hit", -1, 1.3)
-				impact(boy.tip("fist" if e.move == "light1" else "jfist"), Vector2(b.face, 0.2), 3 if e.move == "heavy" else (2 if e.move == "light3" else 1), bot)
+				var line: Dictionary = {light3=Vector2(1, -0.5), heavy=Vector2(1, 0.1), drop=Vector2(0.5, 1), rake=Vector2(1, -0.9), answer=Vector2(1, 0.35)}
+				if line.has(e.move) and c.dead == 0: add_fx("arc", bot.chest(), 0.75 if e.move in ["heavy", "drop"] else 0.5, line[e.move] * Vector2(b.face, 1), Color("#ffb070"))
+				impact(boy.tip(_fist(e.move)), Vector2(b.face, 0.2), 3 if e.move == "heavy" else (2 if e.move == "light3" else 1), bot)
 			else: _boy_hit(e.move)
 		"guarded":
 			if e.by == "foe":
@@ -163,7 +188,7 @@ func _show(e: Dictionary) -> void:
 						"turn": act(bot, "m_turn", -1, 1.3)
 						"slide": act(bot, "m_slide", -1, 1.1); mist(bot, 0.9)
 						_: act(bot, "m_guard" if flip else "m_guard2", -1, 1.4); flip = not flip
-				impact(boy.tip("fist" if e.move == "light1" else "jfist"), Vector2(-b.face, -0.9 if e.style == "turn" else -0.3), 2 if e.move == "heavy" else 1, bot, clang)
+				impact(boy.tip(_fist(e.move)), Vector2(-b.face, -0.9 if e.style == "turn" else -0.3), 2 if e.move == "heavy" else 1, bot, clang)
 			else: act(boy, "guard_hit", -1, 1.4); impact(mid, Vector2(f.face, 0.2), 1, boy, Color("#c8d4e6")); mist(boy, 0.7)
 		"deflected":
 			if e.by == "foe": act(bot, "m_parry", -1, 1.2); act(boy, "hurt", -1, 1.6); impact(mid, Vector2(f.face, -0.5), 2, boy, RED)
@@ -180,6 +205,55 @@ func _show(e: Dictionary) -> void:
 		"memory_rise": _scene_revive(e)
 		"finisher": _scene_finish(e.last)
 		"defeated": if e.who == "boy": _scene_lost()
+
+func _fist(move: String) -> String: return "fist" if move == "light1" or c.dead > 0 else "jfist"
+
+## Everything the arm drags along: the dead hang, the flying claw, the projected copy.
+func _gear() -> void:
+	var b := c.boy
+	var hang: bool = c.dead > 0 and not scene and b.state in ["idle", "attack", "step", "air", "hurt", "arm"] and not (b.state == "arm" and b.t < Combat.ARM[b.move].till)
+	boy.limp = move_toward(boy.limp, 1.0 if hang else 0.0, 0.12)
+	if c.dead > 0 and not scene and c.dead % 14 == 0: add_fx("mist", boy.tip("jfist"), 0.3, Vector2(-boy.facing, -1))
+	var t := c.frame - claw_from
+	var out: bool = b.state == "arm" and b.move == "hook" and t >= 8 and not scene and t < 28
+	claw.visible = out; boy.parts.hand_j.visible = not out
+	if out:
+		var hand: Vector2 = boy.global_transform * (boy.solve(boy.cur).hand_j as Transform2D).origin; var far := Vector2(b.x + b.face * minf(c.gap(), Combat.ARM.hook.reach), -250)
+		if b.hooked: far = bot.chest()
+		var u := clampf((t - 7) / 9.0, 0.0, 1.0)
+		if t > 16 and not b.hooked: u = clampf(1.0 - (t - 16) / 11.0, 0.0, 1.0)
+		claw.position = hand.lerp(far, u); claw.rotation = (far - hand).angle() - PI / 2.0
+	past.append([boy.cur, boy.facing])
+	if past.size() > 9: past.pop_front()
+	if twin:
+		twin.facing = past[0][1]; var p: Dictionary = past[0][0].duplicate(); p.x = 0.0; twin.apply(p)
+		twin_look.set_shader_parameter("t", c.frame / 3.0)
+
+func _twin_on() -> void:
+	if twin: twin.queue_free()
+	twin = Fighter.new(); world.add_child(twin); twin.setup("b", c.copy.x, boy.facing); twin.z_index = 9
+	twin_look = ShaderMaterial.new(); twin_look.shader = load("res://shaders/figure.gdshader")
+	twin_look.set_shader_parameter("scan", 1.0); twin_look.set_shader_parameter("col", Color(0.36, 0.92, 1.0, 0.9))
+	twin.body.material = twin_look; twin.glow.visible = false
+	add_fx("glint", moth.position, 0.8, Vector2.RIGHT, Color("#5fe9ff")); add_fx("pool", Vector2(c.copy.x, 2), 0.5, Vector2.RIGHT, Color("#5fe9ff"))
+
+## The copy slides apart in slices.
+func _twin_off() -> void:
+	if not twin: return
+	var n := twin; var look := twin_look; twin = null
+	for i in 14: look.set_shader_parameter("tear", (i + 1) / 14.0); await ticked
+	n.queue_free()
+
+## The palm opens and every light near goes out, then comes back in two steps.
+func _pulse_shown(got: bool) -> void:
+	var at := boy.tip("jfist"); var ice := Color("#8fe8ff"); var was := bot.power
+	add_fx("hexa", at, 0.9, Vector2.RIGHT, ice); add_fx("pool", Vector2(at.x, 2), 0.9, Vector2.RIGHT, ice); shake = 9; stop = 5; spark_at = at; spark_power = 2.0
+	if got: act(bot, "m_hit", -1, 0.8); bot.jitter = 5.0
+	dark = 1.0; bot.power = 0.0
+	after(16, func() -> void: if not scene: dark = 0.8; bot.power = was * 0.4)
+	after(26, func() -> void: if not scene: dark = _night(); bot.power = was)
+
+func _night() -> float: return 0.55 if c.foe.phase == 2 else 0.3
 
 func _boy_hit(move: String) -> void:
 	var thrown: bool = Combat.FOE[move].kind == "grab"
@@ -204,7 +278,7 @@ func _fall(spd: float) -> void:
 	else: _enter(); boy.play("fall", spd); mist(boy, 1.2)
 
 func _enter() -> void:
-	scene = true; boy.loop = "idle"
+	scene = true; _twin_off(); claw.visible = false; boy.parts.hand_j.visible = true; boy.limp = 0.0; boy.loop = "idle"
 	for n: Fighter in [boy, bot]: n.cur.x = 0.0; n.cur.r = 0.0; n.cur.y = 0.0; n.cur.air = 0.0; n.trail_pts.clear()
 
 func _leave() -> void:
@@ -216,7 +290,7 @@ func _leave() -> void:
 	brain.delay = 40; scene = false
 
 func _scene_revive(e: Dictionary) -> void:
-	scene = true; held = false; slow = 1
+	scene = true; c.copy.left = 0; _twin_off(); claw.visible = false; boy.parts.hand_j.visible = true; boy.limp = 0.0; held = false; slow = 1
 	var cfg := ConfigFile.new(); cfg.set_value("boy", "arise_total", e.total)
 	if OS.get_cmdline_user_args().is_empty(): cfg.save(SAVE)      # only a real game counts, not tests
 	bot.play_keys("rest", [[10, "s", bot.call("_" + ("wild" if bot.torn else "idle"))]], [])
@@ -319,6 +393,7 @@ func _arise(look: int, can_skip: bool, total: int) -> void:
 
 ## Deathblow, first press. Time slows and her core is under his hand.
 func _seize_shown(e: Dictionary) -> void:
+	c.copy.left = 0; _twin_off(); boy.limp = 0.0
 	held = true; slow = 2; goal.gray = 0.45; dark = 0.85; press.attack = 0
 	boy.settle(); boy.clip = ""; boy.loop = ""
 	act(bot, "m_seized"); c.boy.start = boy.cur.duplicate()
@@ -327,6 +402,10 @@ func _seize_shown(e: Dictionary) -> void:
 func _core() -> Vector2: return bot.core_at()
 
 func _draw_wire() -> void:
+	if claw.visible:
+		var from: Vector2 = boy.global_transform * (boy.solve(boy.cur).hand_j as Transform2D).origin; var line := PackedVector2Array(); var loose := 0.0 if c.boy.hooked else 14.0
+		for i in 25: line.append(from.lerp(claw.position, i / 24.0) + Vector2(0, loose * sin(PI * i / 24.0) * sin(i * 0.9 + c.frame * 0.8)))
+		wire.draw_polyline(line, Color("#10141d"), 13.0, true); wire.draw_polyline(line, Color("#ffb347"), 5.0, true)
 	if not core_out: return
 	var a := _core(); var b := boy.tip("jfist"); var on := clampf(bot.power, 0.0, 1.0)
 	for k in 3:
@@ -369,9 +448,12 @@ func _scene_finish(last: bool) -> void:
 	var p := boy.aim(Moves.pose("PUNCH", {t=40.0, h=6.0, x=26.0, fist=1}), at + Vector2(60 * s, -20))
 	boy.cur = p; boy.apply(p); boy.play_keys("drive", [[12, "l", p], [20, "x", Moves.pose("READY", {t=-6.0, ja=Vector2(70, -60), x=-20.0, mood="shout"})], [34, "s", Moves.pose("READY", {x=-20.0})]], [])
 	bot.play("m_struck")
-	impact(at, Vector2(s, 0), 3, bot, clang); stop = 14; shake = 16; fades.slices = 1.4; add_fx("line", at, 1.0, Vector2(s, -0.12)); add_fx("sparks", at + Vector2(90 * s, -10), 1.5, Vector2(s, -0.2), clang)
+	impact(at, Vector2(s, 0), 3, bot, clang); stop = 14; shake = 16; fades.slices = 0.25; silhouette(7, Color("#c9651a"))
+	for k in 3: after(1 + 4 * k, func() -> void: add_fx("arc", at, 1.5 - 0.25 * k, [Vector2(s, -0.35), Vector2(s * 0.5, 1), Vector2(s, 0.55)][k], Color("#ffb070")))
+	add_fx("sparks", at + Vector2(90 * s, -10), 1.5, Vector2(s, -0.2), clang)
 	held = false; goal.gray = 0.0; glide(at + Vector2(40 * s, 0), 0.8, 0.1); await wait(40)
-	boy.cur.x = 0.0; await _tear(); _leave()
+	boy.cur.x = 0.0; await slice_to(func() -> void: ward.visible = true; boy.position.x -= 250.0 * s)      # the cut hides that he is a step further back
+	await _tear(); _leave()
 
 ## Third press on her last life: he closes his hand and the light goes out. No explosion.
 func _shut_off(at: Vector2) -> void:
@@ -427,5 +509,8 @@ func _draw_hud() -> void:
 	_bar(Vector2(48, 664), 300, 11, c.boy.hp / 100.0, Color("#2ad0a8"), shown.boy / 100.0)
 	for i in 2: hud.draw_rect(Rect2(48 + i * 22, 640, 14, 14), Color("#9fc0ff") if i < 2 - c.revivals else Color(0.05, 0.07, 0.13, 0.7))
 	_posture(Vector2(640, 668), 360, c.boy.post / 100.0)
+	var hot: float = c.heat / 100.0
+	_bar(Vector2(48, 684), 300, 6, hot, Color("#6d7688") if c.dead > 0 else Color("#ffb347").lerp(Color("#ff4a2a"), hot))
+	_text(Vector2(104, 655), "arm dead" if c.dead > 0 else NAMES[Combat.ARMS[c.arm]], 18, false, Color("#9aa4b5") if c.dead > 0 else Color("#ffd9a6"))
 	_mark()
-	if help > 0: _text(Vector2(640, 706), "A D move    J hit, hold for heavy    K guard    Shift step    Space jump    H two taps to heal", 17, true)
+	if help > 0: _text(Vector2(640, 706), "A D move    J hit, hold for heavy    K guard    Shift step    Space jump    H heal    L use arm    I change arm", 17, true)

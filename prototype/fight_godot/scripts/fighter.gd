@@ -49,6 +49,7 @@ var sway_v := 0.0
 var last_x := 0.0
 var cables: Array = []
 var clock := 0.0
+var limp := 0.0           # 1 = the arm is overheated and dead
 var cold := 0.0           # 1 = the arm runs by itself: pale machine light instead of the warm core
 var thread := Color("#e236d4")   # the lit thread in his cables, a thing of hers; every Arise takes some of its colour
 
@@ -168,6 +169,8 @@ func _wild() -> Dictionary:
 
 func _jump() -> Dictionary: return Moves.pose("VAULT", {y=lift, ja=Vector2(-110, -40), h=0.0})
 
+func _dive() -> Dictionary: return Moves.pose("VAULT", {y=lift, t=34.0, h=6.0, ja=Vector2(-28, -6), ba=Vector2(120, -30), bt=Vector2(40, 60), ft=Vector2(-50, 90), fist=0, heat=0.9, mood="shout"})
+
 func _greet() -> Dictionary:
 	var s := sin(floorf(clock / 4.0) * 4.0 * 0.2)
 	return Moves.pose("P_READY", {mood="happy", ba=Vector2(-150 + 18 * s, -20), ja=Vector2(6, -14), h=4.0 * s})
@@ -258,6 +261,8 @@ func _hold(q: Dictionary, o: Dictionary, low: float) -> void:
 	o.tip_hook = ck * _x(0, Vector2(130, -400)); o.tip_foot = ck * _x(0, Vector2(0, 280))
 
 func apply(p: Dictionary) -> void:
+	if limp > 0.01:      # the dead arm only hangs and swings
+		p = p.duplicate(); p.ja = p.ja.lerp(Vector2(-p.r + (sway - 14.0) * 0.6 + 4.0 * sin(clock * 0.09), -5.0), limp); p.heat = p.heat * (1.0 - limp); p.fist = 0
 	cur = p
 	var o := solve(p)
 	glow.transform = o.core * Transform2D(0.0, Vector2(0.5, 0.5), 0.0, Vector2.ZERO)
