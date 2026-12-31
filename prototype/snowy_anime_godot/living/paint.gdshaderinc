@@ -57,3 +57,32 @@ vec3 headlights(vec3 wp, vec3 n) {
 	}
 	return sum;
 }
+
+// ---- volume light (same idea as the fight's lit.gdshader): the flat paint gets depth, and lamps move over it ----
+uniform float relief = 0.0;          // 0 = the old flat look
+uniform vec4 moth = vec4(0.0);       // Moth, the hero's little lamp: place + strength
+const vec3 MOON = vec3(-0.250, 0.801, 0.551);
+// brushwork as bumps: bright strokes stand out, ink lines sink in
+vec3 paint_normal(vec3 wp, vec3 n, float k) {
+	float e = 0.035;
+	float dx = lum(paint_at(wp + cam_right * e, 1.0)) - lum(paint_at(wp - cam_right * e, 1.0));
+	float dy = lum(paint_at(wp + cam_up * e, 1.0)) - lum(paint_at(wp - cam_up * e, 1.0));
+	vec2 g = clamp(vec2(dx, dy) * k, -0.9, 0.9);
+	return normalize(n - cam_right * g.x - cam_up * g.y);
+}
+// where the painted neon around this point shines from (direction * strength) and its colour
+void neon_near(vec3 wp, out vec3 dir, out vec3 tone) {
+	vec3 r = paint_at(wp + cam_right * 1.6, 5.0); vec3 l = paint_at(wp - cam_right * 1.6, 5.0);
+	vec3 u = paint_at(wp + cam_up * 1.6, 5.0);    vec3 d = paint_at(wp - cam_up * 1.6, 5.0);
+	// only colour counts as neon: grey walls and white snow give no light
+	r -= min(r.r, min(r.g, r.b)); l -= min(l.r, min(l.g, l.b)); u -= min(u.r, min(u.g, u.b)); d -= min(d.r, min(d.g, d.b));
+	dir = cam_right * (lum(r) - lum(l)) + cam_up * (lum(u) - lum(d));
+	vec3 s = (r + l + u + d) * 0.25;
+	tone = s / (max(s.r, max(s.g, s.b)) + 0.08);
+}
+vec3 moth_light(vec3 wp, vec3 n) {
+	vec3 to = moth.xyz - wp;
+	float d2 = dot(to, to);
+	float face = clamp(dot(n, to / sqrt(d2 + 0.01)) * 0.85 + 0.15, 0.0, 1.0);
+	return vec3(1.0, 0.50, 0.14) * moth.w * face * smoothstep(49.0, 4.0, d2) * 6.0 / (1.0 + d2 * 0.40);
+}

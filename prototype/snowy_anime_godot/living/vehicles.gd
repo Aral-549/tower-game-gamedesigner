@@ -109,6 +109,7 @@ static func make_car(color: Color) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = car_mesh(color)
 	mi.material_override = mat
+	mi.set_instance_shader_parameter("frost", 0.12)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(mi)
 	return n

@@ -12,6 +12,8 @@ func run(game) -> void:
 	g.player.auto = {"move": Vector2.ZERO, "run": false, "jump": false}
 	if g.args.has("tour"):
 		await tour(float(g.args["tour"]))
+	elif g.args.has("lights"):
+		await lights()
 	else:
 		await shots()
 	get_tree().quit()
@@ -74,6 +76,25 @@ func shots() -> void:
 	await snap("05_room")
 	g.room_view.visible = false
 	g._leave("")
+## the same moment in the old and the new light, at four places
+func lights() -> void:
+	await wait(60)
+	var spots := [g.player.position]
+	var ppl: Array = g.mgr.npcs.filter(func(n): return n.visible and n.district == "rust_brooklyn")
+	for k in 3:
+		if not ppl.is_empty():
+			spots.append(ppl[(k * ppl.size()) / 3].position + Vector3(1.5, 0, 1.5))
+	for k in spots.size():
+		g.player.position = g.city.nav_point(spots[k]) + Vector3(0, 0.1, 0)
+		g.look = g.player.position
+		await wait(80)
+		for on in [0.0, 1.0]:
+			g.light = on
+			await wait(2)
+			await snap("light_%d_%s" % [k, "new" if on > 0.5 else "old"])
+	for j in 3:
+		await wait(55)
+		await snap("moth_%d" % j)
 func tour(secs: float) -> void:
 	var t0 := Time.get_ticks_msec()
 	var n := 0

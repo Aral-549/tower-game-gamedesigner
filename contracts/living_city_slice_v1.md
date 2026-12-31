@@ -33,6 +33,10 @@ It hands fights to `combat_v1`, painting to the Kaggle jobs, and rooms to the ex
 | 12 | flying car passes at night | its lights shine down and slide over the snow and nearby walls | |
 | 13 | E at a door, then leave | same room as today, and the hero returns to that door | |
 | 14 | 60 s walk through the district at 1600x900 | average 55 FPS or more, never under 40 | cut people before cutting snow |
+| 15 | L key (trial light, 2026-12-31, user asked to see it) | switches between flat paint and volume light at once; nothing else changes | look not yet approved |
+| 16 | Moth near a person, wall or snow | warm light on the side that faces Moth, shadow points away from Moth; Moth never passes through a wall | Moth trails a walking hero, circles a standing one |
+| 17 | stand next to painted neon | its colour falls on people and dark walls near it; white snow and grey walls give no light | |
+| 18 | snow on people and cars | on heads and shoulders only; flying cars stay almost clean | |
 
 ## Edge cases that must be covered
 - Paint cell missing: plain guide shows, no crash, one log line.

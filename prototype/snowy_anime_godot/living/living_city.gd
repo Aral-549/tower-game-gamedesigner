@@ -13,7 +13,7 @@ const Veh := preload("res://living/vehicles.gd")
 const Mats := preload("res://living/mats.gd")
 const Paint := preload("res://living/paint.gd")
 const Fly := preload("res://living/fly.gd")
-const HINT := "WASD walk    Shift run    Space vault    E enter    F full screen    Esc quit"
+const HINT := "WASD walk    Shift run    Space vault    E enter    L light    F full screen    Esc quit"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
 const MAX_W := 57.0                 # metres of width the loaded 3x2 cells always cover
@@ -49,6 +49,9 @@ var near_door = null
 var near_car = null
 var door_now: Dictionary
 var ready_done := false
+var moth: Node3D                      # the hero's lamp drone, also the moving light
+var moth_wings: Array[MeshInstance3D] = []
+var light := 1.0                      # 0 = old flat light, 1 = volume light (key L)
 var view := VIEW
 var look := Vector3.ZERO
 var hole := 0.0
@@ -109,6 +112,9 @@ func _ready() -> void:
 	_camera_nodes()
 	_marks()
 	_steam()
+	_moth()
+	moth.scale = Vector3.ONE * 1.35
+	light = float(args.get("light", 1.0))
 	_ui()
 	for d in CityWorld.doors:
 		if d["room"] == "00_references/master_style_boys_workshop.jpg":
@@ -255,6 +261,69 @@ func _marks() -> void:
 	m.albedo_color = Color(0.80, 0.90, 1.0)
 	spray.material_override = m
 	add_child(spray)
+
+func _moth() -> void:
+	moth = Node3D.new()
+	add_child(moth)
+	var ball := SphereMesh.new()
+	ball.radius = 0.5
+	ball.height = 1.0
+	ball.radial_segments = 16
+	ball.rings = 8
+	var wing := PrismMesh.new()
+	wing.size = Vector3(0.20, 0.42, 0.02)
+	for part in [[ball, Vector3.ZERO, 0.20, Color(0.10, 0.11, 0.15)], [ball, Vector3(0, -0.02, 0.09), 0.13, Color(2.6, 1.25, 0.35)],
+			[wing, Vector3(-0.13, 0.17, -0.04), 1.0, Color(0.34, 0.17, 0.07)], [wing, Vector3(0.13, 0.17, -0.04), 1.0, Color(0.34, 0.17, 0.07)]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = part[0]
+		mi.position = part[1]
+		mi.scale = Vector3.ONE * float(part[2])
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = part[3]
+		mi.material_override = m
+		moth.add_child(mi)
+		if part[0] == wing:
+			moth_wings.append(mi)
+
+## Moth trails a walking hero and looks around when they stand still; never goes through a wall
+func _moth_move(dt: float) -> void:
+	moth.visible = not in_room and not fly.flying
+	var hp: Vector3 = player.position
+	var head := hp + Vector3(0, 1.7, 0)
+	var going: float = clampf(player.vel.length() / 2.0, 0.0, 1.0)
+	var a := clock * 0.9
+	var idle := Vector3(cos(a) * 1.9, 0.35 + 0.35 * sin(clock * 1.7), sin(a) * 1.9)
+	var trail: Vector3 = -player.vel.normalized() * 0.9 + Vector3(0, 0.55 + 0.12 * sin(clock * 5.0), 0)
+	var want := head + idle.lerp(trail, going)
+	var q := PhysicsRayQueryParameters3D.create(head, want)
+	q.exclude = [player.get_rid(), fly.body.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		want = head.lerp(hit["position"], 0.8)
+	var was := moth.position
+	moth.position = want if dt <= 0.0 or was.distance_to(want) > 12.0 else was.lerp(want, 1.0 - exp(-dt * 5.0))
+	var mv := moth.position - was
+	if Vector2(mv.x, mv.z).length() > 0.004:
+		moth.rotation.y = lerp_angle(moth.rotation.y, atan2(mv.x, mv.z), minf(dt * 8.0, 1.0))
+	for k in moth_wings.size():
+		moth_wings[k].rotation.z = (1.0 if k == 0 else -1.0) * (0.75 + 0.45 * sin(clock * 38.0))
+	var on := light * (1.0 if moth.visible else 0.0) * (0.94 + 0.06 * sin(clock * 7.3))
+	for m in [world_mat, toon]:
+		m.set_shader_parameter("relief", light)
+		m.set_shader_parameter("moth", Vector4(moth.position.x, moth.position.y, moth.position.z, on))
+
+## a shadow that points away from Moth: longer when the lamp is low or far to the side
+func _cast(p: Vector3, wide: float, y: float) -> Transform3D:
+	var off := Vector2(p.x - moth.position.x, p.z - moth.position.z)
+	var d := off.length()
+	var pull := light * clampf(1.0 - d / 6.0, 0.0, 1.0) * (1.0 if moth.visible else 0.0) * smoothstep(0.05, 0.6, d)
+	if pull <= 0.01:
+		return Transform3D(Basis().scaled(Vector3(wide, 1, wide)), Vector3(p.x, y, p.z))
+	var dir := off / d
+	var grow := pull * clampf(1.6 * d / maxf(moth.position.y - 1.0, 0.5), 0.3, 2.2)
+	var c := Vector3(p.x + dir.x * grow * 0.5, y, p.z + dir.y * grow * 0.5)
+	return Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)).scaled_local(Vector3(wide * 0.85, 1, wide + grow)), c)
 
 func _steam() -> void:
 	# every chimney of the hidden 3D is a tall thin cylinder that belongs to a building group
@@ -414,6 +483,7 @@ func _process(dt: float) -> void:
 			var ang := atan2(absf(mv.x) * 1.8, mv.y) if absf(mv.x) > 0.0001 else (0.0 if mv.y > 0.0 else PI)
 			room_rig.rotation.y = lerp_angle(room_rig.rotation.y, ang, minf(dt * 12.0, 1.0))
 		Hero.drive(room_rig, 1.9 if sp > 0.02 else 0.0, dt)
+	_moth_move(dt)
 	if fly.flying:
 		fly.frame(dt)
 		look = Vector3(fly.vis.position.x, 0.0, fly.vis.position.z)
@@ -473,7 +543,7 @@ func _lamps_and_shadows() -> void:
 	var k := 0
 	var hp: Vector3 = player.position
 	if not in_room and not fly.flying:
-		shadows.set_instance_transform(k, Transform3D(Basis().scaled(Vector3(1.05, 1, 1.05)), Vector3(hp.x, 0.115, hp.z)))
+		shadows.set_instance_transform(k, _cast(hp, 1.05, 0.115))
 		shadows.set_instance_custom_data(k, Color(0, 0, 0, 0))
 		k = 1
 	var fp: Vector3 = fly.vis.position
@@ -493,7 +563,7 @@ func _lamps_and_shadows() -> void:
 				k += 1
 	for n in mgr.npcs:
 		if k < shadows.instance_count and n.visible and n.lod == 0:
-			shadows.set_instance_transform(k, Transform3D(Basis().scaled(Vector3(0.95, 1, 0.95)), Vector3(n.position.x, 0.114, n.position.z)))
+			shadows.set_instance_transform(k, _cast(n.position, 0.95, 0.114))
 			shadows.set_instance_custom_data(k, Color(0, 0, 0, 0))
 			k += 1
 	for j in range(k, shadows.instance_count):
@@ -566,6 +636,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		KEY_R:
 			if fly.flying and not fly.busy:
 				fly.reset_to_dock()
+		KEY_L:
+			light = 0.0 if light > 0.5 else 1.0
+			_log({"stage": "light", "on": light})
 		KEY_F:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)

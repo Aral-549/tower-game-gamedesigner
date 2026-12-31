@@ -11,6 +11,7 @@ uniform float snow_lock = 0.6;       // how strongly real snow is laid over the 
 varying vec3 wp;
 varying vec3 wn;
 void vertex() {
+	if (COLOR.a > 0.3 && COLOR.a < 0.7) VERTEX.y += 0.03;      // snow lies on top of the roof, they must not share one height
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
 }
@@ -70,7 +71,25 @@ void fragment() {
 		else if (id > 0.7) f = 0.88 + 0.12 * sin(TIME * (1.0 + id * 2.0) + id * 40.0);
 		col *= 1.25 * f;
 	}
-	vec3 hl = headlights(wp, n);
+	vec3 bn = n;
+	if (relief > 0.0) {
+		bool water = COLOR.a > 0.15 && COLOR.a < 0.3;
+		if (!covered && !water) {
+			bn = paint_normal(wp, n, snow ? 2.2 : 4.0);
+			float matte = 1.0 - smoothstep(0.45, 0.85, lum(col));      // neon and lit windows shine by themselves
+			float turn = dot(bn, MOON) - dot(n, MOON);
+			float side = 0.70 + 0.16 * dot(n, MOON);                   // roofs catch the sky, walls fall away
+			vec3 nd; vec3 nt;
+			neon_near(wp, nd, nt);
+			float spill = min(max(dot(bn, nd), 0.0) * 2.4 + length(nd) * 0.7, 0.8);
+			col *= mix(1.0, side * (1.0 + clamp(turn, -0.5, 0.7) * 0.75), relief * matte);
+			col += nt * spill * (0.035 + 0.8 * lum(col)) * (1.0 - smoothstep(0.15, 0.50, lum(col))) * relief * matte;
+		}
+		float base = lum(soft) + 0.10;
+		vec3 skin = clamp(col / base, 0.0, 1.6) * 0.20 + 0.04;             // the surface's own colour, without its painted light
+		col += moth_light(wp, bn) * skin * relief * (glow ? 0.25 : 1.0);
+	}
+	vec3 hl = headlights(wp, bn);
 	col += hl * (0.18 + 1.1 * lum(col)) * (snow ? 1.25 : 0.9);
 	if (hole > 0.01) {
 		float ring = smoothstep(0.16, 0.0, abs(d - edge)) * step(1.0, depth_here) * step(0.35, wp.y);

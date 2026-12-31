@@ -92,3 +92,10 @@
 - **Also found by `prototype/fight_godot/tools/reach_check.gd`:** 9 more blows whose rule distance did not match the drawing (kicks hit from 87 px too far, the leap landed 321 px past him). Fixed; the check now reports 0. The old demo reel used its own shorter distances; fixed too.
 - **Regression case added:** none yet; needed in `tests/golden/` (combat_v2 cases 25 to 30)
 - **Status:** open (code fixed)
+
+## 2026-12-31 — Roofs flicker in stripes inside the see-through hole
+- **Symptom:** dark and light stripes flicker on a roof when the hole opens around the hero
+- **Root cause:** the snow sheet and the roof under it had exactly the same height, so they fought for each pixel
+- **Stage/module:** `prototype/snowy_anime_godot/living/world.gdshader` (snow now lies 3 cm higher)
+- **Regression case added:** none yet; needed in `tests/golden/`
+- **Status:** open (code fixed, seen gone in pictures; golden case still needed)
