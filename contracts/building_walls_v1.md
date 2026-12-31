@@ -6,6 +6,7 @@ the game does the light (moon, neon, mist), because one sheet is seen from every
 
 ## Inputs
 - `kaggle/build_materials_v1.py`: 5 designs, 3 tries each. A drawn depth guide fixes a grid of 4 x 4 windows per sheet.
+- Window shapes are futuristic (user, 2026-12-31): cut-corner glass, ribbons, tall slots. No cross bars, wooden frames, arches or curtains.
 
 ## Outputs (per design and try)
 - `<name>_<try>_dark.jpg` 4096 px, windows unlit; `<name>_<try>_lit.jpg`, the same wall with lit rooms.

@@ -22,6 +22,11 @@ vec3 neon_pick(float r) {
 	if (r < 0.88) return vec3(1.0, 0.45, 0.10);
 	return vec3(0.42, 0.24, 1.0);
 }
+float cut_box(vec2 p, vec2 h, float c) {      // box with cut corners; c = size of the cut
+	vec2 q = abs(p) - h;
+	float cut = p.x * p.y < 0.0 ? (q.x + q.y + c) * 0.7071 : -9.0;      // only top left and bottom right
+	return max(max(q.x, q.y), cut);
+}
 vec3 haze_at(vec3 p) {          // colour of the street light in this part of town
 	float a = vnoise(p.xz * 0.022 + 7.0);
 	vec3 c = mix(vec3(0.05, 0.42, 0.62), vec3(0.62, 0.08, 0.42), smoothstep(0.35, 0.6, a));
@@ -50,11 +55,13 @@ void fragment() {
 			float e = min(hs.x - abs(q0.x), hs.y - abs(q0.y));
 			float id = h1(sd.x * 53.0);
 			if (COLOR.r > 0.9 && COLOR.g > 0.55 && fc.w < 3.0) {
-				// a window: lamp glow from below, curtain, cross bars, dark frame
-				float cur = step(0.35 + 0.4 * id, abs(q0.x) / hs.x);
-				col *= (0.62 + 0.5 * smoothstep(1.0, -0.8, q0.y / hs.y)) * mix(1.0, 0.55, cur * near);
-				col *= 1.0 - 0.8 * near * smoothstep(0.035 + px, 0.035 - px, min(abs(q0.x), abs(q0.y - hs.y * 0.25)));
-				col = mix(col, vec3(0.012, 0.014, 0.035), near * smoothstep(0.09 + px, 0.09 - px, e));
+				// a window: one sheet of smart glass with two cut corners, light strip round it, thin blinds
+				float cb = cut_box(q0, hs - 0.05, min(hs.x, hs.y) * 0.6);
+				vec3 lc = id < 0.45 ? vec3(1.0, 0.56, 0.20) : (id < 0.78 ? vec3(0.20, 0.78, 1.0) : vec3(1.0, 0.26, 0.62));
+				vec3 g = lc * (0.42 + 0.55 * smoothstep(1.0, -0.9, q0.y / hs.y));
+				g *= 1.0 - 0.45 * near * step(0.55, fract(q0.y * 5.0)) * step(hs.y * (0.1 + 0.7 * id), q0.y);
+				g = mix(g, lc * 1.25 + 0.30, near * smoothstep(0.035 + px, 0.035 - px, abs(cb + 0.09)));
+				col = mix(g, vec3(0.012, 0.014, 0.035), near * smoothstep(-px, px, cb));
 			} else if (fc.z > 0.6 && fc.w > 0.6) {
 				// a sign: dark plate, bright rim, made-up letters
 				vec3 sc = col;
@@ -122,22 +129,24 @@ void fragment() {
 			float a = fc.x; float b = fc.y;
 			float seed = floor(sd.x * 997.0);
 			if (W > 2.6 && H > 3.2) {
-				vec2 want = des == 0 ? vec2(2.3, 2.9) : (des == 1 ? vec2(3.6, 3.3) : (des == 2 ? vec2(2.9, 3.2) : vec2(1.7, 3.6)));
-				vec2 half_s = des == 0 ? vec2(0.62, 0.78) : (des == 1 ? vec2(0.95, 0.50) : (des == 2 ? vec2(1.12, 0.95) : vec2(0.40, 1.25)));
+				// 0 cut-corner pods, 1 ribbon glass, 2 wide split panels, 3 tall light slots
+				vec2 want = des == 0 ? vec2(2.7, 2.9) : (des == 1 ? vec2(4.6, 3.3) : (des == 2 ? vec2(3.4, 3.2) : vec2(1.5, 3.6)));
+				vec2 half_s = des == 0 ? vec2(1.05, 0.66) : (des == 1 ? vec2(9.0, 0.52) : (des == 2 ? vec2(1.40, 1.02) : vec2(0.27, 1.50)));
 				vec2 area = vec2(W - 0.5, H - 1.0);
 				vec2 cnt = max(floor(area / want), vec2(1.0));
 				vec2 cs = area / cnt;
-				half_s = min(half_s, cs * 0.5 - 0.25);
+				half_s = min(half_s, cs * 0.5 - vec2(des == 1 ? 0.10 : 0.25, 0.25));
 				vec2 g = vec2(a / area.x + 0.5, (b - 0.5) / area.y) * cnt;
 				vec2 id = floor(g);
 				vec2 p = (fract(g) - 0.5) * cs;
 				if (g.x > 0.0 && g.y > 0.0 && g.x < cnt.x && g.y < cnt.y && min(half_s.x, half_s.y) > 0.1) {
 					float r = hash2(id + seed * 1.7);
 					float r2 = hash2(id.yx + seed * 3.1 + 5.0);
-					vec2 qd = abs(p) - half_s;
-					float ds = max(qd.x, qd.y);
+					float cutc = des == 0 ? 0.50 : (des == 1 ? 0.0 : (des == 2 ? 0.55 : 0.30));
+					float ds = cut_box(p, half_s, min(cutc, half_s.x));
 					float lit = step(des == 1 ? 0.62 : 0.54, r);
-					vec3 lc = r2 < 0.62 ? vec3(1.0, 0.56, 0.20) : (r2 < 0.80 ? vec3(0.25, 0.80, 1.0) : (r2 < 0.93 ? vec3(1.0, 0.25, 0.60) : vec3(0.85, 0.90, 1.0)));
+					vec3 lc = r2 < 0.36 ? vec3(1.0, 0.56, 0.20) : (r2 < 0.70 ? vec3(0.16, 0.76, 1.0) : (r2 < 0.86 ? vec3(1.0, 0.22, 0.60) : vec3(0.72, 0.86, 1.0)));
+					vec3 led = neon_pick(h1(seed + 21.0));           // one strip colour for the whole building
 					// floor line with snow on it
 					float fl = abs(p.y + cs.y * 0.5 - 0.10);
 					if (des == 0 || des == 3) {
@@ -150,20 +159,30 @@ void fragment() {
 					// the room behind, or dark glass with two hard streaks
 					vec2 w01 = p / half_s;
 					vec3 room = lc * (0.62 + 0.45 * smoothstep(1.0, -0.6, w01.y));
-					float curtain = step(0.42 + 0.4 * h1(r * 91.0), abs(w01.x)) * step(0.35, r2);
-					room *= mix(1.0, 0.45 + 0.1 * sin(p.x * 34.0), curtain);
+					float blind = step(1.0 - 1.5 * h1(r * 91.0), w01.y) * step(0.5, fract(p.y * 6.5));
+					room *= 1.0 - 0.45 * blind * smoothstep(0.12, 0.03, px);
+					// a hologram screen floating in some rooms
+					vec2 hp = (w01 - vec2(0.35 - 0.7 * h1(r + 2.0), 0.05)) * half_s;
+					float hs2 = max(abs(hp.x) - 0.24, abs(hp.y) - 0.20);
+					if (des != 3 && r2 > 0.25 && r2 < 0.5) room = mix(room, vec3(0.35, 0.95, 1.0) * (0.75 + 0.45 * step(0.5, fract(hp.y * 11.0 + TIME * 0.4))), smoothstep(px, -px, hs2));
 					float who = length((w01 - vec2(h1(r) - 0.5, -0.45)) * half_s * vec2(1.0, 0.8)) - 0.20;
 					float body = max(abs((w01.x - h1(r) + 0.5) * half_s.x) - 0.26, (w01.y + 0.72) * half_s.y);
-					if (r2 > 0.45 && r > 0.8) room *= 1.0 - 0.85 * smoothstep(px, -px, min(who, body));
+					if (des != 3 && r2 > 0.45 && r > 0.8) room *= 1.0 - 0.85 * smoothstep(px, -px, min(who, body));
 					float st = fract((p.x + p.y * 0.8) * 0.42 + r);
 					vec3 glass = vec3(0.012, 0.028, 0.070) + nz * 0.05 + vec3(0.06, 0.13, 0.22) * (step(0.60, st) * step(st, 0.74) + step(0.79, st) * step(st, 0.83) * 0.7);
 					vec3 pane = mix(glass, room * 1.15, lit);
-					float bars = min(abs(p.x), des == 2 ? min(abs(p.y), abs(abs(p.x) - half_s.x * 0.5)) : abs(p.y - half_s.y * 0.25));
-					pane *= 1.0 - 0.80 * smoothstep(0.045 + px, 0.045 - px, bars) * smoothstep(0.4, 0.1, px);
+					// joints: none in pods and slots, slim fins in ribbons, one slanted joint in panels
+					float bars = des == 1 ? abs(abs(p.x) - half_s.x * 0.5) : (des == 2 ? abs(p.x - half_s.x * 0.35 + p.y * 0.35) * 0.94 : 9.0);
+					pane *= 1.0 - 0.85 * smoothstep(0.030 + px, 0.030 - px, bars) * smoothstep(0.4, 0.1, px);
 					col = mix(col, pane, smoothstep(px, -px, ds));
+					// light strip set into the frame: all round pods, under ribbons, one side of panels, none on slots
+					float strip = des == 0 ? abs(ds - 0.065) : (des == 1 ? max(abs(p.y + half_s.y + 0.07), abs(p.x) - half_s.x) : (des == 2 ? max(abs(ds - 0.065), p.x + half_s.x * 0.55) : 9.0));
+					float live = step(0.30, h1(r * 57.0 + 3.0)) * step(0.25, h1(seed + 23.0));
+					col = mix(col, led * 1.25 + 0.12, smoothstep(0.034 + px, 0.034 - px, strip) * live * smoothstep(0.35, 0.10, px));
+					col += led * live * 0.10 * exp(-strip * 5.0) * step(0.0, ds);
 					// snow on the sill
-					float top = -half_s.y - 0.05 + 0.07 * vnoise(vec2(a * 3.0, id.y + seed));
-					float sill = max(abs(p.x) - half_s.x - 0.16, max(p.y - top, -half_s.y - 0.24 - p.y));
+					float top = -half_s.y - 0.13 + 0.07 * vnoise(vec2(a * 3.0, id.y + seed));
+					float sill = max(abs(p.x) - half_s.x - 0.10, max(p.y - top, -half_s.y - 0.32 - p.y));
 					col = mix(col, vec3(0.62, 0.74, 0.97) + (nz + lc * lit) * 0.10, smoothstep(px, -px, sill));
 				}
 				// pipes down the wall
