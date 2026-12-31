@@ -106,3 +106,10 @@
 - **Stage/module:** depth render (`tools/render_city.gd`) -> Kaggle paint. Shader now checks `OUTPUT_IS_SRGB`; read back correct in opengl3 and vulkan. The Rust Brooklyn paint was cleaned by `kaggle/remove_lines_v1.py`. `city/render*/tiles/d_*.png` are still the bent ones: render them again before the next painting
 - **Regression case added:** none yet; needed in `tests/golden/` (depth 100, 233.3 and 401 m must read back as 223.52, 155.80 and 70.61)
 - **Status:** open (code fixed; golden case, new depth tiles and the other districts' paint still to do)
+
+## 2026-12-31 — Dotted patches on walls in the flying view
+- **Symptom:** regular dots of two different paints on walls and ledges after the painting was put on the flying view
+- **Root cause:** a wall point was compared with the depth of the nearest dot of the depth picture (10 cm apart) without following the wall's slope to that dot, so the answer flipped from dot to dot; two boxes sharing one plane added to it
+- **Stage/module:** `living/air.gdshader` `seen()`, `living/fly.gd` `bake_paint()`
+- **Regression case added:** none yet; `contracts/sky_lane_flight_v1.md` case 20 describes it
+- **Status:** open (fixed in code; a few dots remain on one ledge; golden case missing)

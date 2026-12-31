@@ -2,18 +2,53 @@ shader_type spatial;
 render_mode unshaded, cull_disabled;
 #include "paint.gdshaderinc"
 #include "mats.gdshaderinc"
-// The same city seen from a flying car (contract sky_lane_flight_v1). The painting only fits the street camera,
-// so walls are drawn here: windows, signs, pipes, snowy ledges, ink edges.
+// The same city seen from a flying car (contract sky_lane_flight_v1), wearing the same painting as the street view.
+// The painting shows each house from one side only. Walls it never saw borrow from the same house's painted side;
+// what is still left (deep alleys) is drawn here in the painting's own colours.
+uniform sampler2DArray whole : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D near_map : filter_nearest, repeat_disable;
+uniform vec2 map_m = vec2(616.0, 396.0);
+uniform vec2 cells = vec2(21.0, 13.5);
+uniform vec4 give_at[24];            // painted walls to borrow: middle of the bottom edge + width
+uniform vec4 give_side[24];          // their direction + height
+uniform int give_n = 0;
+uniform float show = 0.0;            // 1 = check colours: green painted, blue borrowed, red drawn
+varying vec3 tw;                     // this point after half a turn of the house
+varying flat float across;
+vec3 whole_at(vec3 p, float m_per_px) {
+	vec2 g = vec2(dot(p, cam_right) - left_top.x, left_top.y - dot(p, cam_up)) / map_m * cells;
+	if (g.x < 0.0 || g.y < 0.0 || g.x >= cells.x || g.y >= cells.y) return vec3(0.02, 0.03, 0.07);
+	vec2 c = floor(g);
+	float lod = max(log2(max(m_per_px, 0.0001) * px_per_m.y), 0.0);       // 0 = full size
+	vec3 far = textureLod(whole, vec3(clamp(g - c, 0.0006, 0.9994), c.y * cells.x + c.x), max(lod - 1.0, 0.0)).rgb;
+	vec2 w = c - win_origin;
+	if (lod < 1.0 && w.x >= 0.0 && w.x <= 2.0 && w.y >= 0.0 && w.y <= 1.0) return mix(paint_at(p, lod), far, lod);
+	return far;
+}
+bool seen(vec3 p, vec3 nn) {         // does the painting show this very point of a wall that faces nn?
+	vec2 u = vec2(dot(p, cam_right) - left_top.x, left_top.y - dot(p, cam_up)) / map_m;
+	if (min(u.x, u.y) < 0.0 || max(u.x, u.y) > 1.0) return false;
+	vec2 size = vec2(textureSize(near_map, 0));
+	vec2 t = floor(u * size);
+	vec2 r = texelFetch(near_map, ivec2(t), 0).rg;
+	// the picture knows the middle of its dot, not p: follow the wall's slope to there, or the answer flickers from dot to dot
+	vec2 off = ((t + 0.5) / size - u) * map_m * vec2(1.0, -1.0);
+	float here = dot(p, cam_back) - (dot(nn, cam_right) * off.x + dot(nn, cam_up) * off.y) / max(dot(nn, cam_back), 0.12);
+	return dot(nn, cam_back) > 0.03 && abs((r.r + r.g - 64.0) * 8.0 - here) < 0.63;
+}
 // CUSTOM0 = place on the face (across, up, face width, face height) in metres; CUSTOM1.x = seed, .y = 1 box, 2 round, 0 other
 varying vec3 wp;
 varying vec3 wn;
 varying vec4 fc;
 varying flat vec4 sd;
 void vertex() {
+	VERTEX += NORMAL * fract(CUSTOM1.x * 37.7) * 0.05;      // two boxes may share one plane: a few cm apart they no longer flicker
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	fc = CUSTOM0;
 	sd = CUSTOM1;
+	tw = (MODEL_MATRIX * vec4(CUSTOM2.xyz, 1.0)).xyz;
+	across = CUSTOM2.w;
 }
 float h1(float x) { return fract(sin(x * 127.1 + 3.7) * 43758.5453); }
 vec3 neon_pick(float r) {
@@ -61,13 +96,12 @@ void fragment() {
 			float e = min(hs.x - abs(q0.x), hs.y - abs(q0.y));
 			float id = h1(sd.x * 53.0);
 			if (COLOR.r > 0.9 && COLOR.g > 0.55 && fc.w < 3.0) {
-				// a window: one sheet of smart glass with two cut corners, light strip round it, thin blinds
-				float cb = cut_box(q0, hs - 0.05, min(hs.x, hs.y) * 0.6);
-				vec3 lc = id < 0.45 ? vec3(1.0, 0.56, 0.20) : (id < 0.78 ? vec3(0.20, 0.78, 1.0) : vec3(1.0, 0.26, 0.62));
-				vec3 g = lc * (0.42 + 0.55 * smoothstep(1.0, -0.9, q0.y / hs.y));
-				g *= 1.0 - 0.45 * near * step(0.55, fract(q0.y * 5.0)) * step(hs.y * (0.1 + 0.7 * id), q0.y);
-				g = mix(g, lc * 1.25 + 0.30, near * smoothstep(0.035 + px, 0.035 - px, abs(cb + 0.09)));
-				col = mix(g, vec3(0.012, 0.014, 0.035), near * smoothstep(-px, px, cb));
+				// a window the way the painting has them: a warm pane, brushed unevenly, dark frame and bars
+				vec3 lc = id < 0.74 ? vec3(1.0, 0.68, 0.20) : (id < 0.88 ? vec3(0.20, 0.70, 0.80) : vec3(0.95, 0.26, 0.55));
+				vec3 g = lc * (0.42 + 0.50 * vnoise(q0 * 1.9 + sd.x * 60.0) + 0.22 * vnoise(q0 * vec2(9.0, 3.0) + sd.x * 20.0));
+				float bar = min(abs(q0.x), abs(q0.y - hs.y * 0.25));
+				g = mix(g, vec3(0.05, 0.03, 0.05), near * 0.85 * smoothstep(0.030 + px, 0.030 - px, bar));
+				col = mix(g, vec3(0.020, 0.016, 0.030), near * smoothstep(0.09 + px, 0.09 - px, e));
 			} else if (fc.z > 0.6 && fc.w > 0.6) {
 				// a sign: dark plate, bright rim, made-up letters
 				vec3 sc = col;
@@ -291,9 +325,101 @@ void fragment() {
 			}
 		}
 	}
+	// ---- the painting ----
+	float mpp = max(length(fwidth(wp)) * 0.7, 0.0005);
+	vec3 at = wp;
+	float got = 0.0;
+	bool wall = abs(n.y) < 0.5;
+	if (!water) {
+		vec3 ex = vec3(cos(across), 0.0, -sin(across));
+		vec3 ez = vec3(sin(across), 0.0, cos(across));
+		vec3 side = abs(dot(n, ex)) > 0.7 ? ez : ex;
+		bool front_side = dot(n, cam_back) > 0.03;
+		vec3 p0 = front_side ? wp : tw;
+		vec3 nt = vec3(-n.x, n.y, -n.z);
+		vec3 nf = front_side ? n : nt;
+		if (front_side && seen(wp, n)) got = 1.0;
+		else if (seen(tw, nt)) { at = tw; got = 2.0; }
+		else if (wall && sd.y > 0.5 && fc.w > 3.0) {
+			// a house in front hides this part: take the same wall some floors up, or further along
+			float s_along = front_side ? 1.0 : -1.0;
+			for (int k = 1; k < 13 && got < 0.5; k++) {
+				float up = float(k) * 2.9;
+				vec3 q = p0 + vec3(0.0, up, 0.0);
+				if (fc.y + up < fc.w - 0.3 && seen(q, nf)) { at = q; got = 2.0; }
+			}
+			for (int k = 1; k < 9 && got < 0.5 && sd.y < 1.5; k++) {
+				float al = float((k + 1) / 2) * 2.7 * (k % 2 == 0 ? 1.0 : -1.0);
+				vec3 q = p0 + side * al * s_along;
+				if (abs(fc.x + al) < fc.z * 0.5 - 0.2 && seen(q, nf)) { at = q; got = 2.0; }
+			}
+		} else if (!wall && sd.y > 0.5 && sd.y < 1.5) {
+			// ground and roofs behind a house: the next clear piece of the same slab, along its long side
+			bool lx = fc.z > fc.w;
+			vec3 dir = lx ? ex : ez;
+			float a = lx ? fc.x : fc.y; float lim = (lx ? fc.z : fc.w) * 0.5 - 0.2;
+			for (int k = 1; k < 17 && got < 0.5; k++) {
+				float al = float((k + 1) / 2) * 3.1 * (k % 2 == 0 ? 1.0 : -1.0);
+				if (abs(a + al) < lim && seen(wp + dir * al, n)) { at = wp + dir * al; got = 2.0; }
+			}
+		}
+		if (got < 0.5 && wall && give_n > 0 && sd.y > 0.5) {
+			if (!glow && fc.w > 2.4 && fc.z > 1.5) {
+				int k = int(h1(sd.x * 17.0) * 0.999 * float(give_n));
+				vec4 ga = give_at[k]; vec4 gs = give_side[k];
+				float a = mod(fc.x + ga.w * (0.5 + 40.0), ga.w) - ga.w * 0.5;
+				float from_top = mod(fc.w - fc.y, gs.w);          // hang it from the roof edge
+				at = ga.xyz + gs.xyz * a + vec3(0.0, gs.w - from_top, 0.0);
+				got = 3.0;
+			}
+		}
+		if (glow && got > 1.5 && wall && fc.w < 3.2 && fc.z < 3.2) got = 0.0;      // a window on a side the painting never saw keeps its own pane
+		if (got > 0.5) {
+			col = whole_at(at, mpp);
+			if (sd.z > 0.5) col = dyed(col, COLOR.rgb);
+			bool snow = COLOR.a > 0.3 && COLOR.a < 0.7;
+			if (snow) col = mix(col, col * vec3(0.66, 0.76, 0.98), smoothstep(0.30, 0.75, lum(col)));
+			float matte = 1.0 - smoothstep(0.45, 0.85, lum(col));
+			if (got > 2.5 && sd.z > 0.5) col *= min(1.0, 0.16 / (lum(col) + 0.001));      // this house has its own windows: leave out the borrowed ones
+			if (glow) col *= 1.25;
+			else {
+				vec3 soft = whole_at(at, 0.9);
+				if (snow && n.y > 0.55) {
+					float drift = vnoise(wp.xz * 0.55) * 0.6 + vnoise(wp.xz * 2.1) * 0.3 + vnoise(wp.xz * 7.0) * 0.1;
+					vec3 sb = mix(vec3(0.16, 0.23, 0.46), vec3(0.50, 0.62, 0.86), smoothstep(0.25, 0.75, drift));
+					vec3 sn = sb * mix(vec3(1.0), soft / (lum(soft) + 0.12), 0.45) * (0.55 + 1.5 * lum(soft)) + soft * 0.35;
+					col = mix(col, max(sn, col * 0.75), 0.6 * (1.0 - smoothstep(0.16, 0.45, lum(col))));
+				}
+				col *= mix(1.0, 0.70 + 0.16 * dot(n, MOON), matte);
+			}
+		} else {
+			// drawn, in the tone the painting has at the nearest clear ground
+			vec3 away = normalize(vec3(-cam_back.x, 0.0, -cam_back.z));
+			vec3 q = wp;
+			for (int k = 1; k < 10; k++) {
+				q = wp + away * float(k) * 4.0;
+				if (seen(q, vec3(0.0, 1.0, 0.0))) break;
+			}
+			vec3 soft = whole_at(q, 1.2);
+			float l = lum(col);
+			if (!wall && wp.y < 1.0) col = mix(col, soft * (0.55 + l * 1.3), 0.8);
+			else if (!glow) col = mix(col, soft / (lum(soft) + 0.03) * l, 0.55 * (1.0 - smoothstep(0.2, 0.5, l)));
+		}
+		if (show > 0.5) col = (got > 2.5 ? vec3(0.9, 0.7, 0.0) : got > 1.5 ? vec3(0.1, 0.2, 1.0) : (got > 0.5 ? vec3(0.0, 0.8, 0.1) : vec3(1.0, 0.0, 0.0))) * (0.3 + lum(col));
+	}
+	if (n.y > 0.7 && !glow && show < 0.5) {
+		// moonlight: a broken silver path on ice and water, a thin sheen on snow, always toward the moon
+		const vec3 MD = vec3(0.6187, 0.3593, -0.6986);
+		vec3 vd = normalize(CAMERA_POSITION_WORLD - wp);
+		vec2 rip = vec2(vnoise(wp.xz * 0.9 + TIME * 0.05), vnoise(wp.zx * 1.1 + 40.0 - TIME * 0.04)) - 0.5;
+		vec3 hn = normalize(vec3(rip.x * 0.22, 1.0, rip.y * 0.22));
+		float sp = max(dot(normalize(vd + MD), hn), 0.0);
+		bool sea = water || wp.y < -0.5;
+		col += vec3(0.62, 0.68, 0.80) * (sea ? pow(sp, 130.0) * 0.75 : pow(sp, 24.0) * 0.16 * (0.3 + lum(col)));
+	}
 	if (!glow) col += headlights(wp, n) * (0.10 + 0.9 * lum(col));
 	// neon mist lies low over the streets
 	float mist = exp(-max(wp.y, 0.0) / 11.0) * (1.0 - exp(-dist * 0.011));
-	col = mix(col, nz * 0.34 + vec3(0.03, 0.03, 0.09), mist * 0.24);
+	col = mix(col, nz * 0.34 + vec3(0.03, 0.03, 0.09), mist * 0.12);
 	ALBEDO = col;
 }

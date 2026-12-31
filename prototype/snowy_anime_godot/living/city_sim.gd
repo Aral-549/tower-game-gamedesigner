@@ -9,6 +9,8 @@ const M := preload("res://living/mats.gd")
 var people_scale := 1.0
 var chimneys: Array = []          # tops of the thin roof pipes
 var painted_nodes: Array = []    # the merged meshes the painting is projected on (flying gives them another material)
+var big_walls: Array = []        # [transform, size] of the main boxes of houses: painted walls to borrow from
+var front_nodes: Array = []      # the same shapes, only for the "nearest surface" pictures
 var still_skiffs: Array = []     # the parked and hanging skiffs of the static city: hidden while flying
 var barriers: Array = []          # {c, ax, hx, hz, top}
 
@@ -285,7 +287,7 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 		if p and mesh is SphereMesh and (mesh as SphereMesh).radius > 1.0:
 			_dome_body(xf, mesh)
 		if not buckets.has(key):
-			buckets[key] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "i": PackedInt32Array(), "u": PackedFloat32Array(), "s": PackedFloat32Array()}
+			buckets[key] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "i": PackedInt32Array(), "u": PackedFloat32Array(), "s": PackedFloat32Array(), "m": PackedFloat32Array()}
 		var bk: Dictionary = buckets[key]
 		var code := M.NONE
 		if not p and not sm.emission_enabled:
@@ -297,6 +299,17 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 			col = Color(0.62, 0.10, 0.30, 0.12)
 			code = M.code(M.QUILT, 0.95)
 		var nb := xf.basis.inverse().transposed()
+		# the painting shows two sides of every building. The other two borrow from the opposite side: each point also
+		# knows its place after half a turn of the building (small parts turn with the house, big ones round themselves)
+		var turn := xf
+		var ab := mesh.get_aabb().size
+		var house := _block(mi) if p else null
+		if house != null and maxf(ab.x, maxf(ab.y, ab.z)) < 2.6:
+			turn = house.global_transform
+		if house != null and own > 0.0 and mesh is BoxMesh and minf(ab.x, ab.z) > 5.0 and ab.y > 8.0:
+			big_walls.append([xf, ab])
+		var half_turn := turn * Transform3D(Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1)), Vector3.ZERO) * turn.affine_inverse()
+		var across := atan2(-xf.basis.x.z, xf.basis.x.x)
 		for s in mesh.get_surface_count():
 			var arr: Array = mesh.surface_get_arrays(s)
 			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -311,6 +324,8 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 				bk["n"].append((nb * (ns[q] if has_n else Vector3.UP)).normalized())
 				bk["c"].append(col)
 				if p:
+					var tw: Vector3 = half_turn * bk["v"][-1]
+					bk["m"].append_array(PackedFloat32Array([tw.x, tw.y, tw.z, across]))
 					bk["u"].append_array(_face(mesh, vs[q], ns[q] if has_n else Vector3.UP, uv[q] if uv != null and uv.size() == vs.size() else Vector2.ZERO))
 					bk["s"].append_array(PackedFloat32Array([face_seed, 1.0 if mesh is BoxMesh else (2.0 if mesh is CylinderMesh else 0.0), own, 0.0]))
 				else:
@@ -340,7 +355,8 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 		if key[0]:
 			a[Mesh.ARRAY_CUSTOM0] = bk["u"]
 			a[Mesh.ARRAY_CUSTOM1] = bk["s"]
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, V.CF | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+			a[Mesh.ARRAY_CUSTOM2] = bk["m"]
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, V.CF | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT))
 		else:
 			a[Mesh.ARRAY_CUSTOM0] = bk["u"]
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, V.CF)
@@ -357,6 +373,7 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 			f.layers = 1 << 9
 			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(f)
+			front_nodes.append(f)
 	if not barriers.is_empty():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

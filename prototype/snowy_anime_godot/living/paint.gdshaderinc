@@ -29,6 +29,16 @@ vec3 paint_at(vec3 wp, float lod) {
 	}
 	return vec3(0.05, 0.07, 0.14);
 }
+// keep the brushwork's light and dark, change what colour the wall is; windows, neon and its glow keep theirs
+vec3 dyed(vec3 col, vec3 wall) {
+	float L = dot(col, vec3(0.3, 0.55, 0.15));
+	vec3 mine = pow(wall, vec3(1.9));
+	vec3 as_mine = mine / (dot(mine, vec3(0.3, 0.55, 0.15)) + 0.02) * (L * 1.65 + 0.010);
+	float lit = smoothstep(0.16, 0.34, L);
+	float hi = max(col.r, max(col.g, col.b)); float lo = min(col.r, min(col.g, col.b));
+	float neon = smoothstep(0.10, 0.24, hi - lo) * step(col.r * 0.55, col.b);      // pink, violet, cyan glow on it
+	return mix(col, as_mine, 0.85 * (1.0 - lit) * (1.0 - neon));
+}
 float hash2(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
 	q += dot(q, q.yzx + 33.33);

@@ -46,14 +46,7 @@ void fragment() {
 	} else {
 		col = paint_at(wp, 0.0);
 		if (own * dye > 0.5) {
-			// keep the brushwork's light and dark, change what colour the wall is; windows, neon and its glow keep theirs
-			float L = lum(col);
-			vec3 mine = pow(COLOR.rgb, vec3(1.9));
-			vec3 as_mine = mine / (lum(mine) + 0.02) * (L * 1.65 + 0.010);
-			float lit = smoothstep(0.16, 0.34, L);
-			float hi = max(col.r, max(col.g, col.b)); float lo = min(col.r, min(col.g, col.b));
-			float neon = smoothstep(0.10, 0.24, hi - lo) * step(col.r * 0.55, col.b);      // pink, violet, cyan glow on it
-			col = mix(col, as_mine, 0.85 * (1.0 - lit) * (1.0 - neon));
+			col = dyed(col, COLOR.rgb);
 		}
 		if (up > 0.5 && !glow && COLOR.a < 0.1 && wp.y < 0.3) {      // asphalt grain on the streets
 			vec3 tx = clamp(mat_at(wp, vec3(0, 1, 0), 9.0, 0.0), 0.0, 1.8);

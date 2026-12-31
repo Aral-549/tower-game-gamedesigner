@@ -39,9 +39,11 @@ If the user does not like the view, the train and the other lanes are redesigned
 | 13 | look at any building within 60 m of the lane | windows (some lit), panels or pipes, snowy edges; no plain single-colour wall | about 4 wall designs drawn in code for this test |
 | 14 | other cars on the way | they are seen flying; they steer round the player's car and are never hit by it from behind at a hover | flying only, no wheels |
 | 15 | 60 s flight along the lane at 1600x900 | average 55 FPS or more, never under 40 | cut far detail before cutting snow |
-| 16 | any district from the air (user asked 2026-12-31) | every building has its own golden-angle colour plus a second colour 137.5 degrees further (base band, sweep, stripe or plates); each district keeps a mood: Amber Midtown gold, Dead Queens teal, Upper Terraces rose, tower core violet | |
-| 17 | look down while flying | roads are dark and wet with cyan (wide) or pink (narrow) light strips; roofs show coloured plates between snow; ground snow reads as snow, never as pink ground | |
+| 16 | the same house seen from the street and from the car (user 2026-12-31: "texture is not same") | same painting on it: same wall colour, windows, signs and snow. Replaces the earlier code-drawn colours and patterns | sides the painter never saw borrow from the same house's painted side, then from a fully painted wall elsewhere |
+| 17 | look down while flying | streets, ground and roofs show the painting; parts hidden behind houses take the next clear piece or its tone; ground snow reads as snow | |
 | 18 | any flying car | two colours: hull and pods; the player's car is white and copper | |
+| 19 | look at the moon | a painted moon that fits the city: four flat cool tones, soft brush edges, one violet shadow side, two flat rings of light, clouds in front of it | user rejected the photo-real one ("way too realistic", 2026-12-31) |
+| 20 | look closely at any wall while hovering | no dotted or flickering patches between painted and borrowed parts | |
 
 ## Edge cases that must be covered
 - E while in the air: nothing happens except a short "land first" hint.

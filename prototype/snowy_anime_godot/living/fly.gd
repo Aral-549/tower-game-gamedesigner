@@ -161,10 +161,16 @@ func _looks() -> void:
 	air_mat = ShaderMaterial.new()
 	air_mat.shader = preload("res://living/air.gdshader")
 	g.Mats.setup([air_mat])
+	g.paint.add(air_mat)
 	env_street = g.cam.environment
 	env_air = env_street.duplicate()
 	var sm := ShaderMaterial.new()
 	sm.shader = preload("res://living/sky.gdshader")
+	var mi := Image.new()
+	if mi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://living/mat/moon.png")) == OK:
+		mi.fix_alpha_edges()
+		mi.generate_mipmaps()
+		sm.set_shader_parameter("moon_tex", ImageTexture.create_from_image(mi))
 	var sky := Sky.new()
 	sky.sky_material = sm
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
@@ -175,13 +181,101 @@ func _looks() -> void:
 	env_air.fog_enabled = true
 	env_air.fog_light_color = Color(0.055, 0.080, 0.21)
 	env_air.fog_light_energy = 1.0
-	env_air.fog_density = 0.0060
+	env_air.fog_density = 0.0045
 	env_air.fog_sky_affect = 0.0
 	env_air.glow_intensity = 0.75
 	env_air.glow_bloom = 0.02
 	env_air.adjustment_enabled = true
-	env_air.adjustment_contrast = 1.14
-	env_air.adjustment_saturation = 1.10
+	env_air.adjustment_contrast = 1.04
+	env_air.adjustment_saturation = 1.0
+
+## One picture of the whole city from the painter's place: how near the nearest surface is at every point.
+## With it a wall knows whether the painting really shows it, or the house in front of it.
+func bake_paint() -> void:
+	var t0 := Time.get_ticks_msec()
+	var m: Dictionary = g.paint.meta
+	var vp := SubViewport.new()
+	vp.world_3d = g.get_world_3d()
+	vp.use_hdr_2d = true
+	vp.size = Vector2i(6144, roundi(6144.0 * m["m_h"] / m["m_w"]))
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	var c := Camera3D.new()
+	c.cull_mask = 1 << 9
+	c.environment = g.front_cam.environment
+	vp.add_child(c)
+	CityWorld.setup_cam(c, Vector2(m["left"] + m["m_w"] * 0.5, m["top"] - m["m_h"] * 0.5), m["m_h"])
+	c.current = true
+	var fm := ShaderMaterial.new()
+	fm.shader = preload("res://living/bake.gdshader")
+	fm.set_shader_parameter("cam_back", CityWorld.cam_basis().z)
+	for n in g.city.front_nodes:
+		n.material_override = fm
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	img.convert(Image.FORMAT_RGH)
+	for n in g.city.front_nodes:
+		n.material_override = g.front_mat
+	vp.queue_free()
+	_donors(img, m)
+	air_mat.set_shader_parameter("near_map", ImageTexture.create_from_image(img))
+	air_mat.set_shader_parameter("whole", g.paint.whole_ready())
+	air_mat.set_shader_parameter("show", float(g.args.get("show", 0.0)))
+	air_mat.set_shader_parameter("map_m", Vector2(m["m_w"], m["m_h"]))
+	air_mat.set_shader_parameter("cells", Vector2(m["px_w"], m["px_h"]) / m["cell"])      # the last row is only half painted
+	g._log({"stage": "bake_paint", "size": [img.get_width(), img.get_height()], "ms": Time.get_ticks_msec() - t0})
+
+## Walls the painting shows whole. Houses it never saw wear one of these.
+func _donors(img: Image, m: Dictionary) -> void:
+	var b := CityWorld.cam_basis()
+	var found := []
+	for w in g.city.big_walls:
+		var xf: Transform3D = w[0]
+		var s: Vector3 = w[1]
+		for ax in [0, 2]:
+			var nrm: Vector3 = xf.basis[ax].normalized()
+			if nrm.dot(b.z) < 0.0:
+				nrm = -nrm
+			if nrm.dot(b.z) < 0.35:
+				continue
+			var side: Vector3 = xf.basis[2 - ax].normalized()
+			var wide: float = s[2 - ax]
+			var mid: Vector3 = xf.origin + nrm * s[ax] * 0.5
+			var h := s.y - 1.0
+			# the lower part is usually hidden: use the piece from the top down to the first hidden row
+			var rows := 0
+			for r in int(h):
+				var clear := true
+				for c in 9:
+					var p: Vector3 = mid + side * wide * (c / 8.0 - 0.5) * 0.94 + Vector3(0, s.y * 0.5 - 0.7 - r, 0)
+					var at := Vector2(p.dot(b.x) - m["left"], m["top"] - p.dot(b.y)) / Vector2(m["m_w"], m["m_h"]) * Vector2(img.get_size())
+					if at.x < 1 or at.y < 1 or at.x >= img.get_width() - 1 or at.y >= img.get_height() - 1:
+						clear = false
+						break
+					var px := img.get_pixelv(Vector2i(at))
+					if absf((px.r + px.g - 64.0) * 8.0 - p.dot(b.z)) > 1.2:
+						clear = false
+						break
+				if not clear:
+					break
+				rows += 1
+			if rows >= 7:
+				found.append({"a": minf(rows, 30) * minf(wide, 14.0), "p": mid + Vector3(0, s.y * 0.5 - 0.7 - rows, 0), "s": side, "w": wide * 0.94, "h": float(rows)})
+	found.sort_custom(func(x, y): return x["a"] > y["a"])
+	var n := mini(found.size(), 24)
+	var at := PackedVector4Array()
+	var sd := PackedVector4Array()
+	for k in n:
+		var d: Dictionary = found[k]
+		at.append(Vector4(d["p"].x, d["p"].y, d["p"].z, d["w"]))
+		sd.append(Vector4(d["s"].x, d["s"].y, d["s"].z, d["h"]))
+	at.resize(24)
+	sd.resize(24)
+	air_mat.set_shader_parameter("give_at", at)
+	air_mat.set_shader_parameter("give_side", sd)
+	air_mat.set_shader_parameter("give_n", n)
+	g._log({"stage": "wall_donors", "walls": g.city.big_walls.size(), "whole": found.size(), "used": n})
 
 func _effects() -> void:
 	flake_mat = ShaderMaterial.new()

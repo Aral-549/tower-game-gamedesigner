@@ -78,6 +78,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	paint = Paint.new()
 	paint.setup(args.get("paint", ""))
+	paint.whole_start()
 	_materials()
 	var t0 := Time.get_ticks_msec()
 	city = CitySim.new()
@@ -128,6 +129,7 @@ func _ready() -> void:
 	fly = Fly.new()
 	add_child(fly)
 	fly.setup(self)
+	await fly.bake_paint()
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)

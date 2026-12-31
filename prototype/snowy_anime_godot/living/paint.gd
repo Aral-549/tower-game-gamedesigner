@@ -91,7 +91,49 @@ func update(centre: Vector2, view: Vector2) -> void:
 		if absi(k.x - w.x - 1) > 4 or absi(k.y - w.y) > 3:
 			cache.erase(k)
 
+# ---- the whole painting at half size, for the view from a flying car ----
+var whole_jobs := []
+var whole: Texture2DArray
+
+func whole_start() -> void:
+	for r in int(meta["cell_rows"]):
+		for c in int(meta["cell_cols"]):
+			var job := {}
+			job["task"] = WorkerThreadPool.add_task(_read_half.bind(_path(Vector2i(c, r)), job))
+			whole_jobs.append(job)
+
+static func _read_half(path: String, job: Dictionary) -> void:
+	var img := Image.new()
+	if path == "" or img.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+		img = Image.create(1024, 1024, false, Image.FORMAT_RGB8)
+		img.fill(Color(0.05, 0.07, 0.14))
+		job["bad"] = true
+	img.convert(Image.FORMAT_RGB8)
+	img.generate_mipmaps()
+	img.resize(1024, 1024, Image.INTERPOLATE_BILINEAR)
+	img.generate_mipmaps()
+	img.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
+	job["img"] = img
+
+func whole_ready() -> Texture2DArray:
+	if whole == null:
+		var t0 := Time.get_ticks_msec()
+		var imgs: Array[Image] = []
+		var bad := 0
+		for j in whole_jobs:
+			WorkerThreadPool.wait_for_task_completion(j["task"])
+			imgs.append(j["img"])
+			bad += 1 if j.has("bad") else 0
+		whole_jobs.clear()
+		whole = Texture2DArray.new()
+		var err := whole.create_from_images(imgs)
+		print(JSON.stringify({"stage": "whole_paint", "cells": imgs.size(), "unreadable": bad, "err": err, "waited_ms": Time.get_ticks_msec() - t0}))
+	return whole
+
 func finish() -> void:
+	for j in whole_jobs:
+		WorkerThreadPool.wait_for_task_completion(j["task"])
+	whole_jobs.clear()
 	for k in jobs:
 		WorkerThreadPool.wait_for_task_completion(jobs[k]["task"])
 	jobs.clear()
