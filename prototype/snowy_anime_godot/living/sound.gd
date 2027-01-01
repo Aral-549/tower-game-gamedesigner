@@ -2,7 +2,7 @@ extends Node
 ## Everything the living city lets you hear (contract city_sound_v1). Files: snd/ (effects made by make_sounds.py, music from audio/floors).
 const DIR := "res://living/snd/"
 const KINDS := {"snow": 4, "road": 3, "swing": 3, "body": 3, "deflect": 2, "block": 2}      # several takes of one sound
-const ONES := ["slide", "heavy", "blade", "windup", "warning", "broken", "battery", "fall", "cut", "door", "fire0", "fire1", "fire2", "fire3", "fire4", "run", "pass", "ignite"]
+const ONES := ["slide", "heavy", "blade", "windup", "warning", "broken", "battery", "fall", "cut", "door", "fire0", "fire1", "fire2", "fire3", "fire4", "run", "pass", "ignite", "radio"]
 const LOOPS := ["wind", "town", "engine", "boost"]
 
 var g                                 # living_city
@@ -131,8 +131,8 @@ func frame(dt: float) -> void:
 	var e := open * open * (3.0 - 2.0 * open)
 	muffle.cutoff_hz = exp(lerpf(log(320.0 if room else 650.0), log(16000.0), e))
 	_to(music, lerpf(-19.0 if room else -15.0, -13.0, e), dt, 3.0)
-	_to(loops["wind"], -32.0 if room else (-10.0 if fly else -19.0), dt)
-	_to(loops["town"], -34.0 if room else (-30.0 if fly else -25.0), dt)
+	_to(loops["wind"], -32.0 if room else (-10.0 if fly or g.title else -19.0), dt)
+	_to(loops["town"], -60.0 if g.title else -34.0 if room else (-30.0 if fly else -25.0), dt)
 	_to(loops["engine"], (-17.0 if not g.fly.landed else -26.0) if fly else -60.0, dt, 4.0)
 	_to(loops["boost"], lerpf(-60.0, -11.0, g.fly.burn) if fly and g.fly.burn > 0.02 else -60.0, dt, 9.0)
 	loops["boost"].pitch_scale = 0.9 + 0.2 * clampf(g.fly.v / 34.0, 0.0, 1.0)

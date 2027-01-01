@@ -37,7 +37,7 @@ var target: MeshInstance3D         # the next ring of a lane that is not ours gl
 
 static func fresh() -> Dictionary:
 	return {"v": 1, "heat": 0, "earned": 0, "rings": 0, "runs": {}, "passes": 0, "best_chain": 0,
-		"heaters": [], "shards": [], "times": {}, "paints": [], "paint": ""}
+		"heaters": [], "shards": [], "times": {}, "paints": [], "paint": "", "story": 0, "taught": []}
 
 func setup(game) -> void:
 	g = game
@@ -81,7 +81,43 @@ static func read(path: String) -> Dictionary:
 				d[k] = int(got[k])
 		elif typeof(got[k]) == typeof(d[k]):
 			d[k] = got[k]
+	d["story"] = mini(d["story"], 6)
+	if not got.has("story") and (d["earned"] > 0 or not d["heaters"].is_empty()):
+		d["story"] = 6                  # a game from before the opening existed
 	return d
+
+## something was earned or lit, so there is a game to go on with
+func has_game() -> bool:
+	return data["earned"] > 0 or not data["heaters"].is_empty() or data["story"] > 0
+
+## something changed that is worth keeping
+func touch() -> void:
+	dirty = 2.0 if dirty < 0.0 else dirty
+
+func save_now() -> void:
+	if dirty >= 0.0:
+		save()
+
+## a new game; the old one is put aside, never over an older one
+func restart() -> void:
+	if keep and FileAccess.file_exists(file):
+		var to := file + ".old"
+		var k := 2
+		while FileAccess.file_exists(to):
+			to = "%s.old%d" % [file, k]
+			k += 1
+		var e := DirAccess.rename_absolute(file, to)
+		g._log({"stage": "save_put_aside", "as": to, "error": e})
+	data = fresh()
+	dirty = -1.0
+	chain = 0
+	chain_t = 0.0
+	ring_paid.clear()
+	close_paid.clear()
+	close.clear()
+	run_rings.clear()
+	run_lane = -1
+	hud.clear()
 
 func save() -> void:
 	dirty = -1.0

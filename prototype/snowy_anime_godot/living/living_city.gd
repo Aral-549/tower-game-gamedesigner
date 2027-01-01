@@ -17,7 +17,11 @@ const Duel := preload("res://living/duel.gd")
 const Sound := preload("res://living/sound.gd")
 const Play := preload("res://living/play.gd")
 const Heaters := preload("res://living/heaters.gd")
-const HINT := "WASD walk    Shift run    Space vault    E enter    C call car    L light    M sound    F full screen    Esc quit"
+const Menu := preload("res://living/menu.gd")
+const Ui := preload("res://living/ui.gd")
+const Shots := preload("res://living/shots.gd")
+const Story := preload("res://living/story.gd")
+const HINT := "WASD walk    Shift run    Space vault    E use    C call car    Tab goal    L light    M sound    F full screen    Esc menu"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
 const MAX_W := 57.0                 # metres of width the loaded 3x2 cells always cover
@@ -34,6 +38,11 @@ var duel                             # the Coat-cutter and the street fight (con
 var sound                            # contract city_sound_v1
 var play                             # Heat, chains, save (contract city_play_v1)
 var heaters                          # street heaters and warm districts (contract heaters_v1)
+var menu                             # start screen, settings, pause (contract start_menu_v1)
+var ui                               # goal, prompts, lines, gifts (contract opening_v1)
+var shots                            # the painted moments
+var story                            # the first two minutes
+var title := false                   # the start screen is up: nobody plays, the city waits
 var cam: Camera3D
 var front_vp: SubViewport
 var front_cam: Camera3D
@@ -84,6 +93,8 @@ func _ready() -> void:
 	black.color = Color(0.02, 0.03, 0.07)
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cover.add_child(black)
+	if _with_menu():
+		cover.add_child(Menu.picture())      # the tower is there at once, while the city loads
 	await get_tree().process_frame
 	await get_tree().process_frame
 	paint = Paint.new()
@@ -157,12 +168,28 @@ func _ready() -> void:
 	heaters = Heaters.new()
 	add_child(heaters)
 	heaters.setup(self)
+	shots = Shots.new()
+	add_child(shots)
+	shots.setup(self)
+	ui = Ui.new()
+	add_child(ui)
+	ui.setup(self)
+	menu = Menu.new()
+	add_child(menu)
+	menu.setup(self)
+	story = Story.new()
+	add_child(story)
+	story.setup(self)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)
+	if _with_menu():
+		menu.start_screen()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	black.queue_free()
+	cover.queue_free()
+	if title:
+		return
 	if args.has("flyshots") or args.has("flytour"):
 		var fc = load("res://living/fly_check.gd").new()
 		add_child(fc)
@@ -183,6 +210,51 @@ func _ready() -> void:
 		flm.run(self)
 	else:
 		_enter(door_now)               # the story starts in the boy's workshop
+
+## the start screen belongs to a game somebody plays, not to checks, tests and the short ways in
+func _with_menu() -> bool:
+	for a in ["shots", "tour", "flyshots", "flytour", "duelcheck", "film", "fly"]:
+		if args.has(a):
+			return false
+	return args.has("menu") or get_tree().current_scene == self
+
+## out of whatever is going on and back home; the start screen covers it
+func to_title() -> void:
+	story.stop()
+	heaters.stop()
+	if duel.active:
+		duel._leave_fight()
+	if in_room:
+		room_view.visible = false
+		_leave("")
+	fly.coming = false
+	var foot: Vector3 = fly.foot_spot("rust_brooklyn")
+	fly._put(foot, fly._open_yaw(foot))
+	fly.landed = true
+	fly._view_street(player.clear_spot(Vector3(door_home()["pos"].x, 0.15, door_home()["pos"].y)))
+	play.hud.visible = false
+	hint.visible = false
+	snow_rect.visible = false
+	prompt.text = ""
+	duel.line.text = ""
+	fly.finder.visible = false
+	get_viewport().disable_3d = true     # the painted tower covers everything
+
+func from_title() -> void:
+	get_viewport().disable_3d = false
+	_view_update(0.0)
+	_enter(door_home())                # the story starts in the boy's workshop
+	story.begin()
+
+func door_home() -> Dictionary:
+	return duel.door_home
+
+func new_game() -> void:
+	play.restart()
+	heaters.restart()
+	duel.beaten = false
+	duel.spared = 0
+	mgr.hour = 20.0
 
 func _materials() -> void:
 	world_mat = ShaderMaterial.new()
@@ -499,6 +571,8 @@ func _physics_process(_d: float) -> void:
 		return
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	city.clock += dt
+	if title:
+		return
 	if fly.flying:
 		fly.tick(dt)
 		player.position = Vector3(fly.body.position.x, 0.15, fly.body.position.z)      # people and traffic live around the car
@@ -514,7 +588,7 @@ func _physics_process(_d: float) -> void:
 	if duel.active:
 		duel.tick(dt)
 	else:
-		if not in_room and not fly.flying and not fly.busy and not duel.busy and not heaters.busy:
+		if not in_room and not fly.flying and not fly.busy and not duel.busy and not heaters.busy and not shots.on:
 			player.tick(dt)
 		duel.street_tick(dt)
 	heaters.tick(dt)
@@ -542,6 +616,9 @@ func _process(dt: float) -> void:
 		Hero.drive(room_rig, room_pace, dt)
 	_moth_move(dt)
 	sound.frame(dt)
+	if title:
+		_count_fps(dt)
+		return
 	duel.street_frame()
 	if duel.active:
 		duel.frame(dt)
@@ -556,6 +633,12 @@ func _process(dt: float) -> void:
 		fly.street_frame()
 	heaters.frame(dt)
 	play.frame(dt)
+	story.frame(dt)
+	shots.frame(dt)
+	ui.frame(dt)
+	_count_fps(dt)
+
+func _count_fps(dt: float) -> void:
 	fps_t += dt
 	fps_n += 1
 	fps_low = minf(fps_low, 1.0 / maxf(dt, 0.0001))
@@ -684,7 +767,7 @@ func _doors() -> void:
 		prompt.text = "" if heaters.busy else "E  Light the heater"
 		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
 		return
-	near_car = fly.near_car()
+	near_car = fly.near_car() if story.has_key() else null
 	if near_car != null and near_door != null and (bd < 1.2 or fly.car_gap(near_car) > 3.6):
 		near_car = null
 	if near_car != null:
@@ -698,6 +781,8 @@ func _doors() -> void:
 	prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if title:
+		return
 	if ready_done and not in_room and not fly.flying and duel.key(ev):
 		return
 	if not ready_done or not (ev is InputEventKey and ev.pressed and not ev.echo):
@@ -720,7 +805,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				_enter(near_door)
 		KEY_C:
-			if not heaters.busy:
+			if not story.has_key():
+				story.no_key()
+			elif not heaters.busy:
 				fly.call_car()
 		KEY_R:
 			if fly.flying and not fly.busy:
@@ -731,10 +818,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			light = 0.0 if light > 0.5 else 1.0
 			_log({"stage": "light", "on": light})
 		KEY_F:
-			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			menu.toggle_full()
 		KEY_ESCAPE:
-			get_tree().quit()
+			menu.pause()
 
 func _exit_tree() -> void:
 	if paint != null:

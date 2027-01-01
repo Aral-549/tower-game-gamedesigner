@@ -43,6 +43,14 @@ func setup(game, start: int) -> void:
 	if start > 0:
 		seen = STAY
 
+func clear() -> void:
+	heat = 0
+	shown = 0.0
+	seen = 0.0
+	embers.clear()
+	pops.clear()
+	banner["t"] = 9.0
+
 static func _font(nm: String) -> Font:
 	var f := FontFile.new()
 	return f if f.load_dynamic_font("res://living/font/" + nm) == OK else ThemeDB.fallback_font
@@ -104,7 +112,7 @@ func frame(dt: float, chain_now: int, chain_left: float) -> void:
 
 # ================================================================= drawing
 ## a stroke of a wide brush: ragged ends, slightly wavy edges; same seed = same stroke. part 0..1 = how far it is painted
-func brush(r: Rect2, col: Color, sd: int, part := 1.0) -> void:
+static func stroke(on: CanvasItem, r: Rect2, col: Color, sd: int, part := 1.0) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	var top := PackedVector2Array()
@@ -116,14 +124,18 @@ func brush(r: Rect2, col: Color, sd: int, part := 1.0) -> void:
 		top.append(Vector2(x, r.position.y + rng.randf_range(-2.0, 2.5)))
 		low.append(Vector2(x, r.end.y + rng.randf_range(-2.5, 2.0)))
 	low.reverse()
-	c.draw_colored_polygon(top + low, col)
-	for k in 7:                          # bristles at both ends
-		var y := lerpf(r.position.y + 3.0, r.end.y - 3.0, k / 6.0)
-		var h := r.size.y / 9.0
-		c.draw_line(Vector2(r.position.x + 1.0, y), Vector2(r.position.x - rng.randf_range(4.0, 26.0), y + 1.0), col, h)
-		c.draw_line(Vector2(r.position.x + w - 1.0, y), Vector2(r.position.x + w + rng.randf_range(4.0, 34.0), y - 1.0), col, h)
+	on.draw_colored_polygon(top + low, col)
+	var hairs := maxi(7, int(r.size.y / 5.5)) if r.size.y > 64.0 else 7
+	for k in hairs:                      # bristles at both ends
+		var y := lerpf(r.position.y + 3.0, r.end.y - 3.0, k / (hairs - 1.0))
+		var h := r.size.y / (hairs + 2.0) * (rng.randf_range(0.5, 1.25) if hairs > 7 else 1.0)
+		on.draw_line(Vector2(r.position.x + 1.0, y), Vector2(r.position.x - rng.randf_range(4.0, 26.0), y + 1.0), col, h)
+		on.draw_line(Vector2(r.position.x + w - 1.0, y), Vector2(r.position.x + w + rng.randf_range(4.0, 34.0), y - 1.0), col, h)
 
-func _hot(k: float) -> Color:
+func brush(r: Rect2, col: Color, sd: int, part := 1.0) -> void:
+	stroke(c, r, col, sd, part)
+
+static func hot(k: float) -> Color:
 	return COLD.lerp(Color(0.85, 0.25, 0.08), smoothstep(0.0, 0.35, k)).lerp(EMBER, smoothstep(0.3, 0.7, k)).lerp(Color(1.0, 0.88, 0.62), smoothstep(0.75, 1.0, k))
 
 func _draw() -> void:
@@ -160,7 +172,7 @@ func _gauge() -> void:
 		var a := u * loops * TAU
 		pts.append(o + Vector2(u * 112.0 + 9.0 * sin(a), 9.0 - 15.0 * cos(a)))
 		var lit := clampf((glow * (0.55 + 0.45 * left) - u) * 5.0 + 0.5, 0.0, 1.0) if chain > 0 else 0.0
-		cols.append(Color(_hot(lit * (0.45 + 0.55 * glow) + 0.35 * bump * (1.0 - u)), alpha))
+		cols.append(Color(hot(lit * (0.45 + 0.55 * glow) + 0.35 * bump * (1.0 - u)), alpha))
 	if glow > 0.02:
 		c.draw_polyline(pts, Color(EMBER, 0.16 * glow * alpha), 13.0, true)
 	c.draw_polyline_colors(pts, cols, 4.2, true)

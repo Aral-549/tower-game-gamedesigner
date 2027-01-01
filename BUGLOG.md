@@ -148,3 +148,17 @@
 - **Stage/module:** `living/trail.gdshader` (now clamped to 0..1)
 - **Regression case added:** none yet; needs a picture check of a boosting car
 - **Status:** open (code fixed, seen gone in a picture; golden case missing)
+
+## 2027-01-01 — Street prompts stay on the screen during the street fight
+- **Symptom:** "E  Go inside" and "Your car 29 m" shown over the side-view fight
+- **Root cause:** the street view writes them again while the cut into the fight is running, and nobody clears them afterwards
+- **Stage/module:** `living/duel.gd`, `_view_fight`
+- **Regression case added:** none yet
+- **Status:** open (fixed in code, golden case missing)
+
+## 2027-01-01 — Opening: the radio shot never ended
+- **Symptom:** in the first full run with the paintings in, the radio picture stayed on the screen (20 s, until a key was pressed)
+- **Root cause:** the shot waited for her words to be finished, but `ui.gd` was hidden during shots and did not take new lines from its queue, so both waited for each other
+- **Stage/module:** `living/ui.gd` `frame()`, `living/shots.gd` `frame()`; fixed: lines are shown over shots, and the shot ends after 14 s in any case
+- **Regression case added:** none yet in `tests/golden/`; the check run plays the whole opening without pressing a key (38 of 38)
+- **Status:** fixed, golden case open

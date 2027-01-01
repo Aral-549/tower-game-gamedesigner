@@ -250,6 +250,38 @@ func _visitors(dt: float) -> void:
 			w["who"] = n
 			w["left"] = bd / 0.8 + randf_range(25.0, 60.0)
 
+func lit_count() -> int:
+	return list.filter(func(h): return h["lit"]).size()
+
+## stops a lighting that is going on; the hero is taken elsewhere
+func stop() -> void:
+	if busy:
+		busy = false
+		now_lit = null
+		near = null
+		g.player.rig.go("Move")
+
+## a new game: all of them cold again
+func restart() -> void:
+	stop()
+	for w in warm_spots:
+		var n = w["who"]
+		if n != null and n.goal_kind == "post" and n.goal == w["pos"]:
+			n.plan_next()
+	warm_spots.clear()
+	warm_t.clear()
+	goal = null
+	var gone := Transform3D(Basis().scaled(Vector3.ONE * 0.001), Vector3(0, -50, 0))
+	for k in list.size():
+		list[k]["lit"] = false
+		list[k]["warm"] = 0.0
+		pools.set_instance_transform(k, gone)
+		for j in PUFFS:
+			steam.set_instance_transform(k * PUFFS + j, gone)
+	for k in lamps.size():
+		lamp_pools.set_instance_transform(k, gone)
+		lamp_pools.set_instance_custom_data(k, Color(4, 0, 0, 0))
+
 func _count(area: String) -> int:
 	return list.filter(func(h): return h["lit"] and h["area"] == area).size()
 

@@ -93,7 +93,7 @@ func street_tick(dt: float) -> void:
 		return
 	var p: Vector3 = g.player.position
 	var d := Vector2(p.x - at.x, p.z - at.z).length()
-	var on_foot: bool = not g.in_room and not g.fly.flying and not g.fly.busy
+	var on_foot: bool = not g.in_room and not g.fly.flying and not g.fly.busy and not g.story.early()
 	walk = 0.0
 	if on_foot and d < NEAR and not out:
 		out = true
@@ -236,6 +236,8 @@ func _view_fight() -> void:
 	foe.visible = false
 	g.snow_rect.visible = false
 	g.hint.text = KEYS
+	g.prompt.text = ""
+	g.fly.finder.visible = false
 	stage.begin(rules)
 	get_viewport().disable_3d = true     # the street behind the picture is not drawn
 	ui.visible = true
