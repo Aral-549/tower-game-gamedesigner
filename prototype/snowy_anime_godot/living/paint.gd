@@ -2,6 +2,7 @@ extends RefCounted
 ## Loads the painted city cells around the camera (on worker threads) and hands them to the shaders.
 const PAINT := "res://city/paint/"
 const RUST := "res://living/paint_rust/"      # neon-and-snow Rust Brooklyn, when it is there
+const INK := "res://living/paint_ink/"        # the same district in the ink style of the painted shots, twice as fine
 const GUIDE := "res://city/guide/"
 var dir := ""
 var meta: Dictionary
@@ -13,7 +14,7 @@ var missing := {}
 var ppm := 69.8
 
 func setup(force_dir := "") -> void:
-	dir = force_dir if force_dir != "" else (RUST if FileAccess.file_exists(RUST + "cells.json") else PAINT if FileAccess.file_exists(PAINT + "cells.json") else GUIDE)
+	dir = force_dir if force_dir != "" else (INK if FileAccess.file_exists(INK + "cells.json") else RUST if FileAccess.file_exists(RUST + "cells.json") else PAINT if FileAccess.file_exists(PAINT + "cells.json") else GUIDE)
 	meta = JSON.parse_string(FileAccess.get_file_as_string(dir + "cells.json"))
 	ppm = meta["px_h"] / meta["m_h"]
 	print(JSON.stringify({"stage": "paint", "dir": dir, "px_per_m": snappedf(ppm, 0.1)}))
@@ -26,6 +27,7 @@ func add(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("left_top", Vector2(meta["left"], meta["top"]))
 	m.set_shader_parameter("px_per_m", Vector2(meta["px_w"] / meta["m_w"], ppm))
 	m.set_shader_parameter("cell", float(meta["cell"]))
+	m.set_shader_parameter("bump", 0.15 if dir == INK else 1.0)
 	mats.append(m)
 
 func _path(k: Vector2i) -> String:

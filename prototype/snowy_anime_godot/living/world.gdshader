@@ -8,6 +8,7 @@ uniform sampler2D front : filter_nearest, repeat_disable;   // nearest-surface d
 uniform vec3 hero;
 uniform float hole = 0.0;            // 0..1, opens when a building hides the hero
 uniform float hole_r = 4.2;
+uniform float bump = 1.0;            // how much brushwork stands out; ink lines stay flat
 uniform float snow_lock = 0.6;       // how strongly real snow is laid over the paint
 varying vec3 wp;
 varying vec3 wn;
@@ -94,7 +95,7 @@ void fragment() {
 	if (relief > 0.0) {
 		bool water = COLOR.a > 0.15 && COLOR.a < 0.3;
 		if (!covered && !water) {
-			bn = paint_normal(wp, n, snow ? 2.2 : 4.0);
+			bn = paint_normal(wp, n, (snow ? 2.2 : 4.0) * bump);
 			float matte = 1.0 - smoothstep(0.45, 0.85, lum(col));      // neon and lit windows shine by themselves
 			float turn = dot(bn, MOON) - dot(n, MOON);
 			float side = 0.70 + 0.16 * dot(n, MOON);                   // roofs catch the sky, walls fall away

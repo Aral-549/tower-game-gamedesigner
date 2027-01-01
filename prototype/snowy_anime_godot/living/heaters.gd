@@ -33,6 +33,7 @@ var goal_t := 0.0
 var pulse := 0.0
 var warm_spots: Array = []          # {pos, face (the point to look at), who, left}
 var visit_t := 0.0
+var extra: Array = []               # other warm lights, from missions.gd: [pos, strength]
 
 func setup(game) -> void:
 	g = game
@@ -391,6 +392,10 @@ func frame(dt: float) -> void:
 			var d: float = h["pos"].distance_to(g.look)
 			if d < 34.0:
 				lights.append([d, h["pos"] + h["face"] * 0.35 + Vector3(0, 0.85, 0), w])
+	for e in extra:
+		var d: float = e[0].distance_to(g.look)
+		if d < 34.0:
+			lights.append([d, e[0], e[1]])
 	lights.sort_custom(func(a, b): return a[0] < b[0])
 	var v := PackedVector4Array()
 	for l in lights.slice(0, LIGHTS):

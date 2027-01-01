@@ -162,3 +162,24 @@
 - **Stage/module:** `living/ui.gd` `frame()`, `living/shots.gd` `frame()`; fixed: lines are shown over shots, and the shot ends after 14 s in any case
 - **Regression case added:** none yet in `tests/golden/`; the check run plays the whole opening without pressing a key (38 of 38)
 - **Status:** fixed, golden case open
+
+## 2027-01-01 — Coat-cutter line hidden under the car prompt
+- **Symptom:** "The Coat-cutter waits for the skiff to leave" was drawn under "E Fly this car" and could not be read
+- **Root cause:** `duel.gd` placed its line by the Coat-cutter only and never looked at where the key prompt is
+- **Stage/module:** `living/duel.gd` `street_frame()`
+- **Regression case added:** none yet
+- **Status:** open (moved above the prompt, seen right in one picture; golden case missing)
+
+## 2027-01-02 — Missions: second E after handing over the battery
+- **Symptom:** script errors on every frame after pressing E twice at the person in Dead Queens
+- **Root cause:** `near` still named the person until the next physics step, so the second E opened a card that does not exist
+- **Stage/module:** `living/missions.gd` `use()`
+- **Regression case added:** `tests/golden/missions_v1.gd` — case "5 handed over once"
+- **Status:** verified
+
+## 2027-01-02 — Missions: a damaged save broke the card and the counting
+- **Symptom:** script errors with text, null or a list where the save should hold a number
+- **Root cause:** `times()` turned whatever was saved straight into a number
+- **Stage/module:** `living/missions.gd` `times()`
+- **Regression case added:** `tests/golden/missions_v1.gd` — cases "damaged save"
+- **Status:** verified

@@ -204,7 +204,7 @@ func _neighbours() -> void:
 ## after the opening: the district Moth points at
 func _goal(dt: float) -> void:
 	goal_t -= dt
-	if goal_t > 0.0 or g.in_room or g.fly.flying or g.duel.active:
+	if goal_t > 0.0 or g.in_room or g.fly.flying or g.duel.active or g.missions.on != "":
 		return
 	goal_t = 1.0
 	var h = g.heaters.goal

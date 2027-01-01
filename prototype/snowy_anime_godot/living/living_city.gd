@@ -21,6 +21,7 @@ const Menu := preload("res://living/menu.gd")
 const Ui := preload("res://living/ui.gd")
 const Shots := preload("res://living/shots.gd")
 const Story := preload("res://living/story.gd")
+const Missions := preload("res://living/missions.gd")
 const HINT := "WASD walk    Shift run    Space vault    E use    C call car    Tab goal    L light    M sound    F full screen    Esc menu"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
@@ -42,6 +43,7 @@ var menu                             # start screen, settings, pause (contract s
 var ui                               # goal, prompts, lines, gifts (contract opening_v1)
 var shots                            # the painted moments
 var story                            # the first two minutes
+var missions                         # the three jobs (contract missions_v1)
 var title := false                   # the start screen is up: nobody plays, the city waits
 var cam: Camera3D
 var front_vp: SubViewport
@@ -180,6 +182,9 @@ func _ready() -> void:
 	story = Story.new()
 	add_child(story)
 	story.setup(self)
+	missions = Missions.new()
+	add_child(missions)
+	missions.setup(self)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)
@@ -221,6 +226,7 @@ func _with_menu() -> bool:
 ## out of whatever is going on and back home; the start screen covers it
 func to_title() -> void:
 	story.stop()
+	missions.stop()
 	heaters.stop()
 	if duel.active:
 		duel._leave_fight()
@@ -250,6 +256,7 @@ func door_home() -> Dictionary:
 	return duel.door_home
 
 func new_game() -> void:
+	missions.stop()
 	play.restart()
 	heaters.restart()
 	duel.beaten = false
@@ -401,7 +408,7 @@ func _moth_move(dt: float) -> void:
 	var idle := Vector3(cos(a) * 1.9, 0.35 + 0.35 * sin(clock * 1.7), sin(a) * 1.9)
 	var trail: Vector3 = -player.vel.normalized() * 0.9 + Vector3(0, 0.55 + 0.12 * sin(clock * 5.0), 0)
 	var want := head + idle.lerp(trail, going)
-	var tell: Dictionary = {} if duel.active or heaters.busy or not moth.visible else heaters.guide(hp, dt)
+	var tell: Dictionary = {} if duel.active or heaters.busy or not moth.visible else (missions.guide(hp, dt) if missions.on != "" else heaters.guide(hp, dt))
 	if duel.active:
 		want = duel.moth_spot()
 	elif heaters.busy:
@@ -592,6 +599,7 @@ func _physics_process(_d: float) -> void:
 			player.tick(dt)
 		duel.street_tick(dt)
 	heaters.tick(dt)
+	missions.tick(dt)
 	mgr.tick(dt)
 	traffic.tick(dt)
 	play.tick(dt)
@@ -631,6 +639,7 @@ func _process(dt: float) -> void:
 		_view_update(dt)
 		_doors()
 		fly.street_frame()
+	missions.frame(dt)
 	heaters.frame(dt)
 	play.frame(dt)
 	story.frame(dt)
@@ -664,7 +673,7 @@ func _view_update(dt: float) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var asp := vs.x / vs.y
 	var fast := clampf((player.vel.length() - 3.5) / 3.5, 0.0, 1.0)
-	view = lerpf(view, lerpf(VIEW, VIEW_RUN, fast), minf(dt * 1.8, 1.0))
+	view = lerpf(view, 12.5 if missions.offer != "" else lerpf(VIEW, VIEW_RUN, fast), minf(dt * (3.0 if missions.offer != "" else 1.8), 1.0))
 	var size := minf(view, MAX_W / asp)
 	var ahead: Vector3 = player.position + player.vel * 0.42 + Vector3(0, 1.0, 0)
 	ahead.y = 1.0
@@ -767,6 +776,12 @@ func _doors() -> void:
 		prompt.text = "" if heaters.busy else "E  Light the heater"
 		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
 		return
+	if missions.offer != "" or missions.can():
+		near_door = null
+		near_car = null
+		prompt.text = missions.words() if missions.can() else ""
+		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
+		return
 	near_car = fly.near_car() if story.has_key() else null
 	if near_car != null and near_door != null and (bd < 1.2 or fly.car_gap(near_car) > 3.6):
 		near_car = null
@@ -794,6 +809,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if heaters.can():
 				get_viewport().set_input_as_handled()
 				heaters.begin()
+				return
+			if missions.can():
+				get_viewport().set_input_as_handled()
+				missions.use()
 				return
 			if fly.flying:
 				get_viewport().set_input_as_handled()

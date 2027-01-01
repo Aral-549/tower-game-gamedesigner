@@ -169,6 +169,8 @@ func street_frame() -> void:
 	line.reset_size()
 	var vs := get_viewport().get_visible_rect().size
 	var s: Vector2 = g.cam.unproject_position(at + Vector3(0, 2.15, 0)) - Vector2(line.size.x * 0.5, line.size.y)
+	if g.prompt.text != "" and Rect2(s, line.size).grow(30.0).intersects(Rect2(g.prompt.position, g.prompt.size).grow(30.0)):
+		s.y = g.prompt.position.y - line.size.y - 60.0      # never under a key prompt
 	line.position = s.clamp(Vector2(26, 70), vs - line.size - Vector2(26, 26))
 
 # ================================================================= in and out

@@ -37,7 +37,7 @@ var target: MeshInstance3D         # the next ring of a lane that is not ours gl
 
 static func fresh() -> Dictionary:
 	return {"v": 1, "heat": 0, "earned": 0, "rings": 0, "runs": {}, "passes": 0, "best_chain": 0,
-		"heaters": [], "shards": [], "times": {}, "paints": [], "paint": "", "story": 0, "taught": []}
+		"heaters": [], "shards": [], "times": {}, "paints": [], "paint": "", "story": 0, "taught": [], "missions": {}}
 
 func setup(game) -> void:
 	g = game

@@ -6,7 +6,7 @@ const Hud := preload("res://living/heat_hud.gd")
 const INK := Hud.INK
 const PAPER := Hud.PAPER
 const EMBER := Hud.EMBER
-const KEYS := ["W", "A", "S", "D", "E", "C", "F", "H", "J", "K", "L", "M", "R", "WASD", "Shift", "Space", "Ctrl", "Esc", "Tab"]
+const KEYS := ["W", "A", "S", "D", "E", "C", "F", "H", "J", "K", "L", "M", "R", "WASD", "Shift", "Space", "Ctrl", "Esc", "Tab", "Enter", "Backspace"]
 const GIFTS := {
 	"striker": ["The striker", "Lights a dead heater. Kneel down with E."],
 	"radio": ["Her radio", "Your sister's. Only noise, so far."],
@@ -131,7 +131,7 @@ func frame(dt: float) -> void:
 		if now.has("gift"):
 			g.sound.play("run", -12.0, 0.0)
 	goal_t += dt
-	var want: bool = goal != "" and not g.duel.active and (goal_t < GOAL_T or Input.is_physical_key_pressed(KEY_TAB))
+	var want: bool = goal != "" and not g.duel.active and (goal_t < GOAL_T or g.missions.on != "" or Input.is_physical_key_pressed(KEY_TAB))
 	goal_a = move_toward(goal_a, 1.0 if want else 0.0, dt * 4.0)
 	card = move_toward(card, 1.0 if card_on else 0.0, dt * 6.0)
 	_places(dt)
@@ -167,6 +167,9 @@ func _key_w(s: String) -> float:
 	return maxf(_w(text, s, 25) + 16.0, 34.0)
 
 func _key(s: String, p: Vector2, a: float) -> float:
+	return _key_on(c, s, p, a)
+
+func _key_on(c: Control, s: String, p: Vector2, a := 1.0) -> float:      # the same key on somebody else's picture
 	var w := _key_w(s)
 	c.draw_rect(Rect2(p, Vector2(w, 34)), Color(PAPER, a))
 	c.draw_rect(Rect2(p + Vector2(0, 31), Vector2(w, 5)), Color(0.62, 0.56, 0.48, a))      # the key's lower edge
@@ -221,7 +224,7 @@ func _prompts() -> void:
 	if g.in_room:
 		return
 	for l in [g.prompt, g.fly.finder]:
-		if l == g.fly.finder and (strip_t > 0.0 or not g.story.has_key()):
+		if l == g.fly.finder and (strip_t > 0.0 or g.missions.offer != "" or not g.story.has_key()):
 			continue                     # one thing at a time on the lower edge, and no car before its key
 		if l.text != "" and l.visible:
 			_row(parse(l.text), (l.position + l.size * 0.5) / Hud.BIG, 1.0 if l == g.prompt else 0.85, 30 if l == g.prompt else 25)
