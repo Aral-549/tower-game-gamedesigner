@@ -22,6 +22,7 @@ const Ui := preload("res://living/ui.gd")
 const Shots := preload("res://living/shots.gd")
 const Story := preload("res://living/story.gd")
 const Missions := preload("res://living/missions.gd")
+const Roam := preload("res://living/roam.gd")
 const HINT := "WASD walk    Shift run    Space vault    E use    C call car    Tab goal    L light    M sound    F full screen    Esc menu"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
@@ -44,6 +45,7 @@ var ui                               # goal, prompts, lines, gifts (contract ope
 var shots                            # the painted moments
 var story                            # the first two minutes
 var missions                         # the three jobs (contract missions_v1)
+var roam                             # shards, street moments, paints (contract roam_v1)
 var title := false                   # the start screen is up: nobody plays, the city waits
 var cam: Camera3D
 var front_vp: SubViewport
@@ -185,6 +187,9 @@ func _ready() -> void:
 	missions = Missions.new()
 	add_child(missions)
 	missions.setup(self)
+	roam = Roam.new()
+	add_child(roam)
+	roam.setup(self)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)
@@ -227,6 +232,7 @@ func _with_menu() -> bool:
 func to_title() -> void:
 	story.stop()
 	missions.stop()
+	roam.stop()
 	heaters.stop()
 	if duel.active:
 		duel._leave_fight()
@@ -258,6 +264,7 @@ func door_home() -> Dictionary:
 func new_game() -> void:
 	missions.stop()
 	play.restart()
+	roam.restart()
 	heaters.restart()
 	duel.beaten = false
 	duel.spared = 0
@@ -408,7 +415,7 @@ func _moth_move(dt: float) -> void:
 	var idle := Vector3(cos(a) * 1.9, 0.35 + 0.35 * sin(clock * 1.7), sin(a) * 1.9)
 	var trail: Vector3 = -player.vel.normalized() * 0.9 + Vector3(0, 0.55 + 0.12 * sin(clock * 5.0), 0)
 	var want := head + idle.lerp(trail, going)
-	var tell: Dictionary = {} if duel.active or heaters.busy or not moth.visible else (missions.guide(hp, dt) if missions.on != "" else heaters.guide(hp, dt))
+	var tell: Dictionary = {} if duel.active or heaters.busy or not moth.visible else (missions.guide(hp, dt) if missions.on != "" else _lead(hp, dt))
 	if duel.active:
 		want = duel.moth_spot()
 	elif heaters.busy:
@@ -434,6 +441,11 @@ func _moth_move(dt: float) -> void:
 	for m in [world_mat, toon]:
 		m.set_shader_parameter("relief", light)
 		m.set_shader_parameter("moth", Vector4(moth.position.x, moth.position.y, moth.position.z, on))
+
+## what Moth points at: something close by, or the nearest dead heater
+func _lead(hp: Vector3, dt: float) -> Dictionary:
+	var small: Dictionary = roam.guide(hp)
+	return small if not small.is_empty() else heaters.guide(hp, dt)
 
 ## a shadow that points away from Moth: longer when the lamp is low or far to the side
 func _cast(p: Vector3, wide: float, y: float) -> Transform3D:
@@ -595,11 +607,12 @@ func _physics_process(_d: float) -> void:
 	if duel.active:
 		duel.tick(dt)
 	else:
-		if not in_room and not fly.flying and not fly.busy and not duel.busy and not heaters.busy and not shots.on:
+		if not in_room and not fly.flying and not fly.busy and not duel.busy and not heaters.busy and not shots.on and not roam.card:
 			player.tick(dt)
 		duel.street_tick(dt)
 	heaters.tick(dt)
 	missions.tick(dt)
+	roam.tick(dt)
 	mgr.tick(dt)
 	traffic.tick(dt)
 	play.tick(dt)
@@ -640,6 +653,7 @@ func _process(dt: float) -> void:
 		_doors()
 		fly.street_frame()
 	missions.frame(dt)
+	roam.frame(dt)
 	heaters.frame(dt)
 	play.frame(dt)
 	story.frame(dt)
@@ -782,11 +796,17 @@ func _doors() -> void:
 		prompt.text = missions.words() if missions.can() else ""
 		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
 		return
+	if roam.card or roam.can():
+		near_door = null
+		near_car = null
+		prompt.text = roam.words() if roam.can() and not roam.card else ""
+		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
+		return
 	near_car = fly.near_car() if story.has_key() else null
 	if near_car != null and near_door != null and (bd < 1.2 or fly.car_gap(near_car) > 3.6):
 		near_car = null
 	if near_car != null:
-		prompt.text = "E  Fly this car"
+		prompt.text = "E  Fly this car" + ("    P  Paint it" if near_car is Node else "")
 		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
 		return
 	if near_door == null:
@@ -813,6 +833,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if missions.can():
 				get_viewport().set_input_as_handled()
 				missions.use()
+				return
+			if roam.can():
+				get_viewport().set_input_as_handled()
+				roam.use()
 				return
 			if fly.flying:
 				get_viewport().set_input_as_handled()

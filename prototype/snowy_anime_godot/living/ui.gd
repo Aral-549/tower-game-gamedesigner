@@ -6,7 +6,7 @@ const Hud := preload("res://living/heat_hud.gd")
 const INK := Hud.INK
 const PAPER := Hud.PAPER
 const EMBER := Hud.EMBER
-const KEYS := ["W", "A", "S", "D", "E", "C", "F", "H", "J", "K", "L", "M", "R", "WASD", "Shift", "Space", "Ctrl", "Esc", "Tab", "Enter", "Backspace"]
+const KEYS := ["W", "A", "S", "D", "E", "C", "F", "H", "J", "K", "L", "M", "P", "R", "WASD", "Shift", "Space", "Ctrl", "Esc", "Tab", "Enter", "Backspace"]
 const GIFTS := {
 	"striker": ["The striker", "Lights a dead heater. Kneel down with E."],
 	"radio": ["Her radio", "Your sister's. Only noise, so far."],
@@ -184,6 +184,8 @@ func _row(parts: Array, mid: Vector2, a: float, size := 30) -> void:
 	w -= 26.0
 	var x := clampf(mid.x - w * 0.5, 34.0, maxf(c.size.x - w - 34.0, 34.0))
 	var y := clampf(mid.y, 40.0, c.size.y - 40.0)
+	if x < 290.0 and y > c.size.y - 120.0 and g.play.hud.alpha > 0.0:      # the heat coil is there
+		y = c.size.y - 120.0
 	used.append(Rect2(x - 20, y - 24, w + 40, 48))
 	Hud.stroke(c, Rect2(x - 14, y - 22, w + 28, 44), Color(INK, 0.80 * a), 31)
 	for q in parts:

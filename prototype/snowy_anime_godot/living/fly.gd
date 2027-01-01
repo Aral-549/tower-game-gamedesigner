@@ -17,6 +17,7 @@ const PAD_Y := 44.8
 const PAD_R := 6.4
 const HOVER := 2.5                 # closest it flies over anything it is not allowed to land on
 const TOP_Y := 92.0
+const FIGHT := Vector2(-21.558, 142.014)      # duel.gd PLACE
 const EDGE := -72.0                # negative: this far out over the sea, past the map edge, is where the car starts to turn back
 const COLOR := Color(0.86, 0.84, 0.80)
 
@@ -39,6 +40,7 @@ var yaw_v := 0.0
 var bank := 0.0
 var pitch := 0.0
 var ring_t := 0.0
+var extra_v := 0.0                 # faster boosters, from memory shards (roam.gd)
 var burn := 0.0                    # boosters, 0 off .. 1 full
 var burning := false
 var kick := 0.0                    # camera jolt when they light
@@ -536,6 +538,8 @@ func foot_spot(dock: String) -> Vector3:
 		for k in 24:
 			var q: Vector2 = c + Vector2.from_angle(TAU * k / 24.0) * r
 			if not CW.walkable(q.x, q.y) or CW.area_at(q.x, q.y) != dock:
+				continue
+			if q.distance_to(FIGHT) < 13.0:      # a car here would keep the Coat-cutter from ever starting
 				continue
 			var p := Vector3(q.x, 0.4, q.y)
 			var s := surface(p)
@@ -1045,7 +1049,7 @@ func tick(dt: float) -> void:
 		g.sound.play("ignite", -5.0)
 	burn = move_toward(burn, 1.0 if burning else 0.0, dt * (5.0 if burning else 2.2))
 	if i["fwd"] > 0.0 or burning:
-		want = SHIFT_V if burning else CRUISE
+		want = SHIFT_V + extra_v if burning else CRUISE
 	elif i["fwd"] < 0.0:
 		want = -BACK_V
 	if ring_t > 0.0 and i["fwd"] >= 0.0:

@@ -183,3 +183,10 @@
 - **Stage/module:** `living/missions.gd` `times()`
 - **Regression case added:** `tests/golden/missions_v1.gd` — cases "damaged save"
 - **Status:** verified
+
+## 2027-01-02 — The Coat-cutter never fought while the own car stood at its first place
+- **Symptom:** "The Coat-cutter waits for the skiff to leave", for ever, at the start of every game
+- **Root cause:** the free place for the car at the Rust Brooklyn dock was 1.6 m from the middle of the fight place
+- **Stage/module:** `living/fly.gd` `foot_spot()`
+- **Regression case added:** `tests/golden/roam_v1.gd` — case "fight starts with the own car at its first place"
+- **Status:** verified
