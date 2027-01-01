@@ -23,6 +23,7 @@ const Shots := preload("res://living/shots.gd")
 const Story := preload("res://living/story.gd")
 const Missions := preload("res://living/missions.gd")
 const Roam := preload("res://living/roam.gd")
+const Feel := preload("res://living/feel.gd")
 const HINT := "WASD walk    Shift run    Space vault    E use    C call car    Tab goal    L light    M sound    F full screen    Esc menu"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
@@ -46,6 +47,7 @@ var shots                            # the painted moments
 var story                            # the first two minutes
 var missions                         # the three jobs (contract missions_v1)
 var roam                             # shards, street moments, paints (contract roam_v1)
+var feel                             # landings, breath, Moth's remarks (contract feel_v1)
 var title := false                   # the start screen is up: nobody plays, the city waits
 var cam: Camera3D
 var front_vp: SubViewport
@@ -190,6 +192,9 @@ func _ready() -> void:
 	roam = Roam.new()
 	add_child(roam)
 	roam.setup(self)
+	feel = Feel.new()
+	add_child(feel)
+	feel.setup(self)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)
@@ -233,6 +238,7 @@ func to_title() -> void:
 	story.stop()
 	missions.stop()
 	roam.stop()
+	feel.stop()
 	heaters.stop()
 	if duel.active:
 		duel._leave_fight()
@@ -654,6 +660,7 @@ func _process(dt: float) -> void:
 		fly.street_frame()
 	missions.frame(dt)
 	roam.frame(dt)
+	feel.frame(dt)
 	heaters.frame(dt)
 	play.frame(dt)
 	story.frame(dt)

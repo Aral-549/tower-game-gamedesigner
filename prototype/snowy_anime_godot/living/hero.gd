@@ -30,6 +30,7 @@ var step_acc := 0.0
 var left := false
 var auto = null                      # scripted input for checks: {move: Vector2, run: bool, jump: bool}
 var jump_was := false
+var early := 0.0                     # a jump pressed just before the last one ended is kept this long
 var on_ice := false
 var spawn := Vector3.ZERO
 var lean := 0.0
@@ -170,6 +171,7 @@ func tick(dt: float) -> void:
 	var want := (right * mv.x - fwd * mv.y).limit_length(1.0)
 	var pressed: bool = i["jump"] and not jump_was
 	jump_was = i["jump"]
+	early = 0.15 if pressed else maxf(early - dt, 0.0)
 	if act != "":
 		act_t += dt
 		var t := minf(act_t / act_len, 1.0)
@@ -184,7 +186,8 @@ func tick(dt: float) -> void:
 			footstep.emit(position, yaw, false)
 		return
 	var facing := Vector3(sin(yaw), 0, cos(yaw))
-	if pressed:
+	if pressed or early > 0.0:
+		early = 0.0
 		_try_jump(want.normalized() if want.length() > 0.2 else facing)
 		if act != "":
 			var d := to - from
