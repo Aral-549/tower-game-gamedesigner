@@ -31,6 +31,7 @@ If the user does not like the view, the train and the other lanes are redesigned
 | 5 | A / D | car banks into the turn; the camera follows late and smoothly, horizon tilts at most 10 degrees | |
 | 6 | no keys | car slows to a hover and holds its height, bobbing slightly | |
 | 7 | fly through a ring | ring flashes, speed jumps to 30 m/s and fades over 2 s; the next ring is lit | |
+| 7b | hold Shift in the air (user, 2027-01-01) | boosters light: orange flames, a roar, camera falls back, 34 m/s within about 1.3 s, 38 m/s through a ring; also works without W; ends when Shift is let go | not while landed |
 | 8 | fly past a ring outside its hole | nothing is lost except the boost; no fail screen | |
 | 9 | touch a wall, roof or ring | sparks, car slides off and loses speed; never goes through, never explodes | |
 | 10 | hover low over clear street or a dock pad and hold Ctrl | car settles and lands | |

@@ -15,6 +15,8 @@ const Paint := preload("res://living/paint.gd")
 const Fly := preload("res://living/fly.gd")
 const Duel := preload("res://living/duel.gd")
 const Sound := preload("res://living/sound.gd")
+const Play := preload("res://living/play.gd")
+const Heaters := preload("res://living/heaters.gd")
 const HINT := "WASD walk    Shift run    Space vault    E enter    C call car    L light    M sound    F full screen    Esc quit"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
@@ -30,6 +32,8 @@ var ocean
 var fly                              # the flying car (contract sky_lane_flight_v1)
 var duel                             # the Coat-cutter and the street fight (contract city_villains_v1)
 var sound                            # contract city_sound_v1
+var play                             # Heat, chains, save (contract city_play_v1)
+var heaters                          # street heaters and warm districts (contract heaters_v1)
 var cam: Camera3D
 var front_vp: SubViewport
 var front_cam: Camera3D
@@ -147,6 +151,12 @@ func _ready() -> void:
 	duel = Duel.new()
 	add_child(duel)
 	duel.setup(self)
+	play = Play.new()
+	add_child(play)
+	play.setup(self)
+	heaters = Heaters.new()
+	add_child(heaters)
+	heaters.setup(self)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)
@@ -319,8 +329,14 @@ func _moth_move(dt: float) -> void:
 	var idle := Vector3(cos(a) * 1.9, 0.35 + 0.35 * sin(clock * 1.7), sin(a) * 1.9)
 	var trail: Vector3 = -player.vel.normalized() * 0.9 + Vector3(0, 0.55 + 0.12 * sin(clock * 5.0), 0)
 	var want := head + idle.lerp(trail, going)
+	var tell: Dictionary = {} if duel.active or heaters.busy or not moth.visible else heaters.guide(hp, dt)
 	if duel.active:
 		want = duel.moth_spot()
+	elif heaters.busy:
+		want = heaters.now_lit["pos"] + heaters.now_lit["face"] * 0.5 + Vector3(0, 1.75, 0)
+	elif not tell.is_empty():          # it floats on the side of the nearest dead heater and tugs that way
+		var tug: Vector3 = tell["dir"] * (1.5 + 0.35 * tell["beat"])
+		want = head + tug + (idle * Vector3(0.28, 1, 0.28)).lerp(Vector3(0, trail.y, 0), going)
 	var q := PhysicsRayQueryParameters3D.create(head, want)
 	q.exclude = [player.get_rid(), fly.body.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -334,6 +350,8 @@ func _moth_move(dt: float) -> void:
 	for k in moth_wings.size():
 		moth_wings[k].rotation.z = (1.0 if k == 0 else -1.0) * (0.75 + 0.45 * sin(clock * 38.0))
 	var on := light * (1.0 if moth.visible else 0.0) * (0.94 + 0.06 * sin(clock * 7.3))
+	if not tell.is_empty():
+		on *= 0.85 + 0.35 * tell["beat"]
 	for m in [world_mat, toon]:
 		m.set_shader_parameter("relief", light)
 		m.set_shader_parameter("moth", Vector4(moth.position.x, moth.position.y, moth.position.z, on))
@@ -496,11 +514,13 @@ func _physics_process(_d: float) -> void:
 	if duel.active:
 		duel.tick(dt)
 	else:
-		if not in_room and not fly.flying and not fly.busy and not duel.busy:
+		if not in_room and not fly.flying and not fly.busy and not duel.busy and not heaters.busy:
 			player.tick(dt)
 		duel.street_tick(dt)
+	heaters.tick(dt)
 	mgr.tick(dt)
 	traffic.tick(dt)
+	play.tick(dt)
 
 func _process(dt: float) -> void:
 	if not ready_done:
@@ -534,6 +554,8 @@ func _process(dt: float) -> void:
 		_view_update(dt)
 		_doors()
 		fly.street_frame()
+	heaters.frame(dt)
+	play.frame(dt)
 	fps_t += dt
 	fps_n += 1
 	fps_low = minf(fps_low, 1.0 / maxf(dt, 0.0001))
@@ -656,6 +678,12 @@ func _doors() -> void:
 		if dd < bd:
 			bd = dd
 			near_door = d
+	if heaters.busy or heaters.can():
+		near_door = null
+		near_car = null
+		prompt.text = "" if heaters.busy else "E  Light the heater"
+		prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
+		return
 	near_car = fly.near_car()
 	if near_car != null and near_door != null and (bd < 1.2 or fly.car_gap(near_car) > 3.6):
 		near_car = null
@@ -676,7 +704,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	match ev.keycode:
 		KEY_E:
-			if fly.busy or duel.active or duel.busy:
+			if fly.busy or duel.active or duel.busy or heaters.busy:
+				return
+			if heaters.can():
+				get_viewport().set_input_as_handled()
+				heaters.begin()
 				return
 			if fly.flying:
 				get_viewport().set_input_as_handled()
@@ -688,7 +720,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				_enter(near_door)
 		KEY_C:
-			fly.call_car()
+			if not heaters.busy:
+				fly.call_car()
 		KEY_R:
 			if fly.flying and not fly.busy:
 				fly.reset_to_dock()

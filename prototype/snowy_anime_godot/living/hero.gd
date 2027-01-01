@@ -60,12 +60,19 @@ static func make_rig(mat: Material) -> Node3D:
 		if not lib.has_animation(n):
 			lib.add_animation(n, p.get_animation(n))
 	u.free()
+	if not lib.has_animation("Fixing_Kneeling"):
+		var m: Node = Character.GLB_M.instantiate()
+		lib.add_animation("Fixing_Kneeling", m.get_node("AnimationPlayer").get_animation("Fixing_Kneeling"))
+		m.free()
 	var sm: AnimationNodeStateMachine = r.tree.tree_root
 	Gait.setup(r)
 	for pair in [["Vault", "ClimbUp_1m"], ["Hop", "NinjaJump_Idle"]]:
 		sm.add_node(pair[0], r._anim(pair[1]))
 		r._tr(sm, "Move", pair[0], false, 0.08)
 		r._tr(sm, pair[0], "Move", false, 0.14)
+	sm.add_node("Kneel", r._anim("Fixing_Kneeling"))
+	r._tr(sm, "Move", "Kneel", false, 0.25)
+	r._tr(sm, "Kneel", "Move", false, 0.30)
 	r.mesh.mesh = Outfit.hero()
 	r.mesh.material_override = mat
 	r.model.scale *= Vector3(0.92, 1.0, 0.92)

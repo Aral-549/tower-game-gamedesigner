@@ -23,5 +23,9 @@ void fragment() {
 		float sole = smoothstep(1.0, 0.75, length(p * vec2(1.0, 1.0)));
 		ALBEDO = vec3(0.06, 0.10, 0.26); ALPHA = 0.55 * sole * clamp(1.0 - age, 0.0, 1.0);
 	} else if (cu.x < 2.5) { ALBEDO = vec3(1.0, 0.66, 0.30); ALPHA = 0.42 * smoothstep(1.0, 0.0, d) * (0.85 + 0.15 * sin(now * 2.0)); }
+	else if (cu.x > 3.5) {          // warm light of a street heater or lamp; cu.y = how warm
+		float f = 1.0 - smoothstep(0.0, 1.0, d);
+		ALBEDO = mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.66, 0.28), f); ALPHA = 0.50 * f * sqrt(f) * cu.y;
+	}
 	else { float age = (now - cu.y) / 6.0; ALBEDO = vec3(0.65, 0.8, 1.0); ALPHA = 0.35 * smoothstep(1.0, 0.5, abs(p.x)) * clamp(1.0 - age, 0.0, 1.0); }
 }

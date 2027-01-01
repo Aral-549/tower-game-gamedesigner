@@ -5,7 +5,8 @@ const Veh := preload("res://living/vehicles.gd")
 const CW := preload("res://city/city_world.gd")
 const LANE := ["rust_brooklyn", "steam_seam"]
 const CRUISE := 18.0
-const SHIFT_V := 25.0
+const SHIFT_V := 34.0              # boosters
+const BURN_RATE := 26.0            # how hard the boosters push, m/s per second
 const RING_V := 30.0
 const RING_T := 2.0
 const BACK_V := 6.0
@@ -18,6 +19,9 @@ const HOVER := 2.5                 # closest it flies over anything it is not al
 const TOP_Y := 92.0
 const EDGE := -72.0                # negative: this far out over the sea, past the map edge, is where the car starts to turn back
 const COLOR := Color(0.86, 0.84, 0.80)
+
+signal ring_passed(k: int)         # number in `hoops`
+signal bumped
 
 var g                              # living_city
 var body: CharacterBody3D
@@ -35,6 +39,12 @@ var yaw_v := 0.0
 var bank := 0.0
 var pitch := 0.0
 var ring_t := 0.0
+var burn := 0.0                    # boosters, 0 off .. 1 full
+var burning := false
+var kick := 0.0                    # camera jolt when they light
+var flames: Array = []
+var flame_mat: ShaderMaterial
+var cinders: CPUParticles3D
 var push := Vector3.ZERO
 var auto = null                    # scripted keys for checks: {fwd, turn, up, boost}
 var last_dock := "rust_brooklyn"
@@ -42,7 +52,6 @@ var rings: Array = []              # {node, mat, pos, s, flash}
 var lane_a := Vector2.ZERO
 var lane_d := Vector2.ZERO
 var lane_len := 0.0
-var last_s := 0.0
 var surf := {"y": 0.0, "kind": "none"}
 var land_msg := ""
 var msg := ""
@@ -56,7 +65,8 @@ var drift := Vector3.ZERO
 var trail_mat: ShaderMaterial
 var sparks: CPUParticles3D
 var gust: CPUParticles3D
-var hoops: Array = []              # every ring of every lane: [centre, axis]; all are solid
+var hoops: Array = []              # every ring of every lane: [centre, axis, lane]; all are solid and all pay
+var own_rings := {}                # number in `hoops` -> its entry in `rings`
 var others: Array = []             # cars on the other lanes, far company
 var fade: ColorRect
 var speed_label: Label
@@ -128,6 +138,46 @@ func _car() -> void:
 			mi.visible = false
 			vis.add_child(mi)
 			trails.append(mi)
+	# booster fire: a wide orange flame round the blue jet, and cinders that stay behind
+	flame_mat = ShaderMaterial.new()
+	flame_mat.shader = trail_mat.shader
+	flame_mat.set_shader_parameter("tint", Vector3(1.5, 0.50, 0.08))
+	for sx in [-1.10, 1.10]:
+		for flat in [true, false]:
+			var q := QuadMesh.new()
+			q.size = Vector2(1.05, 1.0)
+			q.center_offset = Vector3(0, -0.5, 0)
+			var mi := MeshInstance3D.new()
+			mi.mesh = q
+			mi.material_override = flame_mat
+			mi.position = Vector3(sx, 0.47, -2.02)
+			mi.basis = Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) if flat else Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT)
+			mi.visible = false
+			vis.add_child(mi)
+			flames.append(mi)
+	cinders = CPUParticles3D.new()
+	cinders.amount = 46
+	cinders.lifetime = 0.55
+	cinders.emitting = false
+	cinders.local_coords = false
+	cinders.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	cinders.emission_box_extents = Vector3(1.25, 0.12, 0.1)
+	cinders.position = Vector3(0, 0.47, -2.4)
+	cinders.direction = Vector3.BACK
+	cinders.spread = 24.0
+	cinders.gravity = Vector3(0, -2.0, 0)
+	cinders.initial_velocity_min = 1.0
+	cinders.initial_velocity_max = 5.0
+	cinders.scale_amount_min = 0.4
+	cinders.scale_amount_max = 1.0
+	var dot := BoxMesh.new()
+	dot.size = Vector3.ONE * 0.05
+	var hot := StandardMaterial3D.new()
+	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hot.albedo_color = Color(2.2, 0.95, 0.25)
+	dot.material = hot
+	cinders.mesh = dot
+	vis.add_child(cinders)
 
 func _rings() -> void:
 	lane_a = CW.m(CW.DOCKS_PX[LANE[0]])
@@ -155,7 +205,8 @@ func _rings() -> void:
 		add_child(mi)
 		rings.append({"node": mi, "mat": m, "pos": mi.position, "s": lane_len * t, "flash": 0.0})
 
-	for ln in CW.LANES:
+	for l in CW.LANES.size():
+		var ln: Array = CW.LANES[l]
 		var a := CW.m(CW.DOCKS_PX[ln[0]])
 		var c := CW.m(CW.DOCKS_PX[ln[1]])
 		var d := (c - a).normalized()
@@ -165,7 +216,10 @@ func _rings() -> void:
 			var p2 := a.lerp(c, t2)
 			if not (LANE.has(ln[0]) and LANE.has(ln[1])) and in_lane(p2):
 				continue                  # another lane's ring hanging in ours: hidden while flying
-			hoops.append([Vector3(p2.x, CW.LANE_Y + sin(t2 * PI) * 10.0, p2.y), Vector3(d.x, 0, d.y)])
+			hoops.append([Vector3(p2.x, CW.LANE_Y + sin(t2 * PI) * 10.0, p2.y), Vector3(d.x, 0, d.y), l])
+			for r in rings:
+				if r["pos"].distance_to(hoops[-1][0]) < 1.0:
+					own_rings[hoops.size() - 1] = r
 
 static func in_lane(p: Vector2) -> bool:
 	return CW._seg_dist(p, CW.m(CW.DOCKS_PX[LANE[0]]), CW.m(CW.DOCKS_PX[LANE[1]])) < 8.6
@@ -526,6 +580,8 @@ func _put(p: Vector3, yw: float) -> void:
 	hv = Vector3.ZERO
 	push = Vector3.ZERO
 	ring_t = 0.0
+	burn = 0.0
+	burning = false
 	bank = 0.0
 	pitch = 0.0
 	body.position = p
@@ -535,7 +591,6 @@ func _put(p: Vector3, yw: float) -> void:
 	body.force_update_transform()
 	prev_pos = p
 	vis.transform = Transform3D(body.basis, p)
-	last_s = _lane_s(p)
 
 # ================================================================= a car within reach
 const STAND_COLORS := [Color(0.20, 0.45, 0.70), Color(0.75, 0.25, 0.35), Color(0.85, 0.65, 0.15), Color(0.15, 0.50, 0.45), Color(0.78, 0.78, 0.84), Color(0.50, 0.30, 0.70)]
@@ -885,7 +940,7 @@ func _view_air() -> void:
 	g.player.visible = false
 	g.player.get_child(0).disabled = true
 	g.prompt.text = ""
-	g.hint.text = "W S speed    A D turn    Space up    Ctrl down    Shift boost    E get out    R back to dock"
+	g.hint.text = "W S speed    A D turn    Space up    Ctrl down    Shift boosters    E get out    R back to dock"
 	flakes.visible = true
 	speed_label.visible = true
 	finder.visible = false
@@ -919,8 +974,11 @@ func _view_street(at: Vector3) -> void:
 	flakes.visible = false
 	speed_label.visible = false
 	gust.emitting = false
-	for t in trails:
+	for t in trails + flames:
 		t.visible = false
+	cinders.emitting = false
+	burn = 0.0
+	burning = false
 	for r in rings:
 		r["node"].visible = false
 	for o in others:
@@ -966,6 +1024,7 @@ func tick(dt: float) -> void:
 	var p := body.position
 	surf = surface(p)
 	if landed:
+		burn = 0.0
 		if i["up"] > 0.0:
 			landed = false
 			vy = 2.0
@@ -980,13 +1039,18 @@ func tick(dt: float) -> void:
 	# ---- speed along the nose
 	ring_t = maxf(ring_t - dt, 0.0)
 	var want := 0.0
-	if i["fwd"] > 0.0:
-		want = SHIFT_V if i["boost"] else CRUISE
+	burning = i["boost"] and i["fwd"] >= 0.0      # Shift alone also drives forward
+	if burning and burn < 0.15:
+		kick = 1.0
+		g.sound.play("ignite", -5.0)
+	burn = move_toward(burn, 1.0 if burning else 0.0, dt * (5.0 if burning else 2.2))
+	if i["fwd"] > 0.0 or burning:
+		want = SHIFT_V if burning else CRUISE
 	elif i["fwd"] < 0.0:
 		want = -BACK_V
 	if ring_t > 0.0 and i["fwd"] >= 0.0:
-		want = maxf(want, lerpf(CRUISE, RING_V, ring_t / RING_T))
-	var rate := 11.0 if want > v else 9.0
+		want = maxf(want, lerpf(CRUISE, RING_V, ring_t / RING_T)) + (4.0 * ring_t / RING_T if burning else 0.0)
+	var rate := (BURN_RATE if burning else 11.0) if want > v else 9.0
 	if i["fwd"] < 0.0 and v > 0.0:
 		rate = 24.0
 	v = move_toward(v, want, rate * dt)
@@ -1074,10 +1138,10 @@ func _settle(y: float) -> void:
 
 ## a light hand on the wheel: near the next ring the car drifts towards its middle, unless the player steers away
 func _guide(i: Dictionary, f: Vector3, dt: float) -> void:
-	var r = next_ring()
-	if r == null or i["fwd"] <= 0.0 or i["up"] != 0.0:
+	var k := next_hoop()
+	if k < 0 or i["fwd"] <= 0.0 or i["up"] != 0.0:
 		return
-	var rel: Vector3 = r["pos"] - (body.position + Vector3(0, 0.7, 0))
+	var rel: Vector3 = hoops[k][0] - (body.position + Vector3(0, 0.7, 0))
 	var ahead := rel.dot(f)
 	var side := (rel - f * ahead - Vector3(0, rel.y, 0))
 	if ahead < 1.0 or ahead > 34.0 or side.length() > 8.0 or absf(rel.y) > 12.0:
@@ -1086,32 +1150,45 @@ func _guide(i: Dictionary, f: Vector3, dt: float) -> void:
 	if i["turn"] == 0.0:
 		push += side.limit_length(3.0) * 9.0 * dt      # push fades at 5 per second, so this settles near 1.8 m/s per metre off
 
-func next_ring() -> Variant:
-	var s := _lane_s(body.position)
-	var dir := signf(sin(yaw) * lane_d.x + cos(yaw) * lane_d.y)
-	var best = null
-	for r in rings:
-		var a: float = (r["s"] - s) * dir
-		if a > 0.0 and (best == null or a < (best["s"] - s) * dir):
-			best = r
+## the ring ahead on any lane: in front of the nose, and hanging across our way
+func next_hoop() -> int:
+	var at := body.position + Vector3(0, 0.7, 0)
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var best := -1
+	var bd := 60.0
+	for k in hoops.size():
+		var rel: Vector3 = hoops[k][0] - at
+		var ahead := rel.dot(f)
+		if ahead < 1.0 or ahead > bd or absf(hoops[k][1].dot(f)) < 0.5 or Vector2(rel.x, rel.z).length() > ahead * 1.3 or absf(rel.y) > 14.0:
+			continue
+		best = k
+		bd = ahead
 	return best
 
+## this ring is one of the lane's glowing ones, which light up by themselves
+func own_ring(k: int) -> bool:
+	return own_rings.has(k)
+
 func _ring_check(from: Vector3) -> void:
-	var s := _lane_s(body.position)
 	for r in rings:
 		r["flash"] = maxf(r["flash"] - 1.0 / 60.0, 0.0)
-		if (last_s - r["s"]) * (s - r["s"]) <= 0.0 and last_s != s:
-			var t: float = clampf((r["s"] - last_s) / (s - last_s), 0.0, 1.0)
-			var at := from.lerp(body.position, t) + Vector3(0, 0.7, 0)
-			var rel: Vector3 = at - r["pos"]
-			var d := rel.length()
-			if d < 2.75:
-				ring_t = RING_T
-				v = maxf(v, 0.0) if v < CRUISE * 0.5 else maxf(v, RING_V - 4.0)
-				r["flash"] = 0.9
-				passed += 1
-				g._log({"stage": "fly_ring", "n": rings.find(r) + 1, "speed": snappedf(hv.length(), 0.1)})
-	last_s = s
+	var a := from + Vector3(0, 0.7, 0)
+	var b := body.position + Vector3(0, 0.7, 0)
+	for k in hoops.size():
+		var h: Array = hoops[k]
+		if absf(h[0].x - b.x) > 6.0 or absf(h[0].z - b.z) > 6.0:
+			continue
+		var da: float = (a - h[0]).dot(h[1])
+		var db: float = (b - h[0]).dot(h[1])
+		if (da > 0.0) == (db > 0.0) or a.lerp(b, da / (da - db)).distance_to(h[0]) >= 2.75:
+			continue
+		ring_t = RING_T
+		v = maxf(v, 0.0) if v < CRUISE * 0.5 else maxf(v, RING_V - 4.0)
+		passed += 1
+		if own_rings.has(k):
+			own_rings[k]["flash"] = 0.9
+		g._log({"stage": "fly_ring", "n": k, "lane": h[2], "speed": snappedf(hv.length(), 0.1)})
+		ring_passed.emit(k)
 	var me := body.position + Vector3(0, 0.7, 0)
 	for h in hoops:
 		var rel: Vector3 = me - h[0]
@@ -1131,6 +1208,7 @@ func _hit(at: Vector3, n: Vector3, hard: float) -> void:
 		return
 	hit_cd = 0.25
 	hits += 1
+	bumped.emit()
 	push += n * minf(hard * 0.25, 4.0)
 	v *= 0.55
 	hv *= 0.7
@@ -1172,6 +1250,13 @@ func frame(dt: float) -> void:
 	_company_move(dt)
 	var power := 0.0 if landed else clampf(absf(v) / CRUISE, 0.0, 1.0) + (1.0 if ring_t > 0.0 else 0.0) * ring_t / RING_T
 	trail_mat.set_shader_parameter("power", power)
+	kick = maxf(kick - dt * 3.2, 0.0)
+	var fire := 0.0 if landed else burn
+	flame_mat.set_shader_parameter("power", fire * 1.7)
+	for t in flames:
+		t.visible = fire > 0.03
+		t.scale = Vector3(0.6 + 0.4 * fire + 0.35 * kick, 0.3 + (3.4 + 0.5 * sin(g.clock * 31.0)) * fire + 2.2 * kick * fire, 1)
+	cinders.emitting = fire > 0.5
 	for t in trails:
 		t.visible = power > 0.03
 		t.scale = Vector3(1, 0.3 + 5.0 * power, 1)
@@ -1184,9 +1269,9 @@ func frame(dt: float) -> void:
 	drift = Vector3(fposmod(drift.x, 44.0), fposmod(drift.y, 44.0), fposmod(drift.z, 44.0))
 	flake_mat.set_shader_parameter("drift", drift)
 	flake_mat.set_shader_parameter("cam_vel", Vector3(hv.x, vy, hv.z))
-	var nxt = next_ring()
+	var nxt = own_rings.get(next_hoop())
 	for r in rings:
-		var on: bool = r == nxt
+		var on: bool = nxt != null and is_same(r, nxt)
 		var k: float = r["flash"]
 		var c := Color(0.25, 0.85, 1.0) * (1.6 + 0.5 * sin(g.clock * 5.0)) if on else Color(0.55, 0.16, 0.42)
 		r["mat"].albedo_color = c.lerp(Color(3.0, 3.0, 3.0), clampf(k * 1.2, 0.0, 1.0))
@@ -1203,7 +1288,7 @@ func _camera(dt: float, pos: Vector3) -> void:
 	cam_roll = lerpf(cam_roll, clampf(bank * 0.28, -0.17, 0.17), 1.0 - exp(-dt * 4.0))
 	var back := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
 	var from := pos + Vector3(0, 1.1, 0)
-	var off := back * lerpf(7.4, 8.8, quick) + Vector3(0, 2.7 - clampf(vy * 0.10, -0.9, 0.9), 0)
+	var off := back * (lerpf(7.4, 8.8, quick) + 1.5 * burn) + Vector3(0, 2.7 - clampf(vy * 0.10, -0.9, 0.9), 0)
 	if swing < 1.0:                    # from high over the street down to behind the car
 		swing = minf(swing + dt / 1.15, 1.0)
 		var e := 1.0 - pow(1.0 - swing, 3.0)
@@ -1224,7 +1309,7 @@ func _camera(dt: float, pos: Vector3) -> void:
 	if swing < 1.0:
 		aim = (pos + Vector3(0, 0.8, 0)).lerp(aim, 1.0 - pow(1.0 - swing, 3.0))
 	g.cam.global_transform = Transform3D(Basis.looking_at(aim - cam_pos, Vector3.UP) * Basis(Vector3.BACK, cam_roll), cam_pos)
-	g.cam.fov = lerpf(g.cam.fov, lerpf(62.0, 82.0, quick), 1.0 - exp(-dt * 3.0))
+	g.cam.fov = lerpf(g.cam.fov, lerpf(62.0, 82.0, quick) + 9.0 * burn + 5.0 * kick, 1.0 - exp(-dt * (6.0 if burning else 3.0)))
 
 func _company_move(dt: float) -> void:
 	for o in others:

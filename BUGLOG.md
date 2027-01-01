@@ -141,3 +141,10 @@
 - **Stage/module:** `living/city_sim.gd` `_make_solid()` (new), `living/sky_traffic.gd` `_measure_lanes()`, `_climb()` (new), `living/fly.gd` far sky cars and call path
 - **Regression case added:** none yet; needs a separate test pass (`contracts/solid_city_v1.md` cases 1 to 7)
 - **Status:** open (code fixed; golden cases missing)
+
+## 2027-01-01 - White blobs at the tips of long engine flames
+- **Symptom:** round white glowing blobs with a black slit behind the car when the boosters burn
+- **Root cause:** `pow()` of a number slightly below 0 at the edge of the flame gives "not a number", which the glow spreads
+- **Stage/module:** `living/trail.gdshader` (now clamped to 0..1)
+- **Regression case added:** none yet; needs a picture check of a boosting car
+- **Status:** open (code fixed, seen gone in a picture; golden case missing)

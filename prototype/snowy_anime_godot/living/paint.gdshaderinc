@@ -90,9 +90,18 @@ void neon_near(vec3 wp, out vec3 dir, out vec3 tone) {
 	vec3 s = (r + l + u + d) * 0.25;
 	tone = s / (max(s.r, max(s.g, s.b)) + 0.08);
 }
+uniform vec4 heat[6];                // lit street heaters near the picture: place + strength
+uniform int heat_n = 0;
 vec3 moth_light(vec3 wp, vec3 n) {
 	vec3 to = moth.xyz - wp;
 	float d2 = dot(to, to);
 	float face = clamp(dot(n, to / sqrt(d2 + 0.01)) * 0.85 + 0.15, 0.0, 1.0);
-	return vec3(1.0, 0.50, 0.14) * moth.w * face * smoothstep(49.0, 4.0, d2) * 6.0 / (1.0 + d2 * 0.40);
+	vec3 warm = vec3(0.0);
+	for (int i = 0; i < heat_n; i++) {
+		vec3 r = heat[i].xyz - wp;
+		float q = dot(r, r);
+		float fc = clamp(dot(n, r / sqrt(q + 0.01)) * 0.8 + 0.2, 0.0, 1.0);
+		warm += vec3(1.0, 0.46, 0.12) * heat[i].w * fc * smoothstep(90.0, 4.0, q) * 9.0 / (1.0 + q * 0.28);
+	}
+	return warm + vec3(1.0, 0.50, 0.14) * moth.w * face * smoothstep(49.0, 4.0, d2) * 6.0 / (1.0 + d2 * 0.40);
 }

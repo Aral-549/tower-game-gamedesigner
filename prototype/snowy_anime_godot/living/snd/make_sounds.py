@@ -122,3 +122,36 @@ save("town", looped(town + band(noise(n), 40, 170)), 0.45, True)
 n = 5.0; x = t(n)
 eng = sum(a * np.sin(2 * np.pi * f * x + 0.5 * np.sin(2 * np.pi * 3 * x)) for f, a in [(84, 1), (126, 0.5), (168, 0.5), (252, 0.28), (336, 0.14)])
 save("engine", looped(eng + 0.5 * band(noise(n), 150, 900)), 0.5, True)
+
+# ---- Heat (contract city_play_v1). The user, 2027-01-01: no notes of a scale. So: fire and air, nothing with a pitch.
+def crackle(s, n, lo, hi, late=0.0):
+    out = np.zeros(int(R * s))
+    for _ in range(n):
+        at = int(R * (late + rng.uniform(0, 1) ** 1.6 * (s - late - 0.03)))
+        g = band(noise(0.02), lo, hi) * env(0.02, 0.0005, rng.uniform(0.002, 0.006)) * rng.uniform(0.3, 1.0)
+        out[at:at + len(g)] += g
+    return out
+
+
+def whoomp(s, heavy):
+    """A flame catching: a soft push of air, then the burn."""
+    x = t(s)
+    push = np.sin(2 * np.pi * np.cumsum(34 + (70 + 25 * heavy) * np.exp(-x / 0.05)) / R) * np.exp(-x / (0.07 + 0.05 * heavy))
+    burn = band(noise(s), 90, 700 + 500 * heavy) * env(s, 0.03, 0.09 + 0.10 * heavy)
+    return 0.9 * push + 0.8 * burn / np.max(np.abs(burn))
+
+
+for k in range(5):                                   # ring: each link of the chain burns bigger
+    h = k / 4
+    s = 0.5 + 0.5 * h
+    save(f"fire{k}", whoomp(s, h) + (0.25 + 0.3 * h) * crackle(s, 8 + 11 * k, 1500, 7000, 0.05), 0.45 + 0.07 * k)
+s = 2.2                                              # clean run: the big one, then steam let go
+steam = band(noise(s), 2500, 9000) * env(s, 0.35, 0.40)
+save("run", whoomp(s, 1.6) + 0.55 * crackle(s, 90, 1200, 7000, 0.1) + 0.45 * steam / np.max(np.abs(steam)), 0.8)
+save("pass", band(noise(0.5), 180, 1500) * env(0.5, 0.14, 0.09), 0.4)
+s = 0.9                                              # boosters light
+jet = band(noise(s), 120, 2600) * env(s, 0.05, 0.22)
+save("ignite", whoomp(s, 1.2) + 0.9 * jet / np.max(np.abs(jet)), 0.8)
+n = 5.0; x = t(n)                                    # boosters burn: a low roar that flutters
+roar = band(noise(n), 45, 420) + 0.45 * band(noise(n), 400, 2400) * (0.7 + 0.3 * band(noise(n), 6, 30) / 0.05 * 0.1)
+save("boost", looped(roar), 0.55, True)

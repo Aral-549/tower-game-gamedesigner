@@ -1,0 +1,16 @@
+{
+  "id": "aral345289/snowy-rooms-night-test-v1",
+  "title": "snowy-rooms-night-test-v1",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "aral345289/snowy-rooms-night-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
