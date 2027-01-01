@@ -31,5 +31,7 @@ clean close up. Ground, snow and water stay drawn by the game's shaders; shapes 
 ## Status
 - [x] Drafted (2027-01-01)
 - [x] Reviewed by a human (plan only: "medium", Rust Brooklyn first; user said yes, 2027-01-01)
-- [ ] Implementation matches this contract
-- [ ] Golden tests exist for every behavior case above
+- [x] Implementation matches this contract (2027-01-02), as far as checked: 40 of 40 cells; buildings keep their place (median shift 3 cm; larger
+  ones only in blurred ground the game hides); 8 border pictures without a hard line; 60 s walk 112 FPS, 60 s flight 158 FPS,
+  worst frame 27 ms, all at 1600x900. Not measured: FPS at 4K
+- [ ] Golden tests exist for every behavior case above (paint was judged by eye and by `samples/city_ink_v1/compare_ink.py`)

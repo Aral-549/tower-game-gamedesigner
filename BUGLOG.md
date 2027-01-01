@@ -197,3 +197,17 @@
 - **Stage/module:** `living/sim/real_city/rc_city.gd` `_collect()` (kept in `living/sim.patch`); now 32 corners outside the circle. The original in `prototype/npc_life_godot` still has the fault.
 - **Regression case added:** `tests/golden/city_motion_v1.gd` -- case #3 (now 0 of 13,680)
 - **Status:** verified (2027-01-02)
+
+## 2027-01-02 - Hero: the first breath outside was a black smudge
+- **Symptom:** a black blot at the hero's mouth for half a second, the first time they breathe outside
+- **Root cause:** puffs that wait for their turn are drawn solid black in the first round of a particle cloud; the breath started them one after the other
+- **Stage/module:** `living/feel.gd` `setup()`; now they all start at once
+- **Regression case added:** `tests/golden/first_sight_v1.gd` -- case #1 (failed before the fix)
+- **Status:** verified (2027-01-02)
+
+## 2027-01-02 - Screen: the pointer to the car lay on the district's name
+- **Symptom:** "Your car 11 m" and "Rust Brooklyn" printed over each other when coming out
+- **Root cause:** the pointer stays inside the window's top edge, where the name is written, and nothing kept them apart
+- **Stage/module:** `living/ui.gd` `_prompts()`; the pointer waits the 3 s the name is there
+- **Regression case added:** `tests/golden/first_sight_v1.gd` -- case #2 (failed before the fix)
+- **Status:** verified (2027-01-02)

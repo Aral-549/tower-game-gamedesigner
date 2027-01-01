@@ -228,6 +228,8 @@ func _prompts() -> void:
 	for l in [g.prompt, g.fly.finder]:
 		if l == g.fly.finder and (strip_t > 0.0 or g.missions.offer != "" or not g.story.has_key()):
 			continue                     # one thing at a time on the lower edge, and no car before its key
+		if l == g.fly.finder and place_t < 3.0 and (l.position.y + l.size.y * 0.5) / Hud.BIG < 170.0:
+			continue                     # the district's name is up there just now
 		if l.text != "" and l.visible:
 			_row(parse(l.text), (l.position + l.size * 0.5) / Hud.BIG, 1.0 if l == g.prompt else 0.85, 30 if l == g.prompt else 25)
 

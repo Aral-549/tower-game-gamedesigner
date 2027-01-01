@@ -35,7 +35,7 @@ func setup(game) -> void:
 	breath.emitting = false
 	breath.amount = 7
 	breath.lifetime = 1.3
-	breath.explosiveness = 0.6
+	breath.explosiveness = 1.0         # all at once: a puff still waiting for its turn is drawn solid black the first time
 	breath.local_coords = false
 	breath.spread = 14.0
 	breath.gravity = Vector3(0, 0.25, 0)
