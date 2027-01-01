@@ -27,6 +27,8 @@ uniform float sway = 0.0;
 uniform vec2 lamp = vec2(0.5);       // Moth's light
 uniform float lamp_on = 0.0;
 uniform float show = 1.0;
+uniform sampler2D lit : source_color, filter_linear_mipmap, repeat_disable;      // the same view with its lamps on
+uniform vec4 wave = vec4(0.5, 0.5, 0.0, 0.0);      // the lamps come on outward from here: middle, how far by now, 1 = used
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -59,6 +61,12 @@ void fragment() {
 	float d = length((q - heart) * asp);
 	q.x += sway * 0.0022 * sin(beat * 2.1 + q.y * 16.0) * smoothstep(0.55, 0.1, d);
 	vec3 c = texture(pic, clamp(q, 0.001, 0.999)).rgb;
+	if (wave.w > 0.0) {                  // house by house: each little patch has its own moment
+		vec2 w = (q - wave.xy) * vec2(pic_aspect, 1.9);
+		float when = length(w) + 0.16 * hash(floor(q * vec2(46.0, 34.0))) + 0.10 * noise(q * 14.0);
+		vec3 o = texture(lit, clamp(q, 0.001, 0.999)).rgb;
+		c = mix(c, o * (1.0 + 0.03 * sin(beat * 1.9 + when * 30.0)), smoothstep(0.0, 0.11, wave.z - when));
+	}
 	if (layer > 0.0) {
 		vec2 p = heart + (q0 - heart) / (1.0 + 0.45 * (zoom - 1.0)) + pan * 1.6;
 		float in_ = wind.z > 0.0 ? smoothstep(1.0, 0.2, length((p - wind.xy) / wind.zw)) : 0.0;

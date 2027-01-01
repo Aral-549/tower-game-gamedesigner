@@ -10,6 +10,8 @@ const SHOTS := {
 	"slot": {"secs": 3.6, "heart": Vector2(0.50, 0.48), "from": [1.08, -0.012, 0.0], "to": [1.18, 0.012, 0.0]},
 	"lit": {"secs": 6.0, "heart": Vector2(0.836, 0.46), "from": [1.08, -0.011, 0.0], "to": [1.18, 0.011, 0.0]},
 	"city": {"secs": 6.0, "heart": Vector2(0.58, 0.42), "from": [1.20, -0.012, 0.060], "to": [1.12, 0.012, -0.040]},
+	# the view of "city" again, now with the lamps of the streets he has warmed
+	"warm": {"secs": 9.0, "base": "city", "heart": Vector2(0.735, 0.775), "from": [1.42, 0.0, 0.0], "to": [1.06, 0.0, 0.0]},
 	"radio": {"secs": 6.5, "heart": Vector2(0.742, 0.54), "from": [1.09, 0.018, 0.0], "to": [1.22, -0.012, 0.0]},
 }
 
@@ -40,6 +42,8 @@ func setup(game) -> void:
 	add_child(c)
 
 func has(nm: String) -> bool:
+	if SHOTS[nm].has("base") and not (ResourceLoader.exists(DIR + nm + ".jpg") and has(SHOTS[nm]["base"])):
+		return false
 	return ResourceLoader.exists(DIR + nm + ".jpg") or (ResourceLoader.exists(DIR + nm + "_back.jpg") and ResourceLoader.exists(DIR + nm + "_cut.png"))
 
 func play(nm: String) -> bool:
@@ -47,7 +51,9 @@ func play(nm: String) -> bool:
 		g._log({"stage": "shot_missing", "shot": nm})
 		return false
 	var cut := ResourceLoader.exists(DIR + nm + "_cut.png")
-	var tx: Texture2D = load(DIR + nm + ("_back.jpg" if cut else ".jpg"))
+	var base: String = SHOTS[nm].get("base", nm)
+	var tx: Texture2D = load(DIR + base + ("_back.jpg" if cut else ".jpg"))
+	m.set_shader_parameter("lit", load(DIR + nm + ".jpg") if base != nm else null)
 	m.set_shader_parameter("layer", 1.0 if cut else 0.0)
 	m.set_shader_parameter("cut", load(DIR + nm + "_cut.png") if cut else null)
 	m.set_shader_parameter("pic", tx)
@@ -108,7 +114,7 @@ func _show() -> void:
 	var p := {"view_aspect": vs.x / maxf(vs.y, 1.0), "zoom": lerpf(s["from"][0], s["to"][0], e),
 		"pan": Vector2(lerpf(s["from"][1], s["to"][1], e), lerpf(s["from"][2], s["to"][2], e)), "beat": tens, "now": t,
 		"glow": 1.0, "cold": 0.0, "frost": 0.0, "snow": 0.0, "sway": 0.0, "lamp_on": 0.0,
-		"fire": Vector4(), "point": Vector3(), "cone": Vector4(), "wind": Vector4(), "steam": Vector3(), "breath": Vector3(),
+		"fire": Vector4(), "point": Vector3(), "cone": Vector4(), "wind": Vector4(), "steam": Vector3(), "breath": Vector3(), "wave": Vector4(),
 		"show": smoothstep(0.0, FADE, t) * (1.0 if left < 0.0 else smoothstep(0.0, FADE, left))}
 	match id:
 		"radiator":
@@ -136,6 +142,13 @@ func _show() -> void:
 			p["snow"] = 1.0
 			p["glow"] = 0.1              # the city has no lamps, except the one he lit
 			p["point"] = Vector3(0.735, 0.775, smoothstep(0.5, 1.5, t))
+		"warm":
+			var slow := smoothstep(0.0, 1.0, u)
+			p["zoom"] = 1.2 if calm else lerpf(s["from"][0], s["to"][0], slow)
+			p["snow"] = 1.0
+			p["glow"] = 1.0
+			p["point"] = Vector3(0.735, 0.775, smoothstep(0.1, 0.8, t))
+			p["wave"] = Vector4(0.735, 0.775, 1.75 * smoothstep(0.8, 6.6, t), 1.0)
 		"radio":
 			p["snow"] = 0.7
 			p["glow"] = 0.25 + 0.55 * smoothstep(0.3, 0.9, t) + 0.35 * _voice()
@@ -168,27 +181,29 @@ func _place(p: Vector2) -> Vector2:
 func _draw() -> void:
 	var a: float = m.get_shader_parameter("show")
 	if id == "city":
-		_floor_name(a)
+		_floor_name(a, "FLOOR 1", "The Frozen City", 1.5)
+	elif id == "warm":
+		_floor_name(a, "RUST BROOKLYN", "%d of 6 districts warm" % maxi(g.heaters.warm_t.size(), 1), 4.6)
 	elif id == "radio":
 		_waves(a)
 	elif id == "lit":
 		_sparks(a)
 
-## "FLOOR 1", brushed on with two strokes
-func _floor_name(a: float) -> void:
+## a name, brushed on with two strokes
+func _floor_name(a: float, big: String, small: String, from: float) -> void:
 	var title: Font = g.play.hud.title
 	var text: Font = g.play.hud.text
 	var k := clampf(minf(c.size.x / 1460.0, c.size.y / 823.0), 0.6, 1.2)
-	var one := 1.0 - pow(1.0 - clampf((t - 1.5) / 0.5, 0.0, 1.0), 3.0)
+	var one := 1.0 - pow(1.0 - clampf((t - from) / 0.5, 0.0, 1.0), 3.0)
 	if one <= 0.0:
 		return
 	var o := Vector2(90.0 * k, c.size.y - 210.0 * k)
-	Hud.stroke(c, Rect2(o, Vector2(470, 120) * k), Color(Hud.INK, 0.92 * a), 21, one)
-	c.draw_string(title, o + Vector2(34, 96) * k, "FLOOR 1", HORIZONTAL_ALIGNMENT_LEFT, -1, int(112 * k), Color(Hud.PAPER, a * smoothstep(1.7, 2.1, t)))
-	var two := 1.0 - pow(1.0 - clampf((t - 2.1) / 0.4, 0.0, 1.0), 3.0)
+	Hud.stroke(c, Rect2(o, Vector2(title.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, 112).x + 90.0, 120) * k), Color(Hud.INK, 0.92 * a), 21, one)
+	c.draw_string(title, o + Vector2(34, 96) * k, big, HORIZONTAL_ALIGNMENT_LEFT, -1, int(112 * k), Color(Hud.PAPER, a * smoothstep(from + 0.2, from + 0.6, t)))
+	var two := 1.0 - pow(1.0 - clampf((t - from - 0.6) / 0.4, 0.0, 1.0), 3.0)
 	if two > 0.0:
-		Hud.stroke(c, Rect2(o + Vector2(20, 128) * k, Vector2(330, 52) * k), Color(Hud.EMBER, a), 23, two)
-		c.draw_string(text, o + Vector2(44, 167) * k, "The Frozen City", HORIZONTAL_ALIGNMENT_LEFT, -1, int(42 * k), Color(Hud.INK, a * smoothstep(2.2, 2.6, t)))
+		Hud.stroke(c, Rect2(o + Vector2(20, 128) * k, Vector2(text.get_string_size(small, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x + 56.0, 52) * k), Color(Hud.EMBER, a), 23, two)
+		c.draw_string(text, o + Vector2(44, 167) * k, small, HORIZONTAL_ALIGNMENT_LEFT, -1, int(42 * k), Color(Hud.INK, a * smoothstep(from + 0.7, from + 1.1, t)))
 
 ## the voice: ragged brush arcs leave the radio, one new drawing 12 times a second
 func _waves(a: float) -> void:

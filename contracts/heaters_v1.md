@@ -23,6 +23,7 @@ Hands Heat points, the HUD and the save file to `play.gd`.
 | 7 | dead heaters left, hero on foot | Moth floats on the side of the nearest one and pulses faster when close | soft, never above 1.5 Hz |
 | 8 | all 24 lit | Moth goes back to circling | |
 | 9 | people | some go to stand at a lit heater, facing it | |
+| 10 | the 4th heater of Rust Brooklyn | 2.6 s later a painting: the view of the opening again, lamps come on outward from his heater while the camera draws back, "RUST BROOKLYN" and "1 of 6 districts warm" are brushed on, 9 s, any key shortens it | added 2027-01-02; waits while he flies, fights, is in a room or on a mission; once; not after loading a save that is already warm |
 
 ## Edge cases that must be covered
 - Each heater: reachable on foot, room to stand in front, seen by the street camera, not at a door, dock, bench, bus stop or the Coat-cutter's corner.

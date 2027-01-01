@@ -23,6 +23,8 @@ var now_lit = null                  # the one being lit
 var from := Vector3.ZERO
 var caught := false
 var lamps: Array = []               # {area, pos, wait}: street lamps
+var show_t := -1.0                  # seconds until the painting of the warm district; < 0 = none to come
+var show_after := false            # Moth speaks when it is over
 var warm_t := {}                    # area -> seconds since it became warm
 var pools: MultiMesh
 var lamp_pools: MultiMesh
@@ -256,6 +258,8 @@ func lit_count() -> int:
 
 ## stops a lighting that is going on; the hero is taken elsewhere
 func stop() -> void:
+	show_t = -1.0
+	show_after = false
 	if busy:
 		busy = false
 		now_lit = null
@@ -348,6 +352,8 @@ func _light(h: Dictionary) -> void:
 	if n >= 4:
 		warm_t[h["area"]] = 0.0
 		_order_lamps(h["area"], h["pos"])
+		if h["area"] == "rust_brooklyn":
+			show_t = 2.6
 		g.sound.play("run", -4.0, 0.0)
 	g.play.heater(h["id"], h["pos"] + Vector3(0, 0.8, 0), NAMES[h["area"]], n, 4)
 
@@ -375,7 +381,20 @@ func guide(p: Vector3, dt: float) -> Dictionary:
 	pulse = fposmod(pulse + dt * lerpf(0.35, 1.4, close * close), 1.0)
 	return {"dir": off.normalized(), "close": close, "beat": 0.5 + 0.5 * sin(pulse * TAU)}
 
+func _painting(dt: float) -> void:
+	if show_after and not g.shots.on:
+		show_after = false
+		g.ui.say("Moth", "Whole street! Warm!")
+	if show_t < 0.0:
+		return
+	show_t = maxf(show_t - dt, 0.0)
+	if show_t > 0.0 or busy or g.in_room or g.fly.flying or g.fly.busy or g.duel.active or g.duel.busy or g.missions.on != "" or g.missions.offer != "" or g.roam.card or g.shots.on or g.menu.open or g.player.act != "":
+		return                         # it waits for a quiet moment on foot
+	show_t = -1.0
+	show_after = g.shots.play("warm")
+
 func frame(dt: float) -> void:
+	_painting(dt)
 	var lights := []
 	for k in list.size():
 		var h: Dictionary = list[k]
