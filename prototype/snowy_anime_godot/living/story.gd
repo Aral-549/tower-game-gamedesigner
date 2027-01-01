@@ -219,12 +219,14 @@ func _room(dt: float) -> void:
 	var v = g.room_view
 	moth.visible = g.in_room and moth_up > 0.0
 	if not g.in_room:
+		g.rooms.frame(rm)
 		g.ui.spot = {}
 		return
 	var shop := _shop()
 	var want := 1.0 if shop and _dark() else 0.0
 	cold = want if not shop or g.shots.on else move_toward(cold, want, dt / 1.5)
-	v.pic.material = rm if shop else null
+	g.rooms.frame(rm)
+	v.pic.material = rm if shop or g.rooms.on else null
 	v.who.modulate = Color.WHITE.lerp(Color(0.62, 0.74, 1.0), cold)
 	if step() >= DARK:
 		moth_up = move_toward(moth_up, 1.0, dt / 0.9)

@@ -24,6 +24,7 @@ const Story := preload("res://living/story.gd")
 const Missions := preload("res://living/missions.gd")
 const Roam := preload("res://living/roam.gd")
 const Feel := preload("res://living/feel.gd")
+const Rooms := preload("res://living/rooms.gd")
 const HINT := "WASD walk    Shift run    Space vault    E use    C call car    Tab goal    L light    M sound    F full screen    Esc menu"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
@@ -48,6 +49,7 @@ var story                            # the first two minutes
 var missions                         # the three jobs (contract missions_v1)
 var roam                             # shards, street moments, paints (contract roam_v1)
 var feel                             # landings, breath, Moth's remarks (contract feel_v1)
+var rooms                            # ink rooms with the true view outside (contract rooms_ink_v1)
 var title := false                   # the start screen is up: nobody plays, the city waits
 var cam: Camera3D
 var front_vp: SubViewport
@@ -183,6 +185,9 @@ func _ready() -> void:
 	menu = Menu.new()
 	add_child(menu)
 	menu.setup(self)
+	rooms = Rooms.new()
+	add_child(rooms)
+	rooms.setup(self)
 	story = Story.new()
 	add_child(story)
 	story.setup(self)
