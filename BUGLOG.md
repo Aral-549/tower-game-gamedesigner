@@ -125,22 +125,22 @@
 - **Symptom:** feet glide over the ground; worst for the hero, whose planted foot moved along at 95 % of his speed at a normal walk. Indoors the legs moved at one fixed speed.
 - **Root cause:** walk (1.33 s), jog (0.93 s) and sprint (0.67 s) clips were mixed without a common step cycle, so above 1.8 m/s the legs fell out of step. The townspeople also had a correction factor of 1.35 that made their legs 35 % too fast.
 - **Stage/module:** `living/hero.gd` `drive()`, `living/sim/real_city/rc_npc.gd` `_anim_speed()`; replaced by `living/gait.gd`. The original in `prototype/npc_life_godot` still has the fault.
-- **Regression case added:** none yet; needs a separate test pass (planted-foot drift under 5 % of body speed at 0.3 to 7.2 m/s). Measured after the fix: about 1 % hero, 2 % people (median).
-- **Status:** open (code fixed; golden case missing)
+- **Regression case added:** `tests/golden/city_motion_v1.gd` -- case #1 (hero only)
+- **Status:** open (hero verified 2027-01-02; the townspeople still need their case)
 
 ## 2027-01-01 - City: people float over snow and sink into bridges
 - **Symptom:** people seem to walk on air; shadows lie above their shoes.
 - **Root cause:** everybody stood at one fixed height (0.08 m), but the drawn ground is at 0.03 (snow), 0.07 to 0.09 (roads) and 0.21 m (bridges). The hero stood at -0.02 m.
 - **Stage/module:** `living/city_sim.gd` `ground_y()` (new), used by hero, people, shadows and footprints
-- **Regression case added:** none yet; needs a separate test pass (lowest sole within 3 cm of the drawn ground)
-- **Status:** open (code fixed; golden case missing)
+- **Regression case added:** `tests/golden/city_motion_v1.gd` -- case #2
+- **Status:** verified (2027-01-02)
 
 ## 2027-01-01 - City: people and cars go through drawn objects
 - **Symptom:** people stand in stairs, porches and hut corners (0.7 % of samples); traffic flies through the heat wall, arcologies and sky docks (3.2 %)
 - **Root cause:** many pieces were drawn without a body (`collide=false`), lying cylinders were put on the walk map as circles, and traffic lanes were never checked against buildings
 - **Stage/module:** `living/city_sim.gd` `_make_solid()` (new), `living/sky_traffic.gd` `_measure_lanes()`, `_climb()` (new), `living/fly.gd` far sky cars and call path
-- **Regression case added:** none yet; needs a separate test pass (`contracts/solid_city_v1.md` cases 1 to 7)
-- **Status:** open (code fixed; golden cases missing)
+- **Regression case added:** `tests/golden/city_motion_v1.gd` -- cases #3 and #4
+- **Status:** verified (2027-01-02)
 
 ## 2027-01-01 - White blobs at the tips of long engine flames
 - **Symptom:** round white glowing blobs with a black slit behind the car when the boosters burn
@@ -190,3 +190,10 @@
 - **Stage/module:** `living/fly.gd` `foot_spot()`
 - **Regression case added:** `tests/golden/roam_v1.gd` — case "fight starts with the own car at its first place"
 - **Status:** verified
+
+## 2027-01-02 - City: people brush through the walls of big round towers
+- **Symptom:** the new motion test found 97 of 13,680 samples with a person up to 0.3 m inside a round tower (radius 11 m)
+- **Root cause:** the walk map drew every round wall as 12 corners on the circle, so its straight sides cut up to 0.37 m off a big one
+- **Stage/module:** `living/sim/real_city/rc_city.gd` `_collect()` (kept in `living/sim.patch`); now 32 corners outside the circle. The original in `prototype/npc_life_godot` still has the fault.
+- **Regression case added:** `tests/golden/city_motion_v1.gd` -- case #3 (now 0 of 13,680)
+- **Status:** verified (2027-01-02)

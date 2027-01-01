@@ -1,3 +1,20 @@
+--- sim/real_city/rc_city.gd
++++ sim/real_city/rc_city.gd
+@@ -103,9 +103,11 @@
+ 						top = maxf(top, (xf * Vector3(c9[0] * s.x * 0.5, c8 * s.y * 0.5, c9[1] * s.z * 0.5)).y)
+ 			elif sh is CylinderShape3D:
+ 				var r: float = sh.radius * xf.basis.x.length()
+-				for i in 12:
+-					var a := TAU * i / 12.0
+-					pts.append(Vector2(xf.origin.x + cos(a) * r, xf.origin.z + sin(a) * r))
++				var sides := 12 if r < 2.0 else 32      # corners lie outside the circle, or people brush through big round towers
++				var ro := r / cos(PI / sides)
++				for i in sides:
++					var a := TAU * i / sides
++					pts.append(Vector2(xf.origin.x + cos(a) * ro, xf.origin.z + sin(a) * ro))
+ 				top = xf.origin.y + sh.height * 0.5 * xf.basis.y.length()
+ 			else:
+ 				continue
 --- sim/real_city/rc_npc.gd
 +++ sim/real_city/rc_npc.gd
 @@ -4,6 +4,7 @@

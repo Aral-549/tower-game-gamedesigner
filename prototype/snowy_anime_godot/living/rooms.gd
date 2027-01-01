@@ -16,7 +16,7 @@ func setup(game) -> void:
 
 func _count(dir: String, ext: String) -> int:
 	var n := 0
-	for f in DirAccess.get_files_at(dir):
+	for f in (DirAccess.get_files_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray()):
 		n += 1 if f.get_extension() == ext else 0
 	return n
 

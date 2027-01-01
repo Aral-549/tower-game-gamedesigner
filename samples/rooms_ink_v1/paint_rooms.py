@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
+from scipy.spatial import ConvexHull
 from shapes import OUT
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
@@ -23,6 +24,8 @@ ROOMS = env["ROOMS"]
 STYLE = "hand drawn 2d anime background art, dip pen ink outlines, flat opaque gouache paint, cross hatching, deep navy shadows, detailed, masterpiece"
 NEG = "photo, 3d render, cgi, realistic, plastic, blurry, haze, text, letters, watermark, signature, frame, pixel art, people, cars, daylight, white background"
 VIEW = "thick white snow on roofs and street, snowy cyberpunk city street at night seen from a window, rusty metal houses, pink and cyan neon signs, warm lit windows, "
+
+OCTA = ["interior_RB_R1", "interior_RB_R2", "interior_RB_R3", "interior_SS_R1", "interior_AM_R3", "interior_UT_R3", "interior_DQ_R1", "interior_DQ_R2", "interior_DQ_R3"]
 
 
 def paint(src, out, prompt, strength, seed):
@@ -47,16 +50,29 @@ def night(room):
         im = Image.new("L", (1344, 768), 255)
         ImageDraw.Draw(im).polygon([(x * 1.4, y * 768 / 540) for x, y in OUT[name]], fill=0)
         paper = np.asarray(im) > 0
+    elif name in OCTA:                  # eight-sided rooms: everything outside the hull of their dark wood
+        dark = nd.binary_opening(lum < 0.33, iterations=2)
+        lab, n = nd.label(nd.binary_closing(dark, iterations=3))
+        big = lab == 1 + int(np.argmax(nd.sum(dark, lab, range(1, n + 1))))
+        ys, xs = np.nonzero(big)
+        pts = np.stack([xs, ys], 1)
+        hull = [tuple(map(int, pts[i])) for i in ConvexHull(pts).vertices]
+        im = Image.new("L", (1344, 768), 255)
+        ImageDraw.Draw(im).polygon(hull, fill=0)
+        paper = np.asarray(im) > 0
     else:
-        pale = np.pad((lum > 0.50) & (sat < 0.30), 20, mode="edge")
-        lab, _ = nd.label(nd.binary_opening(pale, iterations=2))
-        edge = set(np.unique(np.concatenate([lab[2], lab[-3], lab[:, 2], lab[:, -3]]))) - {0}
-        paper = nd.binary_closing(np.isin(lab, [e for e in edge if (lab == e).sum() > 9000]), iterations=6)
-        paper = nd.binary_dilation(paper, iterations=3)[20:-20, 20:-20] & (np.asarray(Image.open(HERE / "glass" / (name + ".png")).resize((1344, 768))) < 128)
+        paper = nd.binary_opening((lum > 0.6) & (sat < 0.25), iterations=4)      # only pale corners
+        lab, _ = nd.label(paper)
+        paper = nd.binary_dilation(np.isin(lab, list(set(lab[-1]) | set(lab[0]) - {0})) & paper, iterations=8)
     paper = nd.gaussian_filter(paper.astype(float), 1.5, mode="nearest")[..., None]
+    soft = np.stack([nd.gaussian_filter(c[..., i], 14) for i in range(3)], 2)       # pale floors: patches of light become soft pools
+    flat = (np.clip((lum - 0.45) * 5, 0, 1) * np.clip((0.42 - sat) * 6, 0, 1))[..., None]
+    if np.median(lum) > 0.34 and name not in OCTA:
+        c = np.clip(c + 0.75 * flat * (soft - nd.gaussian_filter(c, (2, 2, 0))), 0, 1)
     warm = np.clip((c[..., 0] - c[..., 2] - 0.12) * 3, 0, 1)[..., None] * np.clip((lum - 0.35) * 3, 0, 1)[..., None]
-    k = 0.62 if lum.mean() > 0.34 else 0.95
-    n = np.clip(c ** (1.0 if k > 0.9 else 1.25), 0, 1) * (np.array([0.66, 0.74, 1.0]) * k * (1 - warm) + np.array([1.05, 0.92, 0.80]) * warm)
+    mid = np.median(lum[(paper[..., 0] < 0.5) & (g < 0.5)])
+    k = float(np.clip(0.24 / mid, 0.62, 1.5))
+    n = np.clip(c ** (1.0 if k > 0.8 else 1.25), 0, 1) * (np.array([0.66, 0.74, 1.0]) * k * (1 - warm) + np.array([1.05, 0.92, 0.80]) * warm)
     n = n * (1 - paper) + np.array([0.025, 0.035, 0.075]) * paper
     g = nd.gaussian_filter(g, 1.0)[..., None]
     n = n * (1 - g) + np.array([0.05, 0.10, 0.22]) * g
