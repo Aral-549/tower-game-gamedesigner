@@ -119,6 +119,29 @@ func _add_edge(ge: int, a: int, b: int) -> void:
 	e.stop_s = e.len - maxf(city.STOP_LINE - e.box_b, 0.8)
 	edges.append(e)
 
+# --------------------------------------------------------------- hooks for living/sky_traffic.gd
+var _hard := INF             # the speed this tick that must not be passed (full brakes), beside the gentle wish
+## gentle speed for a stop `gap` metres ahead; also notes the speed full brakes would need
+func _stop_v(gap: float) -> float:
+	_hard = minf(_hard, sqrt(2.0 * BRK * maxf(gap, 0.0)))
+	return sqrt(2.0 * BRK * maxf(gap, 0.0))
+func _top_speed(_c: Car) -> float:
+	return VMAX
+func _look_ahead(c: Car) -> float:
+	return maxf(12.0, c.v * 2.4)
+func _pick_next(_c: Car) -> int:
+	return -1                # -1: draw a turn at random
+func _wish(_c: Car, v_des: float) -> float:
+	return v_des
+func _speed(c: Car, v_des: float, dt: float) -> float:
+	return minf(c.v + ACC * dt, v_des) if c.v < v_des else maxf(c.v - 9.0 * dt, v_des)
+func _open(_k: int) -> bool:
+	return true              # false: this lane runs into a building, nobody drives there
+func _slot(_c: Car, node: int) -> int:
+	return node              # what a car reserves at a junction (living: one place per flying height)
+func _apart(_c: Car, _o: Car) -> bool:
+	return false             # true: the two fly at different heights and cannot touch
+
 # --------------------------------------------------------------- path helpers
 func _plan_turn(c: Car) -> void:
 	var e: Edge = edges[c.e]
@@ -148,6 +171,9 @@ func _plan_turn(c: Car) -> void:
 		if r <= 0.0:
 			pick = e.nexts[q]
 			break
+	var planned := _pick_next(c)
+	if planned >= 0:
+		pick = planned
 	c.nx = pick
 	var f: Edge = edges[pick]
 	var P0 := e.p1
@@ -248,7 +274,7 @@ func populate_initial() -> void:
 		tries += 1
 		var k := rng.randi() % edges.size()
 		var e: Edge = edges[k]
-		if e.len < 26.0:
+		if e.len < 26.0 or not _open(k):
 			continue
 		var s := rng.randf_range(8.0, e.len - 16.0)
 		var ok := true
@@ -275,7 +301,7 @@ func tick(dt: float) -> void:
 	if cars.size() < target_cars and Engine.get_physics_frames() % 30 == 0:
 		var k := rng.randi() % edges.size()
 		var e: Edge = edges[k]
-		if e.len > 26.0:
+		if e.len > 26.0 and _open(k):
 			var s := rng.randf_range(8.0, e.len - 16.0)
 			var p := e.p0 + e.dir * s
 			if p.distance_to(focus) > 60.0:
@@ -301,7 +327,9 @@ func _release(c: Car) -> void:
 func _update(c: Car, dt: float) -> void:
 	var e: Edge = edges[c.e]
 	var front := c.s + HALF_LEN
-	var v_des := VMAX
+	var jn := _slot(c, e.b)
+	_hard = INF
+	var v_des := _top_speed(c)
 	if c.state == "parked":
 		c.timer -= dt
 		c.v = 0.0
@@ -311,39 +339,39 @@ func _update(c: Car, dt: float) -> void:
 		_apply(c)
 		return
 	# a reservation held from behind another car (that car got in front on a short edge) is given back
-	if c.holds >= 0 and c.holds == e.b and front <= e.len and not _first_in_line(c):
+	if c.holds >= 0 and c.holds == jn and front <= e.len and not _first_in_line(c):
 		_release(c)
 	# junction: red light / yellow, or one-at-a-time at unsignalled junctions
 	if c.nx >= 0 and front <= e.stop_s + 0.3 and front > e.stop_s - 60.0:
 		var gap := e.stop_s - front
 		if e.lit:
 			if not city.car_may_go(e.axis, gap, c.v):
-				v_des = minf(v_des, sqrt(2.0 * BRK * maxf(gap - 0.35, 0.0)))
+				v_des = minf(v_des, _stop_v(gap - 0.35))
 		else:
-			var own = owner_of.get(e.b, -1)
+			var own = owner_of.get(jn, -1)
 			if own == -1 or own == c.id:
 				if gap < 2.0 and _node_free_of_others(c, e):
-					if c.holds >= 0 and c.holds != e.b:
+					if c.holds >= 0 and c.holds != jn:
 						_release(c)
-					owner_of[e.b] = c.id
-					c.holds = e.b
+					owner_of[jn] = c.id
+					c.holds = jn
 				elif gap >= 2.0:
 					pass
 				else:
-					v_des = minf(v_des, sqrt(2.0 * BRK * maxf(gap - 0.35, 0.0)))
+					v_des = minf(v_des, _stop_v(gap - 0.35))
 			else:
-				v_des = minf(v_des, sqrt(2.0 * BRK * maxf(gap - 0.35, 0.0)))
-	elif c.nx >= 0 and not e.lit and e.stop_s < HALF_LEN + 0.3 and c.holds != e.b and front <= e.len + 0.3:
+				v_des = minf(v_des, _stop_v(gap - 0.35))
+	elif c.nx >= 0 and not e.lit and e.stop_s < HALF_LEN + 0.3 and c.holds != jn and front <= e.len + 0.3:
 		# short edge (9-13 m between junctions): its give-way line lies inside the previous junction, so the check
 		# above never ran and cars rolled into the next junction unreserved. Claim it here; else wait at the end.
-		var own2 = owner_of.get(e.b, -1)
+		var own2 = owner_of.get(jn, -1)
 		if (own2 == -1 or own2 == c.id) and _first_in_line(c) and _node_free_of_others(c, e):
 			if c.holds >= 0:
 				_release(c)
-			owner_of[e.b] = c.id
-			c.holds = e.b
+			owner_of[jn] = c.id
+			c.holds = jn
 		else:
-			v_des = minf(v_des, sqrt(2.0 * BRK * maxf(e.len - front - 0.2, 0.0)))
+			v_des = minf(v_des, _stop_v(e.len - front - 0.2))
 	# the NEXT approach: short edges (9-13 m) leave too little room to stop once on them, so brake for its line now
 	if c.nx >= 0:
 		var nf: Edge = edges[c.nx]
@@ -351,13 +379,13 @@ func _update(c: Car, dt: float) -> void:
 			var gapn := e.len + c.turn_len + nf.stop_s - front
 			if gapn < 40.0 and gapn > -0.3:
 				if nf.lit and not city.car_may_go(nf.axis, gapn, c.v):
-					v_des = minf(v_des, sqrt(2.0 * BRK * maxf(gapn - 0.35, 0.0)))
+					v_des = minf(v_des, _stop_v(gapn - 0.35))
 	if c.turn_kind == "left" and e.lit and front <= e.len + 0.5:
 		var gap2 := (e.len - 0.5) - front
 		if gap2 < 8.0 and not _left_clear(c, e):
-			v_des = minf(v_des, sqrt(2.0 * BRK * maxf(gap2, 0.0)))
+			v_des = minf(v_des, _stop_v(gap2))
 	# obstacles ahead along the path
-	var look := maxf(12.0, c.v * 2.4)
+	var look := _look_ahead(c)
 	var d := 1.5
 	var hit := -1.0
 	while d <= look:
@@ -367,7 +395,7 @@ func _update(c: Car, dt: float) -> void:
 			break
 		d += 1.5
 	if hit > 0.0:
-		v_des = minf(v_des, sqrt(2.0 * BRK * maxf(hit - 2.2, 0.0)))
+		v_des = minf(v_des, _stop_v(hit - 2.2))
 	# parking state machine
 	var off := e.hw - 1.0 - e.lane
 	if c.state == "drive" and c.park_s > 0.0 and c.s >= c.park_s - 24.0:
@@ -394,10 +422,7 @@ func _update(c: Car, dt: float) -> void:
 		if prog2 >= 1.0:
 			c.state = "drive"
 			c.park_s = -1.0
-	if c.v < v_des:
-		c.v = minf(c.v + ACC * dt, v_des)
-	else:
-		c.v = maxf(c.v - 9.0 * dt, v_des)
+	c.v = _speed(c, _wish(c, v_des), dt)
 	if c.v < 0.05:
 		c.waiting += dt
 	else:
@@ -419,7 +444,7 @@ func _update(c: Car, dt: float) -> void:
 		var ce: Edge = edges[c.e]
 		# out of the box: past 5.4 m, or already queuing for the next junction (short edges), so a held node never
 		# waits on another held node (that was the gridlock)
-		if ce.b != c.holds and (ce.a != c.holds or c.s > minf(HALF_LEN * 2.0 + 1.0, ce.stop_s - HALF_LEN - 0.5)):
+		if _slot(c, ce.b) != c.holds and (_slot(c, ce.a) != c.holds or c.s > minf(HALF_LEN * 2.0 + 1.0, ce.stop_s - HALF_LEN - 0.5)):
 			_release(c)
 	_apply(c)
 
@@ -431,7 +456,7 @@ func _red_for(axis: String) -> float:
 ## "don't block the box": only enter an unsignalled junction when the exit lane has room for this car
 func _node_free_of_others(c: Car, e: Edge) -> bool:
 	for o in cars:
-		if o != c and o.e == c.nx and o.s < HALF_LEN * 2.0 + 3.0:
+		if o != c and not _apart(c, o) and o.e == c.nx and o.s < HALF_LEN * 2.0 + 3.0:
 			return false
 	return true
 
@@ -439,7 +464,7 @@ func _describe(c: Car, depth := 0) -> String:
 	var e: Edge = edges[c.e]
 	var s := "car %d e%d(%d->%d len %.1f lit %s nexts %d) s %.1f stop %.1f state %s turn %s nx %d hold %d owner_b %d wait %.0f" % [
 		c.id, c.e, e.a, e.b, e.len, e.lit, e.nexts.size(), c.s, e.stop_s, c.state, c.turn_kind, c.nx, c.holds,
-		owner_of.get(e.b, -1), c.waiting]
+		owner_of.get(_slot(c, e.b), -1), c.waiting]
 	if depth < 3:
 		var front := c.s + HALF_LEN
 		var d := 1.5
@@ -452,7 +477,7 @@ func _describe(c: Car, depth := 0) -> String:
 				if absf(q.x - p.x) < 1.7 and absf(q.z - p.z) < 1.7:
 					return s + "\n   <- blocked by a pedestrian at %.1f" % d
 			d += 1.5
-		var own = owner_of.get(e.b, -1)
+		var own = owner_of.get(_slot(c, e.b), -1)
 		if own != -1 and own != c.id:
 			for o in cars:
 				if o.id == own:
@@ -463,7 +488,7 @@ func _describe(c: Car, depth := 0) -> String:
 ## a reservation made from second place locked the junction for the car in front)
 func _first_in_line(c: Car) -> bool:
 	for o in cars:
-		if o != c and o.e == c.e and o.s > c.s and o.state != "parked":
+		if o != c and not _apart(c, o) and o.e == c.e and o.s > c.s and o.state != "parked":
 			return false
 	return true
 
@@ -476,7 +501,7 @@ func _rear_clear(c: Car) -> bool:
 func _left_clear(c: Car, e: Edge) -> bool:
 	for o in cars:
 		var oe: Edge = edges[o.e]
-		if oe.b == e.b and oe.dir.dot(e.dir) < -0.5 and o.s > oe.len - 22.0 and o.v > 0.5:
+		if not _apart(c, o) and oe.b == e.b and oe.dir.dot(e.dir) < -0.5 and o.s > oe.len - 22.0 and o.v > 0.5:
 			return false
 	return true
 
@@ -517,7 +542,7 @@ func _blocked(c: Car, p: Vector3) -> bool:
 		if absf(q.x - p.x) < 1.7 and absf(q.z - p.z) < 1.7:
 			return true
 	for o in _near(_cgrid, p):
-		if o == c or o.state == "parked":
+		if o == c or o.state == "parked" or _apart(c, o):
 			continue
 		if c.turn_kind == "uturn" and o.turn_kind == "uturn" and c.s > edges[c.e].len and o.s > edges[o.e].len:
 			continue                 # two cars turning round at the same dead end swing past each other

@@ -17,3 +17,5 @@ sed -i -e 's#res://real_city/city_src/city_world.gd#res://city/city_world.gd#g' 
 sed -i -e 's/^\tvar best_n := -1$/\tvar best_n := -1\n\tvar best_c := Vector3.ZERO/' -e 's/^\t\t\tanchor = c$/\t\t\tbest_c = c/' \
   -e 's/^\tvar main_c: Array = \[\]$/\tanchor = best_c\n\tvar main_c: Array = []/' sim/real_city/rc_city.gd
 grep -q 'anchor = best_c' sim/real_city/rc_city.gd && grep -q 'best_c = c' sim/real_city/rc_city.gd
+# our own changes (one step cycle for the legs, true ground height, hooks for the drivers in sky_traffic.gd)
+patch -p0 < sim.patch

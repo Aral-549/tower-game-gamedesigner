@@ -3,10 +3,12 @@ extends CharacterBody3D
 ## Rules (contract living_city_slice_v1 cases 1-6): one action at a time, never ends inside a wall.
 const Character := preload("res://living/sim/scripts/character.gd")
 const Outfit := preload("res://living/outfit.gd")
+const Gait := preload("res://living/gait.gd")
 const Npc := preload("res://living/sim/real_city/rc_npc.gd")
 const WALK := 2.7
 const RUN := 7.2
 const RADIUS := 0.32
+const FLOOR := -0.02                  # where the body origin rests on the city's hidden floor
 const HEIGHT_SCALE := 0.956          # 1.75 m, the height the city uses
 
 signal footstep(pos: Vector3, yaw: float, left: bool)
@@ -31,6 +33,7 @@ var jump_was := false
 var on_ice := false
 var spawn := Vector3.ZERO
 var lean := 0.0
+var pace := 0.0                      # true ground speed, lightly smoothed: what the legs follow
 
 func setup(c, t, mat: Material) -> void:
 	city = c
@@ -58,10 +61,7 @@ static func make_rig(mat: Material) -> Node3D:
 			lib.add_animation(n, p.get_animation(n))
 	u.free()
 	var sm: AnimationNodeStateMachine = r.tree.tree_root
-	var loco: AnimationNodeBlendSpace1D = (sm.get_node("Move") as AnimationNodeBlendTree).get_node("Loco")
-	loco.sync = true
-	loco.max_space = 8.0
-	loco.add_blend_point(r._anim("Sprint"), 7.2, -1, &"sprint")
+	Gait.setup(r)
 	for pair in [["Vault", "ClimbUp_1m"], ["Hop", "NinjaJump_Idle"]]:
 		sm.add_node(pair[0], r._anim(pair[1]))
 		r._tr(sm, "Move", pair[0], false, 0.08)
@@ -71,13 +71,14 @@ static func make_rig(mat: Material) -> Node3D:
 	r.model.scale *= Vector3(0.92, 1.0, 0.92)
 	return r
 
-static func drive(r, v: float, dt: float) -> void:
-	r.tree.set("parameters/Move/Loco/blend_position", clampf(v, 0.0, 8.0))
-	var sc: float = Character.scale_for(minf(v, 4.6))
-	if v > 4.6:
-		sc = v / lerpf(4.67, 7.0, clampf((v - 4.6) / 2.6, 0.0, 1.0))
-	r.tree.set("parameters/Move/Scale/scale", sc)
+static func drive(r, v: float, dt: float) -> Dictionary:
+	var g := Gait.drive(r, v)
 	r.advance(dt)
+	return g
+
+## the drawn ground is not the hidden floor: snow, roads and bridges have their own heights
+func _stand(lift: float, dt: float) -> void:
+	rig.position.y = lerpf(rig.position.y, city.ground_y(position) - FLOOR + lift, minf(dt * 16.0, 1.0))
 
 func _input_state() -> Dictionary:
 	if auto != null:
@@ -167,7 +168,7 @@ func tick(dt: float) -> void:
 		var t := minf(act_t / act_len, 1.0)
 		position = from.lerp(to, t)
 		position.y = lerpf(from.y, to.y, t) + sin(t * PI) * arc
-		drive(rig, vel.length(), dt)
+		_stand(drive(rig, vel.length(), dt)["lift"], dt)
 		if t >= 1.0:
 			act = ""
 			position = to
@@ -228,10 +229,11 @@ func tick(dt: float) -> void:
 	else:
 		lean = lerpf(lean, 0.0, minf(dt * 9.0, 1.0))
 	rig.rotation = Vector3(0.0, yaw, lean)
-	drive(rig, minf(real, top + 0.5), dt)
+	pace = lerpf(pace, minf(real, RUN + 0.5), minf(dt * 14.0, 1.0))
+	var gait := drive(rig, pace, dt)
+	_stand(gait["lift"], dt)
 	step_acc += moved.length()
-	var stride := 0.72 if sp < 4.0 else 1.25
-	if step_acc > stride:
+	if step_acc > gait["step"]:
 		step_acc = 0.0
 		left = not left
 		footstep.emit(position, yaw, left)

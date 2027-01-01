@@ -4,6 +4,7 @@ extends Node3D
 ## teleports or pops; the animation tree gets the real ground speed so feet match the ground.
 const Character := preload("res://living/sim/scripts/character.gd")
 const GROUND := 0.08
+const Gait := preload("res://living/gait.gd")
 # the CC0 rigs are 1.83 m (male) / 1.81 m (female); the city sets people at 1.75 m (city.gd CHAR_H, doors 2.2-2.4 m)
 const HUMAN_SCALE := 0.956
 var hs := 1.0
@@ -147,6 +148,7 @@ func setup(m, i: int, dn: String, female: bool, rng: RandomNumberGenerator) -> v
 	# 1.0-1.8 m/s two out-of-phase copies of the same clip are mixed and the stride collapses. sync = one shared clock.
 	var loco: AnimationNodeBlendSpace1D = ((rig.tree.tree_root as AnimationNodeStateMachine).get_node("Move") as AnimationNodeBlendTree).get_node("Loco")
 	loco.sync = true
+	Gait.setup(rig)
 	proxy = MeshInstance3D.new()
 	var cm := CapsuleMesh.new()
 	cm.radius = 0.25
@@ -806,7 +808,6 @@ func _riding(dt: float) -> void:
 		appear(st["entry"], yaw)
 		plan_next()
 
-const FOOT_K := 1.35
 var anim_v := 0.0
 var lod_acc := 0.0
 var _nav_ok := false
@@ -815,23 +816,12 @@ func _anim_speed(dt: float) -> void:
 	# true ground speed (what the body really did last frame), lightly smoothed; never the commanded speed
 	var real := position.distance_to(last_pos) / maxf(dt, 1e-4)
 	anim_v = lerpf(anim_v, real, clampf(dt * 12.0, 0.0, 1.0))
-	var v := anim_v / hs
-	var pos := v
-	var sc: float = rig.scale_for(v) * FOOT_K
-	if v < 1.8:
-		# walk clip foot speed (m/s at scale 1, weight 1) measured with test_foot_slide: 0.98 / FOOT_K.
-		# Below that, weight and cadence both shrink with sqrt(v) so stride length and cadence ease to a stop together.
-		var vw := 0.98 / FOOT_K
-		sc = v / vw
-		pos = 1.0
-		if v < 0.12:
-			sc = 0.05
-			pos = 0.0            # dead zone: a body that is (nearly) still shows the idle pose, no stepping
-		elif v < vw:
-			sc = sqrt((v - 0.12) / (vw - 0.12))
-			pos = sc
-	rig.tree.set("parameters/Move/Loco/blend_position", clampf(pos, 0.0, 6.0))
-	rig.tree.set("parameters/Move/Scale/scale", maxf(sc, 0.05))
+	# the true height of the drawn ground under the feet; on a bench the figure keeps the height the seat was made for
+	var up := 0.0
+	var gait := Gait.drive(rig, anim_v)
+	if not state in [S.SIT_ENTER, S.SITTING, S.SIT_EXIT]:
+		up = city.ground_y(position) - GROUND + float(gait["lift"])
+	rig.position.y = lerpf(rig.position.y, up, clampf(dt * 14.0, 0.0, 1.0))
 
 func _post(dt: float) -> void:
 	# look at the player, animate, move bookkeeping

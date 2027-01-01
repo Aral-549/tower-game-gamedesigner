@@ -1,0 +1,365 @@
+extends CanvasLayer
+## The 2D picture of the street fight: the painted street, two cut-outs, Moth and falling snow.
+## duel.gd calls begin(), event(), tick(), frame() and end(). It reads duel_rules.gd and never changes it.
+const Cutout := preload("res://living/fight2d/cutout.gd")
+const Poses := preload("res://living/fight2d/poses.gd")
+const Rules := preload("res://living/duel_rules.gd")
+const PPM := 300.0                    # stage units in a metre
+const FOE_SIZE := 0.95
+const PIC := 1.7                      # stage units in a pixel of street.jpg
+const FEET := 1715.0                  # the line in street.jpg they stand on
+
+var vp := SubViewport.new()
+var rect := TextureRect.new()
+var world := Node2D.new()
+var street := Sprite2D.new()
+var shadows := Node2D.new()
+var dots := Node2D.new()              # sparks and thrown-up snow
+var flakes := Node2D.new()
+var moth := Node2D.new()
+var battery := Sprite2D.new()
+var hero
+var foe
+var fixed := Vector2i.ZERO            # checks draw their own 16:9 picture
+var token := {"b": "", "c": ""}
+var from := {"b": {}, "c": {}}
+var age := {"b": 0.0, "c": 0.0}
+var steps := {"b": 0.0, "c": 0.0}
+var was := {"b": 0.0, "c": 0.0}
+var turned := ""                      # which guard picture follows a contact
+var blows := 0
+var cam := Vector2.ZERO
+var zoom := 0.62
+var nudge := Vector2.ZERO
+var bits: Array = []
+var snow: Array = []
+var bat_v := Vector2.ZERO
+var n := 0
+
+signal fell                           # the battery lies in the snow
+
+func _init() -> void:
+	layer = 0
+	visible = false
+
+func setup() -> void:
+	vp.transparent_bg = false
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(vp)
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.texture = vp.get_texture()
+	add_child(rect)
+	vp.add_child(world)
+	var im := Image.load_from_file("res://living/fight2d/street.jpg")
+	im.generate_mipmaps()
+	street.texture = ImageTexture.create_from_image(im)
+	street.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	street.centered = false
+	street.scale = Vector2(PIC, PIC)
+	street.position = Vector2(-im.get_width() * 0.5, -FEET) * PIC
+	world.add_child(street)
+	shadows.draw.connect(_draw_shadows)
+	world.add_child(shadows)
+	foe = Cutout.new()
+	world.add_child(foe)
+	foe.setup("c", FOE_SIZE)
+	hero = Cutout.new()
+	world.add_child(hero)
+	hero.setup("b", 1.0)
+	Cutout.dress(battery, "c_battery")
+	battery.scale = Vector2(0.5, 0.5)
+	world.add_child(battery)
+	for k in ["moth_w2", "moth_body", "moth_w1"]:
+		var s := Sprite2D.new()
+		Cutout.dress(s, k)
+		s.name = k
+		s.scale = Vector2(0.4, 0.4)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if k != "moth_body":
+			s.position = Vector2(-4, -10)
+		moth.add_child(s)
+	world.add_child(moth)
+	dots.draw.connect(_draw_dots)
+	world.add_child(dots)
+	flakes.draw.connect(_draw_flakes)
+	world.add_child(flakes)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 190:
+		snow.append([Vector2(rng.randf_range(-1500, 1500), rng.randf_range(-1500, 500)), rng.randf_range(2.0, 5.5)])
+
+func begin(rules) -> void:
+	token = {"b": "", "c": ""}
+	turned = ""
+	bits.clear()
+	nudge = Vector2.ZERO
+	battery.visible = false
+	hero.cables = []
+	hero.set_pose(Poses.pose("READY"))
+	foe.set_pose(Poses.pose("C_FIGHT"))
+	was = {"b": rules.hero.x, "c": rules.foe.x}
+	moth.position = Vector2(rules.hero.x * PPM - 190.0, -560.0)
+	visible = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	tick(rules, 0)
+	for i in 30:
+		hero.cloth()
+		foe.cloth()
+	frame(0.0, rules)
+
+func end() -> void:
+	visible = false
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+# ================================================================= what the rules say, in pictures
+func event(e: Dictionary, rules) -> void:
+	var toward: float = rules.hero.face
+	match e.kind:
+		"hit":
+			var hard: bool = e.move in ["heavy", "light3", "snatch"]
+			if e.who == "foe":
+				blows += 1
+				token.c = ""
+				nudge = Vector2(toward * (16.0 if hard else 8.0), 0)
+			else:
+				token.b = ""
+				nudge = Vector2(-toward * (18.0 if hard else 11.0), 0)
+			_dust(rules.foe.x if e.who == "foe" else rules.hero.x, 1.0 if hard else 0.6)
+		"deflect":
+			blows += 1
+			turned = "deflect_b" if e.move == "back" else "deflect_a"
+			token.b = ""
+			_sparks(12)
+			nudge = Vector2(toward * 6.0, -6.0)
+		"block":
+			turned = "guard_hit"
+			token.b = ""
+			_sparks(5)
+			nudge = Vector2(-toward * 7.0, 0)
+		"step":
+			_dust(rules.hero.x, 0.9)
+		"swing":
+			if e.move in ["heavy", "light3"]:
+				_dust(rules.hero.x, 0.5)
+		"scramble":
+			_dust(rules.foe.x, 0.8)
+
+## a clip, stretched so that its contact falls on the rules' frame
+func _clip(k: String, who, clip: String, mark: String, t: float, hit_at := 0.0, last := 0.0) -> void:
+	_mark(k, who, mark)
+	var f := t
+	var c: Dictionary = Poses.CLIPS[clip]
+	if hit_at > 0.0:
+		var hit: float = c.hit
+		f = t / hit_at * hit if t <= hit_at else hit + (t - hit_at) / maxf(last - hit_at, 1.0) * (Poses.length(clip) - hit)
+	who.set_pose(Poses.at(clip, f, from[k]))
+
+## a pose made anew every tick, eased into from whatever came before
+func _loop(k: String, who, mark: String, p: Dictionary, blend: float) -> void:
+	_mark(k, who, mark)
+	var u := clampf(age[k] / blend, 0.0, 1.0)
+	who.set_pose(Poses.mix(from[k], p, u * u * (3.0 - 2.0 * u)))
+
+func _mark(k: String, who, mark: String) -> void:
+	if token[k] != mark:
+		token[k] = mark
+		from[k] = who.cur
+		age[k] = 0.0
+	age[k] += 1.0
+
+## steps that keep the feet on the ground: the legs turn by the distance the body moved
+func _walk(k: String, p: Dictionary) -> Dictionary:
+	var a: float = steps[k]
+	var wide := 24.0
+	p.ft = Vector2(-8.0 - wide * sin(a), 16.0 + 34.0 * maxf(0.0, cos(a)))
+	p.bt = Vector2(-4.0 + wide * sin(a), 16.0 + 34.0 * maxf(0.0, -cos(a)))
+	p.ff = maxf(0.0, -14.0 * sin(a))
+	p.bf = maxf(0.0, 14.0 * sin(a))
+	p.t += 2.0 * sin(a * 2.0)
+	return p
+
+func _run(p: Dictionary) -> Dictionary:
+	var a: float = steps.c
+	var fa := -2.0 - 46.0 * sin(a)
+	var fb := 24.0 + 66.0 * maxf(0.0, cos(a))
+	var ba := -2.0 + 46.0 * sin(a)
+	var bb := 24.0 + 66.0 * maxf(0.0, -cos(a))
+	p.merge({t=26.0, h=2.0, y=-12.0 * absf(sin(a)), ft=Vector2(fa, fb), bt=Vector2(ba, bb), ff=clampf(fa + fb, -10, 70) * 0.6, bf=clampf(ba + bb, -10, 70) * 0.6,
+		ba=Vector2(-44.0 * sin(a), -80), ja=Vector2(44.0 * sin(a), -74), mood="scared"}, true)
+	return p
+
+func tick(rules, after: int) -> void:
+	n += 1
+	var h: Dictionary = rules.hero
+	var f: Dictionary = rules.foe
+	hero.position = Vector2(h.x * PPM, 0)
+	foe.position = Vector2(f.x * PPM, 0)
+	hero.facing = h.face
+	foe.facing = f.face
+	for k in ["b", "c"]:
+		var who: Dictionary = h if k == "b" else f
+		var sz := 1.0 if k == "b" else FOE_SIZE
+		var leg := 230.0 if k == "b" else 266.0
+		var moved: float = (who.x - was[k]) * PPM * who.face
+		was[k] = who.x
+		var stride := 4.0 * leg * sin(deg_to_rad(24.0)) * sz if f.state != "yield" else 800.0
+		steps[k] += moved / stride * TAU
+	# ---- the boy
+	match h.state:
+		"attack":
+			var m: Dictionary = Rules.HERO[h.move]
+			_clip("b", hero, h.move, "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
+			turned = ""
+		"guard":
+			if turned != "" and age.b > 22.0 and token.b == turned:
+				turned = ""
+			if turned != "":
+				_clip("b", hero, turned, turned, age.b + 1.0 if token.b == turned else 1.0)
+			else:
+				_clip("b", hero, "guard", "guard", age.b + 1.0 if token.b == "guard" else 1.0)
+		"step":
+			var clip := "step" if h.dir == h.face else "step_back"
+			_clip("b", hero, clip, clip, h.t)
+		"hurt", "broken", "down":
+			_clip("b", hero, h.state, h.state, h.t)
+		_:
+			turned = ""
+			var s := sin(n * 0.075)
+			if rules.over == "won" and after > 34:
+				_loop("b", hero, "ease", Poses.pose("", {t=10.0 + 1.2 * s, ja=Vector2(-12 - 1.5 * s, -24), heat=0.25}), 34.0)
+			else:
+				var p := Poses.pose("READY", {t=14.0 + 1.6 * s, h=4.0 - 1.5 * s, ba=Vector2(-50 + 3 * s, -84 - 2 * s), ja=Vector2(36 - 2 * s, -62 + 3 * s), heat=0.45})
+				if absf(h.run) > 0.25:
+					_loop("b", hero, "walk", _walk("b", p), 9.0)
+				else:
+					_loop("b", hero, "stand", p, 9.0)
+	# ---- the Coat-cutter
+	match f.state:
+		"attack":
+			var m: Dictionary = Rules.FOE[f.move]
+			_clip("c", foe, f.move, "%s%d_%d" % [f.move, rules.turns, f.queue.size()], f.t, m.at, m.at + m.on + m.rest)
+		"tell":
+			_clip("c", foe, "tell", "tell%d" % rules.turns, f.t)
+		"hurt":
+			_clip("c", foe, "c_hurt" if blows % 2 == 0 else "c_hurt2", "hurt%d" % blows, f.t)
+		"stunned", "scramble":
+			_clip("c", foe, f.state, f.state, f.t)
+		"yield":
+			if after <= 92:
+				_clip("c", foe, "give_up", "give_up", after)
+			else:
+				_loop("c", foe, "flee", _run(Poses.pose("C_FIGHT")), 10.0)
+		_:
+			var s := sin(n * 0.062)
+			var p := Poses.pose("C_FIGHT", {t=18.0 + 1.8 * s, h=-2.0 - 1.5 * s, ba=Vector2(-58 - 3 * s, -44 + 3 * s), ja=Vector2(38 + 2 * s, -88 - 3 * s), w=-26.0 + 4.0 * s})
+			if absf(f.run) > 0.25:
+				_loop("c", foe, "walk", _walk("c", p), 12.0)
+			else:
+				_loop("c", foe, "stand", p, 12.0)
+	hero.cloth()
+	foe.cloth()
+	for b in bits:
+		b.p += b.v
+		b.v = b.v * b.drag + Vector2(0, b.fall)
+		b.life -= 1.0
+	bits = bits.filter(func(b): return b.life > 0.0)
+	if battery.visible and bat_v != Vector2.ZERO:
+		bat_v.y += 1.1
+		battery.position += bat_v
+		battery.rotation += 0.13
+		if battery.position.y > -12.0:
+			battery.position.y = -12.0
+			battery.rotation = PI / 2 + 0.2
+			bat_v = Vector2.ZERO
+			_dust(battery.position.x / PPM, 0.5)
+			fell.emit()
+
+func drop_battery() -> void:
+	battery.visible = true
+	battery.position = foe.at("bag", Vector2(10, 0))
+	battery.rotation = 0.0
+	bat_v = Vector2(foe.facing * 3.0, -9.0)
+
+# ================================================================= small things
+func _sparks(count: int) -> void:
+	var c: Vector2 = hero.at("tip_j").lerp(foe.at("tip_j"), 0.5)
+	for i in count:
+		bits.append({"p": c, "v": Vector2.from_angle(randf_range(-PI, 0.3)) * randf_range(4.0, 13.0), "life": randf_range(9.0, 18.0), "full": 18.0, "drag": 0.92, "fall": 0.55, "r": 0.0})
+
+func _dust(x: float, power: float) -> void:
+	for i in int(7 + 12 * power):
+		bits.append({"p": Vector2(x * PPM + randf_range(-60, 60), randf_range(-8, 6)), "v": Vector2(randf_range(-4.5, 4.5), randf_range(-4.5, -0.8)) * (0.6 + 0.5 * power),
+			"life": randf_range(16.0, 34.0), "full": 34.0, "drag": 0.93, "fall": 0.12, "r": randf_range(3.0, 11.0)})
+
+func _draw_dots() -> void:
+	for b in bits:
+		var k: float = clampf(b.life / b.full, 0.0, 1.0)
+		if b.r > 0.0:
+			dots.draw_circle(b.p, b.r * (1.3 - 0.5 * k), Color(0.80, 0.86, 1.0, 0.55 * k), true, -1, true)
+		else:
+			dots.draw_line(b.p, b.p - b.v * 1.5, Color(1.0, 0.80, 0.45, k), 3.0, true)
+
+func _draw_shadows() -> void:
+	for w in [hero, foe]:
+		shadows.draw_set_transform(Vector2(w.position.x + 6.0 * w.facing, 2), 0, Vector2(1, 0.13))
+		for r in [[165.0, 0.14], [135.0, 0.20], [100.0, 0.22]]:
+			shadows.draw_circle(Vector2.ZERO, r[0], Color(0.07, 0.07, 0.24, r[1]), true, -1, true)
+	shadows.draw_set_transform(Vector2.ZERO)
+
+func _draw_flakes() -> void:
+	for q in snow:
+		flakes.draw_circle(Vector2(cam.x, 0) + q[0], q[1], Color(0.93, 0.96, 1.0, 0.30 + 0.10 * q[1]), true, -1, true)
+
+# ================================================================= every drawn frame
+func frame(dt: float, rules) -> void:
+	var size := fixed if fixed != Vector2i.ZERO else get_window().size.max(Vector2i(64, 64))
+	if vp.size != size:
+		vp.size = size
+	var won: bool = rules.over == "won"
+	var hx: float = hero.position.x
+	var fx: float = foe.position.x
+	var apart := absf(fx - hx) if not won else 560.0
+	var mid: float = (hx + fx) * 0.5 if not won else hx + 190.0 * hero.facing
+	var base := minf(size.y / 720.0, size.x / 1080.0)
+	var want := clampf(1280.0 / (apart + 1120.0), 0.60, 0.78) * base
+	var ease_k := 1.0 - exp(-dt * 4.0) if dt > 0.0 else 1.0
+	zoom = lerpf(zoom, want, ease_k)
+	var half := size.x * 0.5 / zoom
+	var room := maxf(street.texture.get_width() * 0.5 * PIC - half - 20.0, 0.0)
+	cam = cam.lerp(Vector2(clampf(mid, -room, room), -size.y * 0.30 / zoom), ease_k)
+	nudge *= exp(-dt * 12.0)
+	var c := cam + nudge
+	vp.canvas_transform = Transform2D(0.0, Vector2(zoom, zoom), 0.0, Vector2(size) * 0.5 - c * zoom)
+	for q in snow:
+		q[0] += Vector2(-40.0 - q[1] * 14.0, 70.0 + q[1] * 30.0) * dt
+		if q[0].y > 500.0:
+			q[0].y -= 2000.0
+		if q[0].x < -1500.0:
+			q[0].x += 3000.0
+	var t := n * 0.05
+	var spot: Vector2 = Vector2(hx - 170.0 * hero.facing + 18.0 * sin(t), -560.0 + 16.0 * sin(t * 1.9))
+	moth.position = moth.position.lerp(spot, 1.0 - exp(-dt * 5.0))
+	moth.scale.x = hero.facing
+	var flap := sin(n * 0.55) * 22.0
+	moth.get_node("moth_w1").rotation_degrees = flap
+	moth.get_node("moth_w2").rotation_degrees = 26.0 + flap
+	var screen := func(p: Vector2) -> Vector2: return (p - c) * zoom / Vector2(size) + Vector2(0.5, 0.5)
+	for w in [hero, foe]:
+		var m: ShaderMaterial = w.light
+		m.set_shader_parameter("zoom", zoom * 720.0 / size.y / 0.62)
+		m.set_shader_parameter("ground", screen.call(Vector2(0, 14)).y)
+		m.set_shader_parameter("lamp", screen.call(moth.position))
+		m.set_shader_parameter("core", screen.call(w.at("core")))
+		m.set_shader_parameter("core_power", 0.12 + 0.45 * w.cur.heat if w == hero else 0.0)
+	shadows.queue_redraw()
+	dots.queue_redraw()
+	flakes.queue_redraw()
+
+## S15: how far apart the bodies are when the drawn blow just touches
+func drawn(who: String, move: String) -> float:
+	var w = hero if who == "hero" else foe
+	var p: Dictionary = Poses.at(move, Poses.CLIPS[move].hit, Poses.pose("READY" if who == "hero" else "C_FIGHT"))
+	return (w.reach(p) + 42.0) / PPM

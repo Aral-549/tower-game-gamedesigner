@@ -14,6 +14,39 @@ var front_nodes: Array = []      # the same shapes, only for the "nearest surfac
 var still_skiffs: Array = []     # the parked and hanging skiffs of the static city: hidden while flying
 var barriers: Array = []          # {c, ax, hx, hz, top}
 
+## height of the DRAWN ground (world.gdshader lifts snow by 3 cm and roads by 0 to 2 cm). Kept per 25 cm square.
+var _gy := {}
+func ground_y(p: Vector3) -> float:
+	var key := Vector2i(floori(p.x * 4.0), floori(p.z * 4.0))
+	var had = _gy.get(key)
+	if had != null:
+		return had
+	var at := (Vector2(key) + Vector2(0.5, 0.5)) * 0.25
+	var y := 0.03
+	if Geometry2D.is_point_in_polygon(at, _bay()):
+		y = 0.07
+	for r in CW.roads:
+		if _on_strip(at, r[0], r[1], r[2]):
+			y = maxf(y, 0.09 if r[2] > 3.0 else 0.07)
+	for l in CW.links:
+		if _on_strip(at, l[1], l[2], 3.5):
+			y = 0.21
+	_gy[key] = y
+	return y
+
+var _bay_pts := PackedVector2Array()
+func _bay() -> PackedVector2Array:
+	if _bay_pts.is_empty():
+		for p in CW.BAY_PX:
+			_bay_pts.append(CW.m(p))
+	return _bay_pts
+
+## same outline as CityWorld._strip(): a box that reaches 0.3 half-widths past both ends
+func _on_strip(p: Vector2, a: Vector2, b: Vector2, hw: float) -> bool:
+	var d := (b - a).normalized()
+	var s := (p - a).dot(d)
+	return s > -0.3 * hw and s < a.distance_to(b) + 0.3 * hw and absf((p - a).dot(d.orthogonal())) < hw
+
 func people_for(d: String) -> int:
 	return int(round(super.people_for(d) * SHARE[d] * people_scale))
 
@@ -61,8 +94,93 @@ func wait_sync() -> void:
 					return
 	push_error("walk map not ready after 30 s")
 
+## Everything drawn that is big enough to bump into gets a body (contract solid_city_v1). Low pieces stop walkers and
+## are cut out of the walk map; the rest (layer 2) only matters to flying cars and their camera.
+const HEAD := 1.9                  # lower edge above this: people walk under it
+const TRIM := 0.15                 # thinner than this is paint on a wall: windows, flat signs, floor plates
+func _make_solid() -> void:
+	var low := 0
+	var high := 0
+	for mi in CW.surfaces:
+		var mesh: Mesh = mi.mesh
+		if mesh is ArrayMesh or mesh is TorusMesh or mesh is SphereMesh or _in_skiff(mi):      # ground, rings (fly.gd), domes (_dome_body), skiffs
+			continue
+		var size := mesh.get_aabb().size
+		var xf: Transform3D = mi.global_transform
+		var box := xf * mesh.get_aabb()
+		if minf(size.x, minf(size.y, size.z)) < TRIM or box.end.y < 0.45 or maxf(size.x, size.z) > 130.0:
+			continue
+		if maxf(size.x, size.z) > 20.0 and size.y < 0.3 and box.position.y > 30.0:             # the thin light rail under a sky lane
+			continue
+		var beside: Node = mi.get_parent().get_child(mi.get_index() + 1) if mi.get_index() + 1 < mi.get_parent().get_child_count() else null
+		var has_body: bool = beside is StaticBody3D and beside.position.is_equal_approx(mi.position)
+		var lying: bool = mesh is CylinderMesh and absf(xf.basis.y.normalized().y) < 0.9
+		if has_body and not lying:
+			continue
+		var pts := _corners(mesh)
+		var near := box.position.y < HEAD
+		if not has_body:
+			var sb := StaticBody3D.new()
+			sb.collision_layer = 1 if near else 2
+			sb.collision_mask = 0
+			var cs := CollisionShape3D.new()
+			if mesh is BoxMesh:
+				cs.shape = BoxShape3D.new()
+				cs.shape.size = mesh.size
+			else:
+				var hull3 := ConvexPolygonShape3D.new()
+				hull3.points = pts           # before it is attached: an empty hull is an error
+				cs.shape = hull3
+			sb.add_child(cs)
+			sb.transform = xf
+			add_child(sb)
+		if near:
+			low += 1
+			var flat := PackedVector2Array()
+			for v in pts:
+				var w: Vector3 = xf * v
+				flat.append(Vector2(w.x, w.z))
+			var hull := Geometry2D.convex_hull(flat)
+			hull.remove_at(hull.size() - 1)             # the last point repeats the first
+			_add_col(hull, box.end.y)
+		else:
+			high += 1
+	print(JSON.stringify({"stage": "solid", "low_pieces": low, "high_pieces": high}))
+
+## the corner points of a simple mesh, each once
+func _corners(mesh: Mesh) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if mesh is CylinderMesh:
+		for side in [[mesh.bottom_radius, -0.5], [mesh.top_radius, 0.5]]:
+			if side[0] < 0.02:
+				out.append(Vector3(0, mesh.height * side[1], 0))
+				continue
+			for k in 12:
+				out.append(Vector3(cos(TAU * k / 12.0) * side[0], mesh.height * side[1], sin(TAU * k / 12.0) * side[0]))
+		return out
+	var seen := {}
+	for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var k := Vector3i((v * 1000.0).round())
+		if not seen.has(k):
+			seen[k] = true
+			out.append(v)
+	return out
+
+func _add_col(pts: PackedVector2Array, top: float) -> void:
+	var bb := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		bb = bb.expand(p)
+	cols.append({"poly": pts, "top": top, "bb": bb, "grp": null})
+	for cx in range(floori(bb.position.x / CELL), floori(bb.end.x / CELL) + 1):
+		for cz in range(floori(bb.position.y / CELL), floori(bb.end.y / CELL) + 1):
+			var k := Vector2i(cx, cz)
+			if not _cgrid.has(k):
+				_cgrid[k] = []
+			_cgrid[k].append(cols.size() - 1)
+
 func _collect() -> void:
 	super._collect()
+	_make_solid()
 	var poly: PackedVector2Array = CW.polys["rust_brooklyn"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41

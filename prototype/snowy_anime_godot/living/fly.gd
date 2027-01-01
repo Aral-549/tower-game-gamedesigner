@@ -71,6 +71,18 @@ var hits := 0
 var hit_cd := 0.0
 var passed := 0
 var stuck_probe := 0
+# ---- a car always within reach (contract natural_traffic_and_car_access_v1)
+const REACH := 5.4                 # E works this far from the middle of a car
+const CALL_FAR := 40.0             # furthest landing place from the hero
+var coming := false                # the called car is on its way
+var call_t := 0.0
+var call_len := 1.0
+var call_pts: Array = []           # from, two guide points, landing place
+var call_yaw := 0.0
+var call_yaw0 := 0.0
+var call_hold := 0.0
+var note_t := 0.0
+var stands := {}                   # dock -> {pos, yaw, node, solid, mesh, wait}: a free car at the foot of each dock
 
 func setup(game) -> void:
 	g = game
@@ -82,6 +94,7 @@ func setup(game) -> void:
 	_ui()
 	var foot := foot_spot("rust_brooklyn")
 	_put(foot, _open_yaw(foot))
+	_stands()
 	g._log({"stage": "fly_ready", "car": [snappedf(foot.x, 0.1), snappedf(foot.z, 0.1)], "rings": rings.size(), "lane_m": snappedf(lane_len, 0.1)})
 
 # ================================================================= building the parts
@@ -346,8 +359,35 @@ func _company() -> void:
 			var c := Veh.make_car([Color(0.2, 0.45, 0.7), Color(0.7, 0.2, 0.35), Color(0.75, 0.75, 0.8), Color(0.85, 0.65, 0.15)][k % 4])
 			c.visible = false
 			add_child(c)
-			others.append({"node": c, "a": a, "b": b, "t": fposmod(k * 0.37, 1.0), "len": a.distance_to(b)})
+			others.append({"node": c, "a": a, "b": b, "t": fposmod(k * 0.37, 1.0), "len": a.distance_to(b), "over": _lane_over(a, b)})
 			k += 1
+
+func _far_y(t: float) -> float:
+	return CW.LANE_Y - 0.6 + sin(t * PI) * 10.0 + 17.0 * (1.0 - smoothstep(0.02, 0.20, minf(t, 1.0 - t)))
+
+## how much higher a far car must fly at each 2 m of its way to pass over towers, with a gentle slope before and after
+func _lane_over(a: Vector2, b: Vector2) -> PackedFloat32Array:
+	var d := (b - a).normalized()
+	var n := int(a.distance_to(b) / 2.0) + 1
+	var up := PackedFloat32Array()
+	for k in n + 1:
+		var t := float(k) / n
+		var p := a.lerp(b, t) + Vector2(-d.y, d.x) * 1.5
+		var h := 0.0
+		for tries in 30:
+			if _box_free(Vector3(p.x, _far_y(t) + h - 0.3, p.y), atan2(d.x, d.y), 1.2):
+				break
+			h += 2.5
+		up.append(h)
+	for k in range(1, n + 1):
+		up[k] = maxf(up[k], up[k - 1] - 1.1)
+	for k in range(n - 1, -1, -1):
+		up[k] = maxf(up[k], up[k + 1] - 1.1)
+	return up
+
+func _over_at(o: Dictionary, t: float) -> float:
+	var x: float = t * (o["over"].size() - 1)
+	return lerpf(o["over"][int(x)], o["over"][mini(int(x) + 1, o["over"].size() - 1)], x - int(x))
 
 func _ui() -> void:
 	var cl := CanvasLayer.new()
@@ -497,24 +537,270 @@ func _put(p: Vector3, yw: float) -> void:
 	vis.transform = Transform3D(body.basis, p)
 	last_s = _lane_s(p)
 
+# ================================================================= a car within reach
+const STAND_COLORS := [Color(0.20, 0.45, 0.70), Color(0.75, 0.25, 0.35), Color(0.85, 0.65, 0.15), Color(0.15, 0.50, 0.45), Color(0.78, 0.78, 0.84), Color(0.50, 0.30, 0.70)]
+func _stands() -> void:
+	for dock in CW.DOCKS_PX:
+		stands[dock] = {"pos": Vector3.INF, "yaw": 0.0, "node": null, "solid": null, "state": "parked", "wait": 0.0, "n": stands.size()}
+		if dock != LANE[0]:            # the hero's own car stands there at the start
+			_fill_stand(dock)
+
+func _fill_stand(dock: String) -> void:
+	var st: Dictionary = stands[dock]
+	var p := foot_spot(dock)
+	var yw := _open_yaw(p)
+	if why_not(p, yw, surface(p)) != "":
+		st["wait"] = 5.0               # no room just now: look again a little later
+		return
+	st["pos"] = p
+	st["yaw"] = yw
+	var node := Veh.make_car(STAND_COLORS[st["n"] % STAND_COLORS.size()])
+	node.position = p
+	node.rotation.y = yw
+	add_child(node)
+	st["node"] = node
+	var solid := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(2.5, 1.3, 4.3)
+	cs.shape = sh
+	cs.position.y = 0.6
+	solid.add_child(cs)
+	solid.position = p
+	solid.rotation.y = yw
+	add_child(solid)
+	st["solid"] = solid
+
+func _empty_stand(st: Dictionary) -> void:
+	st["node"].queue_free()
+	st["solid"].free()                 # at once: the car that is taken must not touch it
+	st["node"] = null
+	st["solid"] = null
+	st["wait"] = 20.0
+
+## a taken car is replaced after a while, never while the hero can see it happen
+func _stands_tick(dt: float) -> void:
+	for dock in stands:
+		var st: Dictionary = stands[dock]
+		if st["node"] != null:
+			continue
+		st["wait"] -= dt
+		if st["wait"] > 0.0:
+			continue
+		st["wait"] = 3.0
+		var c := CW.m(CW.DOCKS_PX[dock])
+		var at := Vector3(c.x, 0, c.y)
+		if at.distance_to(g.player.position) > 110.0 and Vector2(body.position.x - at.x, body.position.z - at.z).length() > 50.0:
+			_fill_stand(dock)
+			return                     # one search per tick is enough
+
+func note(text: String) -> void:
+	msg = text
+	note_t = 2.6
+
+## C on foot: the hero's own car flies in and lands on the nearest clear place
+func call_car() -> void:
+	if busy or flying or coming or g.in_room or g.player.act != "":
+		return
+	if g.duel != null and (g.duel.active or g.duel.busy):      # no car in the middle of a street fight
+		return
+	var pp: Vector3 = g.player.position
+	if landed and body.position.distance_to(pp) < 9.0:
+		note("Your car is right here")
+		return
+	var spot := _call_spot(pp)
+	if spot.is_empty():
+		note("No room for a car here. Try a wider street")
+		g._log({"stage": "car_refused", "why": "no room", "at": [snappedf(pp.x, 0.1), snappedf(pp.z, 0.1)]})
+		return
+	var to: Vector3 = spot["pos"]
+	var from := body.position
+	var top := 0.0
+	var ok := false
+	if from.distance_to(to) < 60.0:    # near enough to be seen leaving: it really flies over
+		for h in [16.0, 26.0, 38.0, 52.0, 66.0]:
+			if _path_free([from, from + Vector3(0, h, 0), to + Vector3(0, h, 0), to], yaw, spot["yaw"]):
+				top = h
+				ok = true
+				break
+	if ok:
+		call_pts = [from, from + Vector3(0, top, 0), to + Vector3(0, top, 0), to]
+		call_len = clampf(3.6 + from.distance_to(to) / 22.0 + top / 16.0, 4.5, 9.0)
+	else:                              # from far away: the last part of its flight, in from above
+		for k in 9:
+			var away := Vector3(sin(spot["yaw"] + TAU * k / 8.0), 0, cos(spot["yaw"] + TAU * k / 8.0)) if k < 8 else Vector3.ZERO      # last: straight down
+			from = to - away * 34.0 + Vector3(0, 48.0, 0)
+			call_pts = [from, from + away * 24.0 - Vector3(0, 10, 0), to + Vector3(0, 24.0, 0), to]
+			if _path_free(call_pts, spot["yaw"], spot["yaw"]):
+				break
+		call_len = 6.0
+		yaw = spot["yaw"]
+	call_yaw0 = yaw
+	call_yaw = spot["yaw"]
+	call_t = 0.0
+	call_hold = 0.0
+	coming = true
+	landed = false
+	_put(from, yaw)
+	g._log({"stage": "car_called", "from_far": not ok, "walk_m": snappedf(to.distance_to(pp), 0.1), "secs": snappedf(call_len, 0.1)})
+
+func _call_spot(pp: Vector3) -> Dictionary:
+	var old := body.position           # the car must not be in its own way
+	for rad in [4.6, 5.6, 6.8, 8.0, 10.0, 12.5, 15.0, 18.0, 22.0, 27.0, 33.0, CALL_FAR]:
+		var best := {}
+		var room := -1.0
+		for k in 16:
+			var q: Vector3 = pp + Vector3(cos(TAU * k / 16.0), 0, sin(TAU * k / 16.0)) * rad
+			if not CW.walkable(q.x, q.z) or g.city.dist_to_solid(Vector2(q.x, q.z)) < 1.6:
+				continue
+			q.y = 0.4
+			var s := surface(q)
+			if s["kind"] != "street" or not _open_sky(q):
+				continue
+			for a in 4:
+				var yw := PI * 0.25 * a
+				var w: float = g.city.dist_to_solid(Vector2(q.x, q.z)) - (1.5 if g.city.on_road(q) else 0.0)
+				if w > room and why_not(q, yw, s) == "" and not _near_doorway(q):
+					room = w
+					best = {"pos": Vector3(q.x, s["y"] + REST, q.z), "yaw": yw}
+		if not best.is_empty():
+			return best
+	return {}
+
+func _near_doorway(q: Vector3) -> bool:
+	for d in CW.doors:
+		if d["pos"].distance_to(Vector2(q.x, q.z)) < 3.6:
+			return true
+	return false
+
+func _open_sky(q: Vector3) -> bool:
+	for o in [Vector3.ZERO, Vector3(1.6, 0, 1.6), Vector3(-1.6, 0, 1.6), Vector3(1.6, 0, -1.6), Vector3(-1.6, 0, -1.6)]:
+		var h := _ray_down(Vector3(q.x, 95.0, q.z) + o)
+		if h.is_empty() or h["position"].y > 0.6:
+			return false
+	return true
+
+func _curve(pts: Array, x: float) -> Vector3:
+	return (pts[0] as Vector3).bezier_interpolate(pts[1], pts[2], pts[3], x)
+
+func _path_free(pts: Array, y0: float, y1: float) -> bool:
+	for k in range(2, 23):
+		var x := k / 24.0
+		if not _box_free(_curve(pts, x), lerp_angle(y0, y1, smoothstep(0.1, 0.8, x)), 0.5):
+			return false
+	return true
+
+func _call_tick(dt: float) -> void:
+	var was := body.position
+	var x := clampf(call_t / call_len, 0.0, 1.0)
+	var low: bool = was.y < 7.0 and x > 0.5
+	var taken := low and was.y > 2.6 and _spot_taken(call_pts[3])
+	if taken:                          # somebody stands there: wait above them
+		call_hold += dt
+		if call_hold > 6.0:            # they stay: take another place, starting from up here
+			coming = false
+			landed = false
+			_put(was, yaw)
+			var s := _call_spot(g.player.position)
+			if s.is_empty():
+				call_hold = 0.0
+			else:
+				var old := call_pts
+				var free := false
+				for up in [14.0, 24.0, 36.0, 50.0]:
+					call_pts = [was, was + Vector3(0, up, 0), s["pos"] + Vector3(0, up, 0), s["pos"]]
+					if _path_free(call_pts, yaw, s["yaw"]):
+						free = true
+						break
+				if not free:               # no clear way over there: keep waiting here
+					call_pts = old
+					call_hold = 0.0
+					coming = true
+					return
+				call_yaw0 = yaw
+				call_yaw = s["yaw"]
+				call_len = 5.5
+				call_t = 0.0
+				call_hold = 0.0
+			coming = true
+		return
+	call_t += dt
+	x = clampf(call_t / call_len, 0.0, 1.0)
+	var e := 1.0 - pow(1.0 - x, 1.8)
+	e = lerpf(x * x * (3.0 - 2.0 * x), e, 0.35)      # gentle start, long soft settling
+	var p := _curve(call_pts, e)
+	yaw = lerp_angle(call_yaw0, call_yaw, smoothstep(0.1, 0.8, e))
+	body.position = p
+	body.rotation = Vector3(0, yaw, 0)
+	prev_pos = p
+	var mv := (p - was) / dt
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var ease_in := smoothstep(0.0, 2.5, p.y - float(call_pts[3].y))
+	pitch = lerpf(pitch, clampf(mv.dot(f) * 0.014, -0.2, 0.2) * ease_in, minf(dt * 4.0, 1.0))
+	bank = lerpf(bank, clampf(mv.dot(Vector3(f.z, 0, -f.x)) * 0.016, -0.25, 0.25) * ease_in, minf(dt * 4.0, 1.0))
+	vis.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, -bank), p)
+	gust.emitting = p.y < 6.0
+	if gust.emitting:
+		gust.position = Vector3(p.x, 0.15, p.z)
+	if x >= 1.0:
+		_call_end()
+		g._log({"stage": "car_arrived", "walk_m": snappedf(p.distance_to(g.player.position), 0.1)})
+
+func _call_end() -> void:
+	coming = false
+	landed = true
+	gust.emitting = false
+	_put(call_pts[3], call_yaw)
+
+func _spot_taken(p: Vector3) -> bool:
+	var f := Vector3(sin(call_yaw), 0, cos(call_yaw))
+	var r := Vector3(f.z, 0, -f.x)
+	var who := [g.player.position] if not g.in_room else []
+	for n in g.mgr.npcs:
+		if n.visible:
+			who.append(n.position)
+	for q in who:
+		var d: Vector3 = q - p
+		if absf(d.dot(f)) < 2.8 and absf(d.dot(r)) < 1.9:
+			return true
+	return false
+
 # ================================================================= in and out
 ## the landed car the hero could take: this one, or one of the city's
 func near_car() -> Variant:
 	if flying or busy:
 		return null
 	var pp: Vector3 = g.player.position
-	if landed and pp.distance_to(body.position) < 3.6:
-		return self
+	var best = null
+	var d := REACH
+	if landed and pp.distance_to(body.position) < d:
+		best = self
+		d = pp.distance_to(body.position)
 	for c in g.traffic.cars:
-		if c.state == "parked" and g.traffic.alt(c) < 0.45 and pp.distance_to(c.pos) < 3.4:
-			return c
-	return null
+		if c.state == "parked" and g.traffic.alt(c) < 0.45 and pp.distance_to(c.pos) < d:
+			best = c
+			d = pp.distance_to(c.pos)
+	for k in stands:
+		if stands[k]["node"] != null and pp.distance_to(stands[k]["pos"]) < d:
+			best = stands[k]
+			d = pp.distance_to(stands[k]["pos"])
+	return best
+
+func car_gap(c) -> float:
+	return g.player.position.distance_to(body.position if c is Node else (c["pos"] if c is Dictionary else c.pos))
 
 func enter(c) -> void:
 	if busy or flying or c == null:
 		return
 	busy = true
-	if c != self:
+	if coming and not (c is Node):     # another car was nearer: the called one is not needed
+		coming = false
+		gust.emitting = false
+	if c is Dictionary:
+		mesh.mesh = c["node"].get_child(0).mesh
+		_empty_stand(c)
+		_put(c["pos"], c["yaw"])
+	elif not (c is Node):
 		if not is_instance_valid(c.node):
 			busy = false
 			return
@@ -529,7 +815,7 @@ func enter(c) -> void:
 		_put(p, yw)
 	landed = true
 	g.player.vel = Vector3.ZERO
-	g._log({"stage": "fly_enter", "own": c == self})
+	g._log({"stage": "fly_enter", "own": c is Node})
 	await _fade_to(1.0, 0.22)
 	_view_air()
 	swing = 0.0
@@ -752,7 +1038,10 @@ func tick(dt: float) -> void:
 	body.rotation = Vector3(0, yaw, 0)
 	body.velocity = Vector3(hv.x, vy, hv.z) + push
 	var asked := body.velocity
+	var was_at := body.position
 	body.move_and_slide()
+	# wedged under a roof the engine frees the car in one leap: let it slide out over a few steps instead
+	body.position = was_at + (body.position - was_at).limit_length(asked.length() * dt + 0.12)
 	for k in body.get_slide_collision_count():
 		var c := body.get_slide_collision(k)
 		_hit(c.get_position(), c.get_normal(), maxf(-asked.dot(c.get_normal()), 0.0))
@@ -946,22 +1235,34 @@ func _company_move(dt: float) -> void:
 		var p: Vector2 = o["a"].lerp(o["b"], t) + side
 		var gap: float = o["node"].position.distance_to(vis.position)
 		o["lift"] = move_toward(o.get("lift", 0.0), 6.5 if gap < 26.0 else 0.0, (7.0 if gap < 26.0 else 2.0) * dt)      # over the player, never into them
-		o["node"].position = Vector3(p.x, CW.LANE_Y - 0.6 + sin(t * PI) * 10.0 + 17.0 * (1.0 - smoothstep(0.02, 0.20, minf(t, 1.0 - t))) + o["lift"], p.y)
+		o["node"].position = Vector3(p.x, _far_y(t) + _over_at(o, t) + o["lift"], p.y)
 		o["node"].rotation = Vector3(-atan(cos(t * PI) * PI * 10.0 / o["len"]), atan2(d.x, d.y), 0)
 
 ## on the street: a small pointer to the waiting car, and nobody walks through it
 func street_frame() -> void:
-	var on: bool = landed and not g.in_room and not busy
-	var d: float = g.player.position.distance_to(body.position)
-	finder.visible = on and d > 9.0 and d < 260.0
-	if not finder.visible:
+	if note_t > 0.0 and not g.in_room:
+		note_t -= get_process_delta_time()
+		_show_finder(msg, g.player.position + Vector3(0, 3.4, 0))
 		return
-	finder.text = "Flying car  %d m" % int(d)
+	var on: bool = (landed or coming) and not g.in_room and not busy
+	var d: float = g.player.position.distance_to(body.position)
+	if not on or d <= 9.0 and not coming or d >= 260.0:
+		finder.visible = false
+		return
+	_show_finder("Your car is coming" if coming else ("Your car  %d m      C  Call it" % int(d)), body.position + Vector3(0, 2.6, 0))
+
+func _show_finder(text: String, at: Vector3) -> void:
+	finder.visible = true
+	finder.text = text
 	var vs := get_viewport().get_visible_rect().size
-	var s: Vector2 = g.cam.unproject_position(body.position + Vector3(0, 2.6, 0)) - finder.size * 0.5
+	var s: Vector2 = g.cam.unproject_position(at) - finder.size * 0.5
 	finder.position = s.clamp(Vector2(26, 70), vs - finder.size - Vector2(26, 26))
 
 func street_tick(dt: float) -> void:
+	_stands_tick(dt)
+	if coming:
+		_call_tick(dt)
+		return
 	if not landed:
 		return
 	var f := Vector3(sin(yaw), 0, cos(yaw))

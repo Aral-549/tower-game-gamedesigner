@@ -41,6 +41,44 @@ combat_v1/v2 (arm's length: v2 part F); the city streets stay in living_city_sli
 | 15 | Floor 1 | the tower's unfinished copies of the same villains, with parts missing, before Matron |
 | 16 | any new villain is added | `tools/reach_check.gd` reports 0 faults |
 
+## First slice: one Coat-cutter, one street (2027-01-01)
+The user approved this on 2027-01-01 ("do 1 and 2"), with one look rule: **the animation matches the city, not anime.**
+Built in `prototype/snowy_anime_godot/living/`: `duel_rules.gd` (rules, no drawing), `duel.gd` (street, flow, sound), `fight2d/` (the 2D picture), `puppet.gd` (the Coat-cutter in the street).
+Distances are in metres between body centres, times in frames at 60 per second.
+
+### Look rules (version 2, 2027-01-01: the user saw the first version and asked for 2D like the Matron fight)
+Version 1 used the city's 3D bodies from the side. The user: "i want 2d like fighrs this looks 3d". It is kept as `living/old/duel_3d_v1.gd.txt`.
+- The fight is flat 2D: jointed painted cut-outs seen from the side, the same boy as in the Matron fight, over a painted picture of that same rust street.
+- The Coat-cutter is drawn with the same tools as the Matron: thick ink line, brush grain, hatching. Hood, patched coat made of other people's coats, satchel, short hooked cutter one forearm long.
+- The backdrop is the city's own rust-house painting at dusk with neon signs; snow always falls.
+- Plain human movement: weight, a clear wind-up, a short contact, a slow recovery. Movement is smooth, not held "on twos".
+- Never: speed lines, hanging cuts, flat black figures, coloured flashes, glowing trails, shouting faces, stretched bodies, big star shapes.
+- A hit shows as: 2 to 7 frames of hold, a few small metal sparks only where metal meets metal, snow off the ground, a small camera nudge.
+- The warning for a red attack is the blade edge glowing red, with its own sound. Nothing is drawn in the air.
+- In the iso street, before the cut, the Coat-cutter is a city person like everybody else.
+
+### Cases
+| # | Input | Expected output |
+|---|-------|------------------|
+| S1 | he comes within 7 m of the place on foot | the Coat-cutter steps out, faces him, says one line |
+| S2 | he comes within 2.6 m, or presses attack within 7 m | cut to the side view of that street; both stand 3.2 m apart |
+| S3 | he goes further than 10 m away first | no fight; the Coat-cutter goes back to waiting |
+| S4 | a skiff is landing or parked within 9 m | the fight waits until it has gone |
+| S5 | light, light, light | 10, 10, 15 health; the Coat-cutter has 30; each hit stops what they were doing |
+| S6 | two hits in a row land | they scramble back out of reach, so one lucky combo is not the whole fight |
+| S7 | attack held 24 frames | heavy blow, 25 health, pushes them back |
+| S8 | guard pressed 12 frames or less before a normal blow lands (6 if he mashes guard) | deflect: no damage, they are open for 48 frames |
+| S9 | guard held longer than that | blocked: no health lost, posture rises; at 100 he is open for 90 frames |
+| S10 | red attack (snatch at the coat) while guarding | guard does not help: 20 health |
+| S11 | step away during the red attack | it misses and they are open |
+| S12 | attack within 22 frames after a deflect | fast answer, 15 health |
+| S13 | their health reaches 0 | battery falls in the snow, one hand goes up, they run; they never die; `spared` +1 |
+| S14 | his health reaches 0 | no Arise; he wakes at home one hour later; the Coat-cutter is still there |
+| S15 | their drawn blade and his drawn fist at contact | within 0.20 m of the distance the rules use |
+
+Keys in the fight: A D move, J or left mouse attack (hold for heavy), K or right mouse guard, Shift step.
+Not in this slice: jump, arm abilities, groups, the other three villains, picking up the battery.
+
 ## Edge cases that must be covered
 - He jumps behind the group: they turn; nobody stands inside him.
 - Two villains die in the same frame; the last one dies while a deathblow is open.
@@ -52,6 +90,6 @@ combat_v1/v2 (arm's length: v2 part F); the city streets stay in living_city_sli
 
 ## Status
 - [x] Drafted (2026-12-31, from the user's request for easy city villains)
-- [ ] Reviewed by a human
+- [x] Reviewed by a human (user, 2027-01-01: "do 1 and 2", animation like the city, not anime). The slice's own numbers are first guesses
 - [ ] Implementation matches this contract
 - [ ] Golden tests exist for every behavior case above

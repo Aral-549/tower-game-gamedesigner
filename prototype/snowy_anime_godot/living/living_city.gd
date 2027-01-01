@@ -13,7 +13,9 @@ const Veh := preload("res://living/vehicles.gd")
 const Mats := preload("res://living/mats.gd")
 const Paint := preload("res://living/paint.gd")
 const Fly := preload("res://living/fly.gd")
-const HINT := "WASD walk    Shift run    Space vault    E enter    L light    F full screen    Esc quit"
+const Duel := preload("res://living/duel.gd")
+const Sound := preload("res://living/sound.gd")
+const HINT := "WASD walk    Shift run    Space vault    E enter    C call car    L light    M sound    F full screen    Esc quit"
 const VIEW := 20.0
 const VIEW_RUN := 23.5
 const MAX_W := 57.0                 # metres of width the loaded 3x2 cells always cover
@@ -26,6 +28,8 @@ var player                           # rc_npc.gd reads this name
 var paint
 var ocean
 var fly                              # the flying car (contract sky_lane_flight_v1)
+var duel                             # the Coat-cutter and the street fight (contract city_villains_v1)
+var sound                            # contract city_sound_v1
 var cam: Camera3D
 var front_vp: SubViewport
 var front_cam: Camera3D
@@ -46,6 +50,7 @@ var room_vp: SubViewport
 var room_rig
 var room_last := Vector2.ZERO
 var in_room := false
+var room_pace := 0.0
 var near_door = null
 var near_car = null
 var door_now: Dictionary
@@ -94,6 +99,8 @@ func _ready() -> void:
 	for c in city.get_children():
 		if c is Light3D or c is WorldEnvironment:
 			c.queue_free()
+	await get_tree().physics_frame      # the new bodies must be known before lanes are measured
+	await get_tree().physics_frame
 	traffic = Traffic.new()
 	add_child(traffic)
 	traffic.setup(city)
@@ -134,6 +141,12 @@ func _ready() -> void:
 	ocean = preload("res://living/ocean.gd").new()
 	add_child(ocean)
 	ocean.setup(paint, toon)
+	sound = Sound.new()
+	add_child(sound)
+	sound.setup(self)
+	duel = Duel.new()
+	add_child(duel)
+	duel.setup(self)
 	Engine.max_physics_steps_per_frame = 4
 	ready_done = true
 	_view_update(0.0)
@@ -150,6 +163,10 @@ func _ready() -> void:
 		var chk = load("res://living/check.gd").new()
 		add_child(chk)
 		chk.run(self)
+	elif args.has("duelcheck"):
+		var dc = load("res://living/duel_check.gd").new()
+		add_child(dc)
+		dc.run(self)
 	elif args.has("film"):
 		var flm = load("res://living/film.gd").new()
 		add_child(flm)
@@ -302,6 +319,8 @@ func _moth_move(dt: float) -> void:
 	var idle := Vector3(cos(a) * 1.9, 0.35 + 0.35 * sin(clock * 1.7), sin(a) * 1.9)
 	var trail: Vector3 = -player.vel.normalized() * 0.9 + Vector3(0, 0.55 + 0.12 * sin(clock * 5.0), 0)
 	var want := head + idle.lerp(trail, going)
+	if duel.active:
+		want = duel.moth_spot()
 	var q := PhysicsRayQueryParameters3D.create(head, want)
 	q.exclude = [player.get_rid(), fly.body.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -415,6 +434,7 @@ func _ui() -> void:
 
 func _enter(d: Dictionary) -> void:
 	in_room = true
+	sound.play("door", -8.0)
 	door_now = d
 	player.vel = Vector3.ZERO
 	room_view.enter(d["room"], true)
@@ -426,6 +446,7 @@ func _enter(d: Dictionary) -> void:
 
 func _leave(_next: String) -> void:
 	in_room = false
+	sound.play("door", -8.0)
 	room_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	snow_rect.visible = true
 	hint.visible = true
@@ -438,10 +459,11 @@ func _leave(_next: String) -> void:
 			n.plan_next()
 
 func _footstep(p: Vector3, yaw: float, left: bool) -> void:
+	sound.step(player.on_ice or city.on_road(p), player.vel.length() > 4.0)
 	if player.on_ice or city.on_road(p):
 		return
 	var side := Vector3(cos(yaw), 0, -sin(yaw)) * (0.10 if left else -0.10)
-	_print(Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(0.17, 1, 0.34)), Vector3(p.x, 0.10, p.z) + side), 1.0)
+	_print(Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(0.17, 1, 0.34)), Vector3(p.x, city.ground_y(p) + 0.025, p.z) + side), 1.0)
 
 func _print(t: Transform3D, kind: float) -> void:
 	prints.set_instance_transform(print_i, t)
@@ -452,7 +474,7 @@ func _slide(p: Vector3, v: Vector3) -> void:
 	spray.position = p + Vector3(0, 0.12, 0)
 	spray.emitting = true
 	if v.length() > 1.0:
-		_print(Transform3D(Basis(Vector3.UP, atan2(v.x, v.z)).scaled_local(Vector3(0.34, 1, v.length() / 45.0 + 0.06)), Vector3(p.x, 0.10, p.z)), 3.0)
+		_print(Transform3D(Basis(Vector3.UP, atan2(v.x, v.z)).scaled_local(Vector3(0.34, 1, v.length() / 45.0 + 0.06)), Vector3(p.x, city.ground_y(p) + 0.025, p.z)), 3.0)
 
 func _physics_process(_d: float) -> void:
 	if not ready_done:
@@ -464,15 +486,19 @@ func _physics_process(_d: float) -> void:
 		player.position = Vector3(fly.body.position.x, 0.15, fly.body.position.z)      # people and traffic live around the car
 	else:
 		fly.street_tick(dt)
-	traffic.guest = fly.body.position if fly.flying and not fly.landed else null
+	traffic.guest = fly.body.position if (fly.flying and not fly.landed) or fly.coming else null
 	mgr.player_pos = player.position if not fly.flying or fly.body.position.y < 3.0 else player.position + Vector3(0, -60, 0)
 	mgr.player_on_foot = not in_room and not fly.flying
 	mgr.focus = player.position
 	traffic.focus = player.position
 	if player.slide_t <= 0.0:
 		spray.emitting = false
-	if not in_room and not fly.flying and not fly.busy:
-		player.tick(dt)
+	if duel.active:
+		duel.tick(dt)
+	else:
+		if not in_room and not fly.flying and not fly.busy and not duel.busy:
+			player.tick(dt)
+		duel.street_tick(dt)
 	mgr.tick(dt)
 	traffic.tick(dt)
 
@@ -484,13 +510,23 @@ func _process(dt: float) -> void:
 	if in_room:
 		var mv: Vector2 = room_view.pos - room_last
 		room_last = room_view.pos
-		var sp := mv.length() / maxf(dt, 0.001)
+		# one figure is 1.77 m tall on the picture, so its height tells how many metres a step across the picture is
+		var px: Vector2 = mv * room_view._pic_rect().size
+		var sp := px.length() * 1.77 / maxf(room_view.who.scale.y, 1.0) / maxf(dt, 0.001)
+		if sp > 12.0:                   # a door to the next room, not a step
+			sp = 0.0
+		room_pace = lerpf(room_pace, sp, minf(dt * 12.0, 1.0))
 		if sp > 0.02:
 			var ang := atan2(absf(mv.x) * 1.8, mv.y) if absf(mv.x) > 0.0001 else (0.0 if mv.y > 0.0 else PI)
 			room_rig.rotation.y = lerp_angle(room_rig.rotation.y, ang, minf(dt * 12.0, 1.0))
-		Hero.drive(room_rig, 1.9 if sp > 0.02 else 0.0, dt)
+		Hero.drive(room_rig, room_pace, dt)
 	_moth_move(dt)
-	if fly.flying:
+	sound.frame(dt)
+	duel.street_frame()
+	if duel.active:
+		duel.frame(dt)
+		_lamps_and_shadows()
+	elif fly.flying:
 		fly.frame(dt)
 		look = Vector3(fly.vis.position.x, 0.0, fly.vis.position.z)
 		_lamps_and_shadows()
@@ -549,12 +585,16 @@ func _lamps_and_shadows() -> void:
 	var k := 0
 	var hp: Vector3 = player.position
 	if not in_room and not fly.flying:
-		shadows.set_instance_transform(k, _cast(hp, 1.05, 0.115))
+		shadows.set_instance_transform(k, _cast(hp, 1.05, city.ground_y(hp) + 0.03))
 		shadows.set_instance_custom_data(k, Color(0, 0, 0, 0))
 		k = 1
+	if duel.foe.visible and not in_room:
+		shadows.set_instance_transform(k, _cast(duel.foe.position, 1.05, city.ground_y(duel.foe.position) + 0.031))
+		shadows.set_instance_custom_data(k, Color(0, 0, 0, 0))
+		k += 1
 	var fp: Vector3 = fly.vis.position
 	if fp.distance_to(Vector3(look.x, fp.y, look.z)) < 48.0:
-		var sy: float = fly.surf["y"] if fly.flying else fp.y - 0.3
+		var sy: float = fly.surf["y"] if fly.flying else city.ground_y(fp)
 		shadows.set_instance_transform(k, Transform3D(Basis(Vector3.UP, fly.yaw).scaled_local(Vector3(4.6, 1, 7.0)), Vector3(fp.x, maxf(sy, 0.08) + 0.035, fp.z)))
 		shadows.set_instance_custom_data(k, Color(0, clampf((fp.y - sy) / 10.0, 0.0, 1.0), 1, 0))
 		k += 1
@@ -564,12 +604,18 @@ func _lamps_and_shadows() -> void:
 			if c.state != "parked":
 				near.append([d, c])
 			if k < shadows.instance_count:
-				shadows.set_instance_transform(k, Transform3D(Basis(Vector3.UP, c.node.rotation.y).scaled_local(Vector3(4.6, 1, 7.0) * (1.0 + traffic.alt(c) * 0.03)), Vector3(c.pos.x, 0.112, c.pos.z)))
+				shadows.set_instance_transform(k, Transform3D(Basis(Vector3.UP, c.node.rotation.y).scaled_local(Vector3(4.6, 1, 7.0) * (1.0 + traffic.alt(c) * 0.03)), Vector3(c.pos.x, city.ground_y(c.pos) + 0.028, c.pos.z)))
 				shadows.set_instance_custom_data(k, Color(0, traffic.alt(c) / 10.0, 1, 0))
 				k += 1
+	for dock in fly.stands:
+		var st: Dictionary = fly.stands[dock]
+		if st["node"] != null and k < shadows.instance_count and st["pos"].distance_to(look) < 48.0:
+			shadows.set_instance_transform(k, Transform3D(Basis(Vector3.UP, st["yaw"]).scaled_local(Vector3(4.6, 1, 7.0)), Vector3(st["pos"].x, city.ground_y(st["pos"]) + 0.028, st["pos"].z)))
+			shadows.set_instance_custom_data(k, Color(0, 0, 1, 0))
+			k += 1
 	for n in mgr.npcs:
-		if k < shadows.instance_count and n.visible and n.lod == 0:
-			shadows.set_instance_transform(k, _cast(n.position, 0.95, 0.114))
+		if k < shadows.instance_count and n.visible and n.lod == 0 and not duel.hidden.has(n):
+			shadows.set_instance_transform(k, _cast(n.position, 0.95, city.ground_y(n.position) + 0.029))
 			shadows.set_instance_custom_data(k, Color(0, 0, 0, 0))
 			k += 1
 	for j in range(k, shadows.instance_count):
@@ -611,7 +657,7 @@ func _doors() -> void:
 			bd = dd
 			near_door = d
 	near_car = fly.near_car()
-	if near_car != null and near_door != null and bd < 1.2:
+	if near_car != null and near_door != null and (bd < 1.2 or fly.car_gap(near_car) > 3.6):
 		near_car = null
 	if near_car != null:
 		prompt.text = "E  Fly this car"
@@ -624,11 +670,13 @@ func _doors() -> void:
 	prompt.position = cam.unproject_position(player.position + Vector3(0, 2.3, 0)) - Vector2(prompt.size.x * 0.5, 40)
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if ready_done and not in_room and not fly.flying and duel.key(ev):
+		return
 	if not ready_done or not (ev is InputEventKey and ev.pressed and not ev.echo):
 		return
 	match ev.keycode:
 		KEY_E:
-			if fly.busy:
+			if fly.busy or duel.active or duel.busy:
 				return
 			if fly.flying:
 				get_viewport().set_input_as_handled()
@@ -639,9 +687,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 			elif not in_room and near_door != null and player.act == "":
 				get_viewport().set_input_as_handled()
 				_enter(near_door)
+		KEY_C:
+			fly.call_car()
 		KEY_R:
 			if fly.flying and not fly.busy:
 				fly.reset_to_dock()
+		KEY_M:
+			sound.toggle()
 		KEY_L:
 			light = 0.0 if light > 0.5 else 1.0
 			_log({"stage": "light", "on": light})

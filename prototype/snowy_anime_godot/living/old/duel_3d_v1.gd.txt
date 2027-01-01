@@ -1,0 +1,778 @@
+extends Node3D
+## The Coat-cutter in the street, the cut to the side view, and the picture of the fight (contract city_villains_v1, first slice).
+## duel_rules.gd decides everything that happens; this file only shows it. The look is the city's own: no fight-only art.
+const Rules := preload("res://living/duel_rules.gd")
+const Puppet := preload("res://living/puppet.gd")
+const Outfit := preload("res://living/outfit.gd")
+const Mats := preload("res://living/mats.gd")
+const CW := preload("res://city/city_world.gd")
+## the fight place: middle, the way the fight runs, the way to the camera
+const PLACE := {"at": Vector3(-21.558, 0, 142.014), "along": Vector3(0.99027, 0, 0.13917), "out": Vector3(-0.13917, 0, 0.99027)}
+const NEAR := 7.0
+const FAR := 10.0
+const TOUCH := 2.6
+const LINE := "\"Warm coat. Take the battery out, or I cut it out.\""
+const KEYS := "A D  move      J  attack (hold: heavy)      K  guard      Shift  step"
+const FOV := 30.0
+const GRIP := 0.75                    # how far the blade leans out of the line of the hand, radians
+
+## clip, start, moment of contact, end; then the clip that brings the body back
+const MOVES := {
+	"light1": ["Punch_Jab", 0.07, 0.27, 0.80, ""],
+	"light2": ["Punch_Cross", 0.10, 0.30, 0.95, ""],
+	"answer": ["Punch_Cross", 0.12, 0.30, 0.95, ""],
+	"light3": ["Melee_Hook", 0.02, 0.27, 0.46, "Melee_Hook_Rec"],
+	"heavy": ["Melee_Hook", 0.00, 0.27, 0.46, "Melee_Hook_Rec"],
+	"slash": ["Sword_Regular_A", 0.00, 0.25, 0.42, "Sword_Regular_A_Rec"],
+	"back": ["Sword_Regular_B", 0.00, 0.23, 0.52, "Sword_Regular_B_Rec"],
+	"snatch": ["OverhandThrow", 0.19, 0.40, 1.33, ""],
+}
+
+var g                                 # living_city
+var rules
+var hero
+var foe
+var blade: MeshInstance3D
+var edge: StandardMaterial3D
+var battery: MeshInstance3D
+var active := false                   # the side view is on
+var loud := false
+var busy := false                     # a cut is running
+var beaten := false                   # the street is free until he comes back from the next floor
+var spared := 0
+var out := false                      # the Coat-cutter has stepped out
+var home := Vector3.ZERO              # where they wait in the street
+var at := Vector3.ZERO                # where they stand now, street view
+var yaw := 0.0
+var walk := 0.0                       # walking speed in the street view
+var phase := {"h": 0.0, "f": 0.0}
+var pace := {"h": 0.0, "f": 0.0}
+var shown := {"h": "", "f": ""}
+var prev := Vector2.ZERO              # fighters' places one tick ago, for smooth drawing
+var hold := 0                         # frames the picture stands still after a contact
+var press := {}
+var late := 0                         # an attack pressed a little too early is kept for a moment
+var after := 0
+var cam_mid := 0.0
+var cam_dist := 7.4
+var nudge := Vector3.ZERO
+var red := 0.0
+var bat_v := Vector3.ZERO
+var bat_on := false
+var steps := {"h": 0.0, "f": 0.0}
+var taught := {}
+var auto = null                       # scripted keys for checks
+var door_home: Dictionary
+var sparks: CPUParticles3D
+var puff: CPUParticles3D
+var ui: CanvasLayer
+var bars := {}
+var line: Label
+var tip: Label
+var hidden: Array = []
+var wide := false                     # checks draw their own 16:9 picture
+
+func setup(game) -> void:
+	g = game
+	door_home = g.door_now
+	foe = Puppet.new()
+	add_child(foe)
+	foe.setup(_cutter_body(), g.toon)
+	foe.breath = 1.0
+	_arm_foe()
+	hero = Puppet.new()
+	add_child(hero)
+	hero.setup(Outfit.hero(), g.toon)
+	hero.mesh.set_instance_shader_parameter("star", 1.0)
+	hero.breath = 1.0
+	hero.visible = false
+	sparks = g.fly._burst(16, 0.32, 1.6, 5.0, 0.016, Color(2.6, 1.9, 1.0))
+	puff = g.fly._burst(60, 0.50, 0.5, 2.2, 0.020, Color(0.72, 0.82, 1.0))
+	home = g.player.clear_spot(PLACE.at - PLACE.out * 2.6 + Vector3(0, 0.15, 0))
+	at = home
+	yaw = atan2(PLACE.out.x, PLACE.out.z)
+	_ui()
+	foe.pose(0.0, "Idle_FoldArms", 0.0)
+	g._log({"stage": "duel_ready", "at": [snappedf(at.x, 0.1), snappedf(at.z, 0.1)], "clips": Puppet.clips.size()})
+
+# ================================================================= the Coat-cutter's things
+static func _cutter_body() -> ArrayMesh:
+	return Outfit._build(false, {"coat": Color(0.34, 0.27, 0.24), "pants": Color(0.20, 0.20, 0.25), "acc": Color(0.66, 0.24, 0.14), "hat": "hood",
+		"hem": 0.62, "bag": "satchel", "skin": Color(0.72, 0.50, 0.38), "hair": Color(0.10, 0.09, 0.14), "boot": Color(0.16, 0.13, 0.13),
+		"glove": Color(0.15, 0.12, 0.12), "puff": 0.8, "hero": false, "cloth": Mats.CANVAS})
+
+static func _block(st: SurfaceTool, c: Vector3, size: Vector3, turn: float, col: Color) -> void:
+	var b := Basis(Vector3.RIGHT, turn)
+	for ax in 3:
+		for sg in [-1.0, 1.0]:
+			var n := Vector3.ZERO
+			n[ax] = sg
+			var u := Vector3.ZERO
+			u[(ax + 1) % 3] = 1.0
+			var v := Vector3.ZERO
+			v[(ax + 2) % 3] = 1.0
+			var q := []
+			for k in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+				q.append(n + u * k[0] + v * k[1])
+			var order := [0, 2, 1, 0, 3, 2] if sg > 0.0 else [0, 1, 2, 0, 2, 3]
+			for k in order:
+				var loc: Vector3 = q[k]
+				st.set_normal((b * (n * 1.6 + loc * 0.5)).normalized())
+				st.set_color(col)
+				st.set_custom(0, Color(loc.x, loc.y, loc.z, -1.0))
+				st.add_vertex(c + b * (loc * size * 0.5))
+
+static func _solid(parts: Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	for p in parts:
+		_block(st, p[0], p[1], p[2], p[3])
+	return st.commit()
+
+## a short hooked cutter, one forearm long, in the right hand; blade = along +y of its own node
+func _arm_foe() -> void:
+	var steel := Color(0.62, 0.66, 0.74, 0.0)
+	var grip := Color(0.22, 0.14, 0.11, 0.0)
+	var hand := BoneAttachment3D.new()
+	hand.bone_name = "hand_r"
+	foe.skel.add_child(hand)
+	blade = MeshInstance3D.new()
+	blade.mesh = _solid([[Vector3(0, 0.0, 0), Vector3(0.030, 0.15, 0.036), 0.0, grip], [Vector3(0, 0.165, 0), Vector3(0.014, 0.20, 0.044), 0.0, steel],
+		[Vector3(0, 0.275, 0.024), Vector3(0.014, 0.075, 0.040), 0.75, steel]])
+	blade.material_override = g.toon
+	blade.position = Vector3(0, 0.085, 0.01)
+	blade.rotation = Vector3(GRIP, 0, 0)
+	hand.add_child(blade)
+	edge = StandardMaterial3D.new()
+	edge.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	edge.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	edge.albedo_color = Color(2.4, 0.12, 0.10, 0.0)
+	var e := MeshInstance3D.new()
+	e.mesh = _solid([[Vector3(0, 0.165, 0), Vector3(0.018, 0.205, 0.050), 0.0, steel], [Vector3(0, 0.275, 0.024), Vector3(0.018, 0.080, 0.046), 0.75, steel]])
+	e.material_override = edge
+	blade.add_child(e)
+	battery = MeshInstance3D.new()
+	battery.mesh = _solid([[Vector3.ZERO, Vector3(0.10, 0.20, 0.07), 0.0, Color(0.30, 0.31, 0.35, 0.0)], [Vector3(0, 0.02, 0.0), Vector3(0.106, 0.045, 0.076), 0.0, Color(1.0, 0.50, 0.14, 0.95)]])
+	battery.material_override = g.toon
+	battery.visible = false
+	add_child(battery)
+
+func _ui() -> void:
+	ui = CanvasLayer.new()
+	ui.visible = false
+	g.add_child(ui)
+	for k in ["h", "p", "f"]:
+		var back := ColorRect.new()
+		back.color = Color(0.02, 0.03, 0.07, 0.72)
+		ui.add_child(back)
+		var fill := ColorRect.new()
+		fill.color = {"h": Color(0.78, 0.86, 0.95), "p": Color(0.95, 0.56, 0.20), "f": Color(0.74, 0.34, 0.24)}[k]
+		back.add_child(fill)
+		bars[k] = [back, fill, 1.0]
+	tip = g._label(30)
+	ui.add_child(tip)
+	line = g._label(28)
+	g.prompt.get_parent().add_child(line)
+
+# ================================================================= in the street, before the fight
+## returns true while it owns the prompt under the hero
+func street_tick(dt: float) -> void:
+	if beaten or busy or active:
+		return
+	var p: Vector3 = g.player.position
+	var d := Vector2(p.x - at.x, p.z - at.z).length()
+	var on_foot: bool = not g.in_room and not g.fly.flying and not g.fly.busy
+	walk = 0.0
+	if on_foot and d < NEAR and not out:
+		out = true
+		g._log({"stage": "duel", "kind": "steps_out"})
+		g.sound.play("cut", -12.0)
+	elif out and (not on_foot or d > FAR):
+		out = false
+		g._log({"stage": "duel", "kind": "walked_away"})
+	var goal: Vector3 = at
+	if out:
+		var to := Vector3(p.x - home.x, 0, p.z - home.z)
+		goal = home + to.limit_length(1.5)
+	else:
+		goal = home
+	var mv := Vector3(goal.x - at.x, 0, goal.z - at.z)
+	if mv.length() > 0.12 and not (out and d < 2.9):
+		var go := mv.normalized() * minf(1.3 * dt, mv.length())
+		if g.player._free_at(Vector3(at.x + go.x, 0.1, at.z + go.z)) or not out:
+			at += go
+			walk = 1.3
+	var face := yaw
+	if out:
+		face = atan2(p.x - at.x, p.z - at.z)
+	elif walk > 0.0:
+		face = atan2(mv.x, mv.z)
+	else:
+		face = atan2(PLACE.out.x, PLACE.out.z)
+	yaw = lerp_angle(yaw, face, minf(dt * 6.0, 1.0))
+	foe.visible = Vector2(g.look.x - at.x, g.look.z - at.z).length() < 45.0
+	if foe.visible:
+		foe.position = Vector3(at.x, g.city.ground_y(at), at.z)
+		foe.rotation = Vector3(0, yaw, 0)
+		phase.f += dt
+		if walk > 0.0:
+			_show("f", "walk", 0.2)
+			foe.pose(dt, "Walk", fposmod(phase.f * 1.3 / 0.94, 1.33))
+		elif out:
+			_show("f", "stance", 0.35)
+			foe.pose(dt, "Sword_Idle", fposmod(phase.f, 1.66))
+		else:
+			_show("f", "fold", 0.4)
+			foe.pose(dt, "Idle_FoldArms", fposmod(phase.f, 2.5))
+	for n in g.mgr.npcs:               # people walk round them
+		var rel: Vector3 = n.position - at
+		rel.y = 0.0
+		if n.visible and rel.length() < 0.6:
+			n.position = g.city.nav_point(n.position + (rel.normalized() if rel.length() > 0.01 else Vector3.RIGHT) * 1.5 * dt)
+	if out and on_foot and g.player.act == "" and (d < TOUCH or (press.get("attack_press", false) and d < NEAR)):
+		if _car_near() == "":
+			start()
+	press.clear()
+
+## S4: a skiff that lands or stands on the spot
+func _car_near() -> String:
+	for c in g.traffic.cars:
+		if Vector2(c.pos.x - PLACE.at.x, c.pos.z - PLACE.at.z).length() < 9.0 and (c.state == "parked" or g.traffic.alt(c) < 3.2):
+			return "skiff"
+	var b: Vector3 = g.fly.body.position
+	if Vector2(b.x - PLACE.at.x, b.z - PLACE.at.z).length() < 9.0 and b.y < 4.0:
+		return "own car"
+	return ""
+
+func street_frame() -> void:
+	line.text = ""
+	if active or busy or beaten or not out or g.in_room or g.fly.flying:
+		return
+	line.text = LINE if _car_near() == "" else "The Coat-cutter waits for the skiff to leave"
+	line.reset_size()
+	var vs := get_viewport().get_visible_rect().size
+	var s: Vector2 = g.cam.unproject_position(at + Vector3(0, 2.15, 0)) - Vector2(line.size.x * 0.5, line.size.y)
+	line.position = s.clamp(Vector2(26, 70), vs - line.size - Vector2(26, 26))
+
+# ================================================================= in and out
+## The picture is cut along a slant and its halves slide apart; change() swaps what is behind.
+func _cut(change: Callable) -> void:
+	var tex: ImageTexture = null
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var im := get_viewport().get_texture().get_image()
+		if im != null and not im.is_empty():
+			tex = ImageTexture.create_from_image(im)
+	g.sound.play("cut", -4.0)
+	if tex == null:
+		change.call()
+		return
+	var s := get_viewport().get_visible_rect().size
+	var k := Vector2(tex.get_size()) / s
+	var a := Vector2(0, s.y * 0.70)
+	var b := Vector2(s.x, s.y * 0.30)
+	var cl := CanvasLayer.new()
+	cl.layer = 15
+	add_child(cl)
+	var halves := []
+	for pts in [PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), b, a]), PackedVector2Array([a, b, s, Vector2(0, s.y)])]:
+		var p := Polygon2D.new()
+		var uv := PackedVector2Array()
+		for q in pts:
+			uv.append(q * k)
+		p.polygon = pts
+		p.texture = tex
+		p.uv = uv
+		cl.add_child(p)
+		halves.append(p)
+	change.call()
+	for i in 4:                         # the new view needs a few frames to load its paint
+		await get_tree().process_frame
+	var t := 0.0
+	while t < 1.0:
+		await get_tree().process_frame
+		t = minf(t + get_process_delta_time() / 0.42, 1.0)
+		var u := t * t * (3.0 - 2.0 * t)
+		halves[0].position = Vector2(-0.12 * s.x, -s.y * 0.75) * u
+		halves[1].position = Vector2(0.12 * s.x, s.y * 0.75) * u
+	cl.queue_free()
+
+func start() -> void:
+	if busy or active:
+		return
+	busy = true
+	g.player.vel = Vector3.ZERO
+	g.prompt.text = ""
+	line.text = ""
+	g._log({"stage": "duel", "kind": "start"})
+	await _cut(_view_fight)
+	busy = false
+
+func _view_fight() -> void:
+	rules = Rules.new(randi() if not g.args.has("seed") else int(g.args["seed"]))
+	active = true
+	loud = true
+	after = 0
+	hold = 0
+	late = 0
+	press.clear()
+	bat_on = false
+	battery.visible = false
+	shown = {"h": "", "f": ""}
+	pace = {"h": 0.0, "f": 0.0}
+	red = 0.0
+	for p in [hero, foe]:
+		p.mix = 1.0
+		p.lean = 0.0
+		p.twist = 0.0
+		p.sink = 0.0
+		p.raise_l = 0.0
+		p.visible = true
+	for n in g.city.painted_nodes:
+		n.material_override = g.fly.air_mat
+	for n in g.city.still_skiffs:
+		n.visible = false
+	g.cam.environment = g.fly.env_air
+	g.cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	g.cam.near = 0.1
+	g.cam.far = 3600.0
+	g.cam.fov = FOV
+	g.ocean.mat.set_shader_parameter("air", 1.0)
+	g.front_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	g.snow_rect.visible = false
+	g.player.visible = false
+	g.player.get_child(0).disabled = true
+	g.fly.flakes.visible = true
+	g.fly.finder.visible = false
+	g.hint.text = KEYS
+	ui.visible = true
+	cam_mid = 0.0
+	cam_dist = 7.4
+	nudge = Vector3.ZERO
+	prev = Vector2(rules.hero.x, rules.foe.x)
+	for k in bars:
+		bars[k][2] = 1.0 if k != "p" else 0.0
+	g.mgr.danger(PLACE.at, 14.0)
+	for n in g.mgr.npcs:                # nobody stands between the camera and the fight when the picture opens
+		if n.visible and _in_the_way(n.position):
+			n.position = g.city.nav_point(n.position + PLACE.out * 11.0)
+	_draw_fight(0.0)
+	frame(0.0)
+
+## Moth keeps behind them, out of the camera's way
+func moth_spot() -> Vector3:
+	return _world(rules.hero.x) + Vector3(0, 2.15 + 0.10 * sin(g.clock * 1.7), 0) - PLACE.out * 1.0 - PLACE.along * (0.75 + 0.15 * sin(g.clock * 0.9))
+
+func _in_the_way(p: Vector3) -> bool:
+	var rel: Vector3 = p - PLACE.at
+	var o := rel.dot(PLACE.out)
+	return o > -1.1 and o < 9.5 and absf(rel.dot(PLACE.along)) < 7.5
+
+func _leave_fight() -> void:
+	active = false
+	loud = false
+	ui.visible = false
+	hero.visible = false
+	battery.visible = false
+	for n in hidden:
+		if is_instance_valid(n):
+			n.rig.visible = true
+	hidden.clear()
+	edge.albedo_color.a = 0.0
+	at = home
+	out = false
+	foe.raise_l = 0.0
+	foe.lean = 0.0
+	foe.twist = 0.0
+	foe.sink = 0.0
+	shown.f = ""
+	foe.visible = not beaten
+
+func _won() -> void:
+	busy = true
+	beaten = true
+	spared += 1
+	g._log({"stage": "duel", "kind": "group_beaten", "spared": spared})
+	var p := _world(rules.hero.x)
+	await _cut(func():
+		_leave_fight()
+		g.fly._view_street(g.player.clear_spot(Vector3(p.x, 0.15, p.z))))
+	busy = false
+
+## S14: no Arise in the city. He wakes at home, an hour later.
+func _lost() -> void:
+	busy = true
+	loud = false
+	await g.fly._fade_to(1.0, 0.9)
+	_leave_fight()
+	g.fly._view_street(g.player.clear_spot(Vector3(door_home["pos"].x, 0.15, door_home["pos"].y)))
+	g.mgr.hour = fposmod(g.mgr.hour + 1.0, 24.0)
+	g._enter(door_home)
+	g._log({"stage": "duel", "kind": "woke_at_home", "hour": snappedf(g.mgr.hour, 0.1)})
+	await get_tree().create_timer(0.5).timeout
+	await g.fly._fade_to(0.0, 1.0)
+	busy = false
+
+# ================================================================= keys
+func key(ev: InputEvent) -> bool:
+	var k := ""
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		k = {KEY_J: "attack_press", KEY_K: "guard_press", KEY_SHIFT: "step"}.get(ev.physical_keycode, "")
+	elif ev is InputEventMouseButton and ev.pressed:
+		k = {MOUSE_BUTTON_LEFT: "attack_press", MOUSE_BUTTON_RIGHT: "guard_press"}.get(ev.button_index, "")
+	if k == "":
+		return false
+	press[k] = true
+	return active
+
+func _input_state() -> Dictionary:
+	if auto != null:
+		return auto
+	var r := Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)
+	var l := Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)
+	return {"dir": int(r) - int(l), "attack": Input.is_physical_key_pressed(KEY_J) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
+		"guard": Input.is_physical_key_pressed(KEY_K) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT),
+		"attack_press": press.get("attack_press", false), "guard_press": press.get("guard_press", false), "step": press.get("step", false)}
+
+# ================================================================= one tick of the fight
+func _world(x: float) -> Vector3:
+	var p: Vector3 = PLACE.at + PLACE.along * x
+	p.y = g.city.ground_y(p)
+	return p
+
+func tick(dt: float) -> void:
+	if busy and after == 0:
+		return                          # the picture is still opening
+	if hold > 0:
+		hold -= 1
+		return
+	prev = Vector2(rules.hero.x, rules.foe.x)
+	var i := _input_state()
+	if rules.over != "":
+		i = {"dir": 0, "attack": false, "guard": false, "attack_press": false, "guard_press": false, "step": false}
+	elif i.attack_press and rules.hero.state in ["step", "hurt"]:
+		late = 9
+	elif late > 0:
+		late -= 1
+		if not rules.hero.state in ["step", "hurt"]:
+			i = i.duplicate()
+			i.attack_press = true
+			late = 0
+	press.clear()
+	rules.tick(i)
+	for e in rules.events:
+		_event(e)
+	_ends()
+	_draw_fight(dt)
+	var c := _world(rules.hero.x)
+	g.player.position = Vector3(c.x, 0.15, c.z)
+	for n in g.mgr.npcs:
+		if n.visible and n.rig != null:
+			var bad := _in_the_way(n.position)
+			if bad and not hidden.has(n):
+				hidden.append(n)
+			if hidden.has(n):
+				n.rig.visible = not bad
+				if not bad:
+					hidden.erase(n)
+
+func _event(e: Dictionary) -> void:
+	var s = g.sound
+	var he: Dictionary = rules.hero
+	var fo: Dictionary = rules.foe
+	var log := {"stage": "duel", "gap": snappedf(rules.gap(), 0.01)}
+	log.merge(e)
+	g._log(log)
+	match e.kind:
+		"swing":
+			s.play("heavy" if e.move in ["heavy", "light3"] else "swing", -7.0)
+			if e.move in ["heavy", "light3"]:
+				_snow(rules.hero.x, 0.5)
+		"foe_swing":
+			if e.move != "snatch":
+				s.play("windup", -4.0)
+				_teach("deflect", "K just before the cut lands turns it away")
+		"tell":
+			s.play("warning", -5.0, 0.02)
+			_teach("red", "Red blade: guarding will not help. Step back with Shift")
+		"step":
+			s.play("slide", -12.0)
+			_snow(he.x, 0.8)
+		"hit":
+			s.play("body", -3.0 if e.who == "hero" or e.move in ["heavy", "light3"] else -6.0)
+			hold = 5 if e.move in ["heavy", "light3", "snatch"] else 3
+			var hard := 1.6 if hold == 5 else 1.0
+			if e.who == "foe":
+				foe.lean = -0.34 * hard
+				foe.twist = -0.30 if e.move == "light1" else 0.34
+				nudge = PLACE.along * he.face * 0.035 * hard
+				_snow(fo.x, 0.6)
+			else:
+				hero.lean = -0.40 * hard
+				hero.twist = 0.3
+				nudge = PLACE.along * fo.face * 0.05 * hard
+				_snow(he.x, 0.7)
+		"deflect":
+			s.play("deflect", -2.0, 0.03)
+			hold = 5
+			hero.lean = 0.16
+			hero.twist = 0.42
+			foe.lean = -0.42
+			foe.twist = -0.55
+			nudge = Vector3(0, 0.03, 0) - PLACE.along * fo.face * 0.02
+			_spark(1.0)
+			taught["deflect"] = 2
+			tip.text = ""
+			_teach("answer", "Now: J, while they are open")
+		"block":
+			s.play("block", -4.0)
+			hold = 2
+			hero.lean = -0.16
+			nudge = PLACE.along * fo.face * 0.02
+			_spark(0.4)
+		"broken":
+			s.play("broken", -3.0)
+			hero.lean = -0.5
+		"dodged":
+			taught[("red" if e.move == "snatch" else "x")] = 2
+			tip.text = ""
+		"scramble":
+			s.play("slide", -12.0)
+			_snow(fo.x, 0.7)
+		"won":
+			hold = 7
+			tip.text = ""
+			loud = false
+		"lost":
+			s.play("fall", -3.0)
+			tip.text = ""
+			loud = false
+
+## a lesson is shown until he has done it once
+func _teach(what: String, text: String) -> void:
+	if taught.get(what, 0) >= 2:
+		return
+	if what == "answer":
+		taught[what] = 2
+	tip.text = text
+
+func _spark(power: float) -> void:
+	sparks.position = (hero.bone_at("hand_r") + blade.global_position) * 0.5
+	sparks.amount = int(8 + 14 * power)
+	sparks.restart()
+
+func _snow(x: float, size: float) -> void:
+	puff.position = _world(x) + Vector3(0, 0.05, 0)
+	puff.amount = int(20 + 60 * size)
+	puff.restart()
+
+func _ends() -> void:
+	if rules.over == "":
+		return
+	after += 1
+	if rules.over == "won":
+		var fo: Dictionary = rules.foe
+		if after == 16:
+			bat_on = true
+			battery.visible = true
+			battery.position = foe.bone_at("pelvis") + PLACE.out * 0.15
+			bat_v = PLACE.along * -0.006 + Vector3(0, 0.02, 0) + PLACE.out * 0.008
+		if after > 92:
+			fo.face = 1
+			var v := minf((after - 92) * 0.006, 0.105)
+			fo.x += v
+			fo.run = v * 60.0
+		if after == 200 and not busy:
+			_won()
+	elif after == 110 and not busy:
+		_lost()
+	if bat_on:
+		bat_v.y -= 0.0042
+		battery.position += bat_v
+		battery.rotation += Vector3(0.10, 0.03, 0.13)
+		var floor_y: float = g.city.ground_y(battery.position) + 0.05
+		if battery.position.y < floor_y:
+			battery.position.y = floor_y
+			battery.rotation = Vector3(PI / 2, 0.6, 0)
+			bat_on = false
+			g.sound.play("battery", -5.0)
+			puff.position = battery.position
+			puff.amount = 36
+			puff.restart()
+
+# ================================================================= poses
+func _show(who: String, what: String, secs: float) -> void:
+	if shown[who] != what:
+		shown[who] = what
+		(hero if who == "h" else foe).change(secs)
+
+## time inside the clip for tick t of a blow: a slow wind-up that speeds into the contact, a short stay, a long way back
+static func moment(m: Array, t: float, at_t: float, rest: float) -> Array:
+	if t <= at_t:
+		return [m[0], lerpf(m[1], m[2], pow(clampf(t / at_t, 0.0, 1.0), 1.7))]
+	var stay := 4.0
+	if t <= at_t + stay:
+		return [m[0], m[2] + 0.012 * (t - at_t) / stay]
+	var u := clampf((t - at_t - stay) / maxf(rest - stay, 1.0), 0.0, 1.0)
+	u = u * u * (3.0 - 2.0 * u)
+	if m[4] == "":
+		return [m[0], lerpf(m[2] + 0.012, m[3], u)]
+	if u < 0.22:
+		return [m[0], lerpf(m[2] + 0.012, m[3], u / 0.22)]
+	return [m[4], (u - 0.22) / 0.78 * (float(Puppet.clips[m[4]]["len"]) - 0.02)]
+
+func _legs(who: String, p, dt: float, run: float, stance: String, t_st: float, share: float) -> void:
+	pace[who] = lerpf(pace[who], run, minf(dt * 14.0, 1.0))
+	var v: float = pace[who]
+	if absf(v) < 0.25:
+		_show(who, "stand", 0.16)
+		p.pose(dt, stance, t_st)
+		return
+	var quick := absf(v) > 2.0
+	_show(who, "jog" if quick else "walk", 0.14)
+	phase[who] += dt * v / (4.67 if quick else 0.94)
+	var clip := "Jog_Fwd" if quick else "Walk"
+	p.pose(dt, clip, fposmod(phase[who], Puppet.clips[clip]["len"] - 0.001), stance, t_st, share)
+
+func _blow(who: String, p, dt: float, f: Dictionary, m: Dictionary) -> void:
+	_show(who, "blow%s%d" % [f.move, f.chain if who == "h" else rules.turns * 2 + f.queue.size()], 0.07)
+	var c := moment(MOVES[f.move], f.t, m.at, m.on + m.rest)
+	if c[0] != MOVES[f.move][0]:
+		_show(who, "back" + f.move, 0.10)
+	p.pose(dt, c[0], c[1])
+
+func _draw_fight(dt: float) -> void:
+	var h: Dictionary = rules.hero
+	var f: Dictionary = rules.foe
+	var calm := exp(-dt * 7.0)
+	for p in [hero, foe]:
+		p.lean *= calm
+		p.twist *= calm
+	nudge *= exp(-dt * 11.0)
+	match h.state:
+		"attack":
+			hero.sink = lerpf(hero.sink, 0.0, 0.3)
+			_blow("h", hero, dt, h, Rules.HERO[h.move])
+		"guard":
+			_show("h", "guard", 0.06)
+			hero.sink = lerpf(hero.sink, 0.03, 0.2)
+			hero.pose(dt, "Sword_Block", 0.36 + 0.03 * sin(h.t * 0.05))
+		"step":
+			_show("h", "step", 0.06)
+			hero.sink = 0.10 * sin(clampf(h.t / float(Rules.STEP), 0.0, 1.0) * PI)
+			var way: float = h.dir * h.face
+			hero.pose(dt, "Jog_Fwd", fposmod(0.10 + way * h.t * 0.022, 0.92), "Punch_Jab", 0.0, 0.7)
+		"hurt":
+			_show("h", "hurt", 0.04)
+			hero.pose(dt, "Hit_Chest", minf(h.t / 60.0, 0.32))
+		"broken":
+			_show("h", "broken", 0.12)
+			hero.sink = lerpf(hero.sink, 0.05, 0.1)
+			hero.lean = lerpf(hero.lean, 0.45, 0.1)
+			hero.pose(dt, "Sword_Idle", fposmod(h.t / 40.0, 1.66))
+		"down":
+			_show("h", "down", 0.10)
+			hero.sink = 0.0
+			hero.pose(dt, "Hit_Knockback", minf(0.06 + h.t / 62.0, 0.82))
+		_:
+			hero.sink = lerpf(hero.sink, 0.0, 0.2)
+			if rules.over == "won" and after > 34:
+				_show("h", "ease", 0.5)      # the fists come down
+				hero.pose(dt, "Idle", fposmod(after / 60.0, 2.49))
+			else:
+				_legs("h", hero, dt, h.run, "Punch_Jab", 0.0, 0.75)
+	var t_idle := fposmod(rules.frame / 60.0, 1.66)
+	var want_red := 0.0
+	match f.state:
+		"attack":
+			_blow("f", foe, dt, f, Rules.FOE[f.move])
+			if f.move != "snatch" and f.t == int(Rules.FOE[f.move].at) - 7:
+				g.sound.play("blade", -6.0)
+			if f.move == "snatch":
+				want_red = 1.0 if f.t < 28 else 0.0
+				if f.t == 14:
+					g.sound.play("heavy", -5.0)
+		"tell":
+			_show("f", "tell", 0.22)
+			foe.pose(dt, "OverhandThrow", 0.19 - 0.02 * sin(f.t * 0.10))
+			want_red = 1.0
+		"hurt":
+			_show("f", "hurt%d" % rules.hero.chain, 0.04)
+			foe.pose(dt, "Hit_Chest", minf(f.t / 66.0, 0.32))
+		"stunned":
+			_show("f", "stunned", 0.08)
+			foe.lean = lerpf(foe.lean, -0.20 * (1.0 - f.t / 48.0), 0.15)
+			foe.pose(dt, "Hit_Chest", clampf(f.t / 150.0, 0.0, 0.32))
+		"yield":
+			if after <= 92:
+				_show("f", "yield", 0.22)
+				foe.sink = lerpf(foe.sink, 0.06, 0.08)
+				foe.raise_l = clampf((after - 14) / 16.0, 0.0, 1.0)
+				foe.pose(dt, "Idle", fposmod(after / 60.0, 2.49))
+			else:
+				_show("f", "flee", 0.16)
+				foe.raise_l = maxf(foe.raise_l - 0.08, 0.0)
+				foe.sink = lerpf(foe.sink, 0.0, 0.1)
+				phase.f += dt * f.run / 4.67
+				foe.pose(dt, "Jog_Fwd", fposmod(phase.f, 0.92))
+		_:
+			_legs("f", foe, dt, f.run, "Sword_Idle", t_idle, 0.8)
+	red = lerpf(red, want_red, 0.18)
+	edge.albedo_color.a = red if red > 0.02 else 0.0
+	_walk_sounds("h", h.x - prev.x, h.x)
+	_walk_sounds("f", f.x - prev.y, f.x)
+
+func _walk_sounds(who: String, moved: float, x: float) -> void:
+	steps[who] += absf(moved)
+	if steps[who] > 0.72:
+		steps[who] = 0.0
+		g.sound.step(g.city.on_road(_world(x)), who == "h")
+
+# ================================================================= the picture, every drawn frame
+func frame(dt: float) -> void:
+	var fr := Engine.get_physics_interpolation_fraction() if hold == 0 and not busy else 1.0
+	var hx := lerpf(prev.x, rules.hero.x, fr)
+	var fx := lerpf(prev.y, rules.foe.x, fr)
+	hero.position = _world(hx)
+	foe.position = _world(fx)
+	var side := atan2(PLACE.along.x, PLACE.along.z)
+	hero.rotation.y = side if rules.hero.face > 0 else side + PI
+	var fy: float = side if rules.foe.face > 0 else side + PI
+	foe.rotation.y = lerp_angle(foe.rotation.y, fy, minf(dt * 9.0, 1.0)) if rules.over == "won" else fy
+	# camera: a little above, a little to the side, so the street runs away behind them
+	var apart := absf(fx - hx) if rules.over != "won" else 2.4
+	var mid := (hx + fx) * 0.5 if rules.over != "won" else hx + 0.9
+	var ease_k := 1.0 - exp(-dt * 4.0) if dt > 0.0 else 1.0
+	cam_mid = lerpf(cam_mid, mid, ease_k)
+	cam_dist = lerpf(cam_dist, clampf(5.9 + apart * 0.62, 6.4, 8.4), ease_k)
+	var aim: Vector3 = PLACE.at + PLACE.along * cam_mid
+	aim.y = g.city.ground_y(PLACE.at) + 1.12
+	# a narrow window must still show both of them
+	var vs := get_viewport().get_visible_rect().size
+	var from: Vector3 = PLACE.out.rotated(Vector3.UP, 0.20) * cam_dist * (1.0 if wide else maxf(1.0, 1.45 * vs.y / vs.x))
+	var sway := Vector3(0, sin(g.clock * 0.7) * 0.012, 0) + PLACE.along * sin(g.clock * 0.43) * 0.015
+	g.cam.position = aim + from + Vector3(0, 0.72, 0) + sway + nudge
+	g.cam.look_at(aim + nudge * 0.5)
+	g.look = aim
+	var fl = g.fly
+	fl.drift += Vector3(1.4, -3.0, 0.6) * dt
+	fl.drift = Vector3(fposmod(fl.drift.x, 44.0), fposmod(fl.drift.y, 44.0), fposmod(fl.drift.z, 44.0))
+	fl.flake_mat.set_shader_parameter("drift", fl.drift)
+	fl.flake_mat.set_shader_parameter("cam_vel", Vector3.ZERO)
+	g.paint.update(CW.to_screen(PLACE.at), Vector2(35.0, 20.0))
+	_bars(dt)
+
+func _bars(dt: float) -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var want := {"h": rules.hero.hp / 100.0, "p": rules.hero.post / 100.0, "f": rules.foe.hp / Rules.FOE_HP}
+	var box := {"h": Rect2(40, vs.y - 74, 460, 14), "p": Rect2(40, vs.y - 52, 460, 7), "f": Rect2(vs.x - 340, vs.y - 74, 300, 14)}
+	for k in bars:
+		var b: Array = bars[k]
+		b[2] = lerpf(b[2], want[k], 1.0 - exp(-dt * 12.0))
+		b[0].position = box[k].position
+		b[0].size = box[k].size
+		b[1].position = Vector2(2, 2)
+		b[1].size = Vector2((box[k].size.x - 4.0) * b[2], box[k].size.y - 4.0)
+	tip.reset_size()
+	tip.position = Vector2((vs.x - tip.size.x) * 0.5, vs.y - 150.0)
