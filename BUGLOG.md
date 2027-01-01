@@ -41,8 +41,8 @@
 - **Symptom:** in the living city stress run, 8 of 98 doors put the hero's body partly inside a building when leaving the room.
 - **Root cause:** `CityWorld.doors` positions are computed from a rough building radius, so some lie closer to a wall than the hero's own radius. `city.gd` uses the same points.
 - **Stage/module:** `prototype/snowy_anime_godot/living/living_city.gd` `_leave()` (fixed there with `hero.gd` `clear_spot()`); the points in `city/city_world.gd` are unchanged.
-- **Regression case added:** none yet (case to add: leave every door, the hero's body must be free of solids)
-- **Status:** open (code fixed in the living city, stress run now shows 0 of 98 blocked)
+- **Regression case added:** `tests/golden/city_bugs_v1.gd` -- case #3
+- **Status:** verified (2027-01-02)
 
 ---
 
@@ -59,8 +59,8 @@
 - **Symptom:** in the take-a-car run, 1 of 39 parked city cars never rose, always at (15.2, -35.9).
 - **Root cause:** the traffic simulation parks that car partly inside a round tower (radius 11 m); the flying body started wedged in the wall. An earlier variant pushed the car under the city's hidden floor at y = 0.
 - **Stage/module:** `prototype/snowy_anime_godot/living/fly.gd` `enter()` (now `_clear_pose()`), `surface()` and the height limit in `tick()`.
-- **Regression case added:** none yet (case to add: take every parked car, each must rise 5 m in 2 s). `living/stress_fly.gd` checks it but is not a golden test.
-- **Status:** open (code fixed; 46 of 46 lift in the last stress runs)
+- **Regression case added:** `tests/golden/city_bugs_v1.gd` -- case #4
+- **Status:** verified (2027-01-02)
 
 ---
 
@@ -118,8 +118,8 @@
 - **Symptom:** `stress_fly.gd` with `--headless` hung after "fly_ready"
 - **Root cause:** `bake_paint()` waited for a drawn frame, which never comes in headless mode
 - **Stage/module:** `living/fly.gd` `bake_paint()`
-- **Regression case added:** none yet; any headless run of `living/stress_fly.gd` shows it
-- **Status:** open (fixed in code; golden case missing)
+- **Regression case added:** `tests/golden/city_bugs_v1.gd` -- case #1
+- **Status:** verified (2027-01-02)
 
 ## 2027-01-01 - City: people and hero skate
 - **Symptom:** feet glide over the ground; worst for the hero, whose planted foot moved along at 95 % of his speed at a normal walk. Indoors the legs moved at one fixed speed.
@@ -153,8 +153,8 @@
 - **Symptom:** "E  Go inside" and "Your car 29 m" shown over the side-view fight
 - **Root cause:** the street view writes them again while the cut into the fight is running, and nobody clears them afterwards
 - **Stage/module:** `living/duel.gd`, `_view_fight`
-- **Regression case added:** none yet
-- **Status:** open (fixed in code, golden case missing)
+- **Regression case added:** `tests/golden/city_bugs_v1.gd` -- case #6
+- **Status:** verified (2027-01-02)
 
 ## 2027-01-01 — Opening: the radio shot never ended
 - **Symptom:** in the first full run with the paintings in, the radio picture stayed on the screen (20 s, until a key was pressed)
@@ -167,8 +167,8 @@
 - **Symptom:** "The Coat-cutter waits for the skiff to leave" was drawn under "E Fly this car" and could not be read
 - **Root cause:** `duel.gd` placed its line by the Coat-cutter only and never looked at where the key prompt is
 - **Stage/module:** `living/duel.gd` `street_frame()`
-- **Regression case added:** none yet
-- **Status:** open (moved above the prompt, seen right in one picture; golden case missing)
+- **Regression case added:** `tests/golden/city_bugs_v1.gd` -- case #5
+- **Status:** verified (2027-01-02)
 
 ## 2027-01-02 — Missions: second E after handing over the battery
 - **Symptom:** script errors on every frame after pressing E twice at the person in Dead Queens
