@@ -16,6 +16,7 @@ var open := 0.0                       # 0 = music far away, 1 = the fight
 var level := 0.0                      # everything fades in after loading
 var muted := false
 var missing := 0
+var hush := 0.0                       # 1 = everything holds its breath (still.gd)
 
 static func _bus(nm: String, db: float) -> int:
 	var k := AudioServer.get_bus_index(nm)
@@ -120,7 +121,7 @@ func toggle() -> void:
 	AudioServer.set_bus_mute(0, muted)
 
 func _to(p: AudioStreamPlayer, db: float, dt: float, speed := 2.0) -> void:
-	p.volume_db = linear_to_db(maxf(lerpf(db_to_linear(p.volume_db), db_to_linear(db) * level, 1.0 - exp(-dt * speed)), 0.0005))
+	p.volume_db = linear_to_db(maxf(lerpf(db_to_linear(p.volume_db), db_to_linear(db) * level * (1.0 - hush), 1.0 - exp(-dt * (14.0 if hush > 0.0 else speed))), 0.0005))
 
 func frame(dt: float) -> void:
 	level = minf(level + dt / 2.5, 1.0)
@@ -130,8 +131,9 @@ func frame(dt: float) -> void:
 	open = move_toward(open, 1.0 if fight else 0.0, dt / (1.0 if fight else 2.0))
 	var e := open * open * (3.0 - 2.0 * open)
 	muffle.cutoff_hz = exp(lerpf(log(320.0 if room else 650.0), log(16000.0), e))
-	_to(music, lerpf(-19.0 if room else -15.0, -13.0, e), dt, 3.0)
-	_to(loops["wind"], -32.0 if room else (-10.0 if fly or g.title else -19.0), dt)
+	var past: bool = g.still != null and g.still.on      # only wind there, no music
+	_to(music, -60.0 if past else lerpf(-19.0 if room else -15.0, -13.0, e), dt, 3.0)
+	_to(loops["wind"], -27.0 if past and g.still.indoors() else -32.0 if room else (-10.0 if fly or g.title else -19.0), dt)
 	_to(loops["town"], -60.0 if g.title else -34.0 if room else (-30.0 if fly else -25.0), dt)
 	_to(loops["engine"], (-17.0 if not g.fly.landed else -26.0) if fly else -60.0, dt, 4.0)
 	_to(loops["boost"], lerpf(-60.0, -11.0, g.fly.burn) if fly and g.fly.burn > 0.02 else -60.0, dt, 9.0)

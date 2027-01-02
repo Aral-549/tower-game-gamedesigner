@@ -5,7 +5,7 @@ What happens from "New game" until the player roams freely: story, what they are
 tells them. Hands lighting to `heaters.gd`, points to `play.gd`, start and pause to `menu.gd`.
 
 ## Story of the opening
-The boy is at home in his workshop. His older sister led the squad that went into the tower and never came back.
+The boy is at home in his workshop. His mentor went into the tower six years ago and never came back (user, 2027-01-02: mentor, not sister).
 Somebody steals heater batteries in the frozen city, and tonight it is his.
 
 | # | Beat | What is seen and heard | Player does | Learns |
@@ -90,7 +90,7 @@ The car view uses the same key prompt and goal line; speed stays bottom right in
 
 ## Explicitly out of scope
 - Voices, the three missions, new rooms or a new painting of the workshop (the light change is done over the present one),
-  names for the boy and his sister (shown as "Boy" nowhere: his lines carry no name until he has one).
+  names for the boy and his mentor (shown as "Boy" nowhere: his lines carry no name until he has one).
 
 ## Status
 - [x] Drafted (2027-01-01)

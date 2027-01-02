@@ -21,6 +21,7 @@ const Menu := preload("res://living/menu.gd")
 const Ui := preload("res://living/ui.gd")
 const Shots := preload("res://living/shots.gd")
 const Story := preload("res://living/story.gd")
+const Still := preload("res://living/still.gd")
 const Missions := preload("res://living/missions.gd")
 const Roam := preload("res://living/roam.gd")
 const Feel := preload("res://living/feel.gd")
@@ -47,6 +48,7 @@ var menu                             # start screen, settings, pause (contract s
 var ui                               # goal, prompts, lines, gifts (contract opening_v1)
 var shots                            # the painted moments
 var story                            # the first two minutes
+var still                            # before them: the day they met
 var missions                         # the three jobs (contract missions_v1)
 var roam                             # shards, street moments, paints (contract roam_v1)
 var feel                             # landings, breath, Moth's remarks (contract feel_v1)
@@ -193,6 +195,9 @@ func _ready() -> void:
 	story = Story.new()
 	add_child(story)
 	story.setup(self)
+	still = Still.new()
+	add_child(still)
+	still.setup(self)
 	missions = Missions.new()
 	add_child(missions)
 	missions.setup(self)
@@ -214,6 +219,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	cover.queue_free()
 	if title:
+		if args.has("still"):
+			menu.begin(false)
 		return
 	if args.has("flyshots") or args.has("flytour"):
 		var fc = load("res://living/fly_check.gd").new()
@@ -245,6 +252,7 @@ func _with_menu() -> bool:
 
 ## out of whatever is going on and back home; the start screen covers it
 func to_title() -> void:
+	still.stop()
 	story.stop()
 	missions.stop()
 	roam.stop()

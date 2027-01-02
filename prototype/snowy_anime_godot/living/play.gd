@@ -37,16 +37,16 @@ var target: MeshInstance3D         # the next ring of a lane that is not ours gl
 
 static func fresh() -> Dictionary:
 	return {"v": 1, "heat": 0, "earned": 0, "rings": 0, "runs": {}, "passes": 0, "best_chain": 0,
-		"heaters": [], "shards": [], "times": {}, "paints": [], "paint": "", "story": 0, "taught": [], "missions": {}, "moments": 0}
+		"heaters": [], "shards": [], "times": {}, "paints": [], "paint": "", "story": 0, "still": 0, "taught": [], "missions": {}, "moments": 0}
 
 func setup(game) -> void:
 	g = game
-	file = "user://%s.json" % str(g.args["save"]).validate_filename() if g.args.has("save") else FILE
+	file = "user://%s.json" % str(g.args["save"]).validate_filename() if g.args.has("save") else ("user://city_play_still.json" if g.args.has("still") else FILE)
 	var check := false
 	for a in ["shots", "tour", "flyshots", "flytour", "duelcheck", "film"]:
 		check = check or g.args.has(a)
-	keep = g.args.has("save") or (get_tree().current_scene == g and not check)
-	data = read(file) if keep else fresh()
+	keep = g.args.has("save") or g.args.has("still") or (get_tree().current_scene == g and not check)
+	data = read(file) if keep and (g.args.has("save") or not g.args.has("still")) else fresh()
 	for h in g.fly.hoops:
 		lane_rings[h[2]] = lane_rings.get(h[2], 0) + 1
 	hud = Hud.new()
@@ -84,11 +84,12 @@ static func read(path: String) -> Dictionary:
 	d["story"] = mini(d["story"], 6)
 	if not got.has("story") and (d["earned"] > 0 or not d["heaters"].is_empty()):
 		d["story"] = 6                  # a game from before the opening existed
+	d["still"] = 10 if d["story"] > 0 else mini(d["still"], 10)      # past the workshop is past the snow
 	return d
 
 ## something was earned or lit, so there is a game to go on with
 func has_game() -> bool:
-	return data["earned"] > 0 or not data["heaters"].is_empty() or data["story"] > 0
+	return data["earned"] > 0 or not data["heaters"].is_empty() or data["story"] > 0 or data["still"] > 0
 
 ## something changed that is worth keeping
 func touch() -> void:

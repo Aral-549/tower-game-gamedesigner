@@ -35,7 +35,7 @@ what Heat is for. Points and the save belong to `play.gd`.
 - buying twice, buying with exactly enough, damaged save, new game takes everything back
 
 ## Explicitly out of scope
-- what the sister's memories say in the end (the 18 lines are a first draft for the user), paints for other cars
+- what the memories of his mentor say in the end (the 18 lines are a first draft for the user), paints for other cars
 
 ## Status
 - [x] Drafted (2027-01-02)

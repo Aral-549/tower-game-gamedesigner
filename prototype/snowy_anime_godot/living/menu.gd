@@ -14,10 +14,12 @@ const PAGES := {
 	"pause": {"lines": ["back", "settings", "title", "quit"]},
 	"settings": {"lines": ["music", "sounds", "full", "calm", "return"]},
 	"sure": {"lines": ["keep", "over"]},
+	"skip": {"lines": ["stay", "leave"]},
 }
 const WORDS := {"continue": "Continue", "new": "New game", "settings": "Settings", "quit": "Quit", "back": "Back to the game",
 	"title": "Start screen", "music": "Music", "sounds": "Sounds", "full": "Full screen", "calm": "Calm camera", "return": "Back",
-	"keep": "Keep my game", "over": "Start over"}
+	"keep": "Keep my game", "over": "Start over",
+	"skip": "Skip this scene", "stay": "Stay here", "leave": "Skip it"}
 const PICTURE := "res://living/title/tower.jpg"
 const FLOOR := 1                   # the floor the player has reached
 const FLOORS := 10
@@ -204,6 +206,8 @@ func _exit_tree() -> void:
 # ================================================================= opening and closing
 func _lines() -> Array:
 	var l: Array = PAGES[page]["lines"]
+	if page == "pause" and g.still.on:
+		return ["back", "skip"] + l.slice(1)
 	return l.slice(1) if page == "start" and not saved else l
 
 func _go(p: String, line := "") -> void:
@@ -229,9 +233,9 @@ func start_screen() -> void:
 	_log({"show": "start", "saved_game": saved})
 
 func pause() -> void:
-	if open or busy or g.title:
+	if open or busy or (g.title and not g.still.on):
 		return
-	if g.fly.busy or g.duel.busy or g.room_view.busy:      # a picture change is running
+	if not g.still.on and (g.fly.busy or g.duel.busy or g.room_view.busy):      # a picture change is running
 		want_pause = true
 		return
 	want_pause = false
@@ -308,8 +312,29 @@ func begin(new: bool) -> void:
 		g.title = false
 		if new:
 			g.new_game()
+		if g.still.wanted():           # first the day they met; it calls to_home() at its end
+			g.title = true
+			g.still.begin()
+			return
 		g.from_title()
 		g.room_view.busy = true)       # nobody walks off while the start key is still down
+	await _keys_up()
+	if not is_inside_tree():
+		return
+	g.room_view.busy = false
+	busy = false
+
+## the first scene is over or skipped: ink, then the workshop
+func to_home() -> void:
+	busy = true
+	await _wipe(func():
+		get_tree().paused = false
+		open = false
+		c.visible = false
+		g.still.stop()
+		g.title = false
+		g.from_title()
+		g.room_view.busy = true)
 	await _keys_up()
 	if not is_inside_tree():
 		return
@@ -427,6 +452,13 @@ func _pick() -> void:
 			begin(true)
 		"keep":
 			_go("start", "new")
+		"skip":
+			_go("skip")
+		"stay":
+			_back()
+		"leave":
+			_log({"pick": "skip"})
+			g.still.skip()
 		"settings":
 			from_page = page
 			_go("settings")
@@ -452,6 +484,8 @@ func _back() -> void:
 			_go(from_page, "settings")
 		"sure":
 			_go("start", "new")
+		"skip":
+			_go("pause", "skip")
 		"pause":
 			_resume()
 
@@ -548,7 +582,7 @@ func _draw() -> void:
 	var first: bool = page == "start"
 	var now := show_t if first else 9.0
 	var a := alpha
-	if not g.title:
+	if not g.title or g.still.on:
 		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(INK, 0.50 * a))
 	# the left side falls into shadow, so words need no boxes behind them
 	var dark := Color(INK, (0.62 if g.title else 0.80) * a * (smoothstep(0.2, 0.9, now) if first else 1.0))
@@ -579,7 +613,7 @@ func _draw() -> void:
 			y += size * 0.07
 	else:
 		var u := _out(t / 0.25)
-		_words(title_font, {"pause": "Paused", "settings": "Settings", "sure": "Start over?"}[page], Vector2(60.0 + 30.0 * (1.0 - u), 112), 122, Color(PAPER, u * a))
+		_words(title_font, {"pause": "Paused", "settings": "Settings", "sure": "Start over?", "skip": "Skip it?"}[page], Vector2(60.0 + 30.0 * (1.0 - u), 112), 122, Color(PAPER, u * a))
 		if page == "sure":
 			_words(text_font, "Your saved game is put aside.", Vector2(62, 166), 34, Color(PAPER, 0.85 * u * a))
 	# lines

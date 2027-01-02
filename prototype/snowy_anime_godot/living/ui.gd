@@ -9,7 +9,7 @@ const EMBER := Hud.EMBER
 const KEYS := ["W", "A", "S", "D", "E", "C", "F", "H", "J", "K", "L", "M", "P", "R", "WASD", "Shift", "Space", "Ctrl", "Esc", "Tab", "Enter", "Backspace"]
 const GIFTS := {
 	"striker": ["The striker", "Lights a dead heater. Kneel down with E."],
-	"radio": ["Her radio", "Your sister's. Only noise, so far."],
+	"radio": ["Her radio", "Your mentor's. Only noise, so far."],
 	"key": ["The car key", "C calls your car, wherever you stand."],
 }
 const GOAL_T := 6.0
