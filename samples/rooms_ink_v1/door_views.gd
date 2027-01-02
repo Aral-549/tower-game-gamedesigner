@@ -1,6 +1,6 @@
 extends SceneTree
 ## Photographs what lies outside every door, from a window's height, in the flying look of the game, without people and cars.
-## Run from prototype/snowy_anime_godot: godot -s ../../samples/rooms_ink_v1/door_views.gd -- <folder> [only=3,17]
+## Run from prototype/snowy_anime_godot: godot -s ../../samples/rooms_ink_v1/door_views.gd -- <folder> [only=3,17] [seas: no pictures, only seas.json]
 func _initialize():
 	var out: String = OS.get_cmdline_user_args()[0]
 	var only := []
@@ -35,8 +35,10 @@ func _initialize():
 	var ray := func(a: Vector3, b: Vector3) -> float:
 		var h: Dictionary = ss.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 3))
 		return a.distance_to(b) if h.is_empty() else a.distance_to(h["position"])
+	var seas := {}                       # door -> share of the view that is water, so the painter knows what it looks at
 	for i in CityWorld.doors.size():
 		if not only.is_empty() and not only.has(str(i)): continue
+		if FileAccess.file_exists("%s/%03d.png" % [out, i]) and not "seas" in OS.get_cmdline_user_args(): continue      # goes on where it stopped
 		var d: Dictionary = CityWorld.doors[i]
 		var p: Vector3 = g.player.clear_spot(Vector3(d["pos"].x, 0.15, d["pos"].y))
 		var away := Vector2(g.city.dist_to_solid(Vector2(p.x + 0.4, p.z)) - g.city.dist_to_solid(Vector2(p.x - 0.4, p.z)), g.city.dist_to_solid(Vector2(p.x, p.z + 0.4)) - g.city.dist_to_solid(Vector2(p.x, p.z - 0.4)))
@@ -57,8 +59,20 @@ func _initialize():
 				score = sum
 				best = a
 		g.cam.global_transform = Transform3D(Basis.from_euler(Vector3(-0.16, best + PI, 0)), eye)
+		var wet := 0
+		for sx in 24:
+			for sy in 14:
+				var v: Vector3 = g.cam.global_basis * Vector3((sx / 23.0 * 2.0 - 1.0) * 0.97, 1.0 - sy / 13.0 * 2.0, -1.804 ).normalized()      # 58 degrees high, 7:4
+				if v.y > -0.005: continue
+				var hit: float = (eye.y + 1.75) / -v.y
+				var q: Vector3 = eye + v * hit
+				var clear := minf(eye.y / -v.y * 0.96 - 1.0, 395.0)      # the water has a solid plate at street height
+				if ray.call(eye, eye + v * minf(hit, 400.0)) > clear and g.fly.surface(q)["kind"] == "water": wet += 1
+		seas[i] = snappedf(wet / 336.0, 0.001)
+		if "seas" in OS.get_cmdline_user_args(): continue
 		for f in 3: await process_frame
 		await RenderingServer.frame_post_draw
 		sv.get_texture().get_image().save_png("%s/%03d.png" % [out, i])
 		print("VIEW ", i, " ", d["room"].get_file(), " ", d["area"], " open ", snappedf(score, 1))
+	if only.is_empty(): FileAccess.open(out + "/seas.json", FileAccess.WRITE).store_string(JSON.stringify(seas))
 	quit()

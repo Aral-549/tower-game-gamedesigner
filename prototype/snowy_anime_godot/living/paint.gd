@@ -1,5 +1,7 @@
 extends RefCounted
-## Loads the painted city cells around the camera (on worker threads) and hands them to the shaders.
+## Loads the painted city cells around the camera (on its own threads) and hands them to the shaders.
+## Not on WorkerThreadPool: packing a picture asks the same pool for help and waits; with every pool thread doing that,
+## all of them wait for ever and the game stands still (BUGLOG 2027-01-02).
 const PAINT := "res://city/paint/"
 const RUST := "res://living/paint_rust/"      # neon-and-snow Rust Brooklyn, when it is there
 const INK := "res://living/paint_ink/"        # the same district in the ink style of the painted shots, twice as fine
@@ -12,6 +14,61 @@ var jobs := {}                   # Vector2i -> {task, img}
 var win := Vector2i(-99, -99)
 var missing := {}
 var ppm := 69.8
+
+const HANDS := 5
+var hands: Array[Thread] = []
+var line: Array = []             # jobs not begun yet
+var lock := Mutex.new()
+var bell := Semaphore.new()
+var closing := false
+
+func _give(work: Callable, job: Dictionary, first := false) -> void:
+	job["work"] = work
+	job["done"] = false
+	if hands.is_empty():
+		closing = false
+		for k in HANDS:
+			var th := Thread.new()
+			th.start(_hand)
+			hands.append(th)
+	lock.lock()
+	if first: line.push_front(job)
+	else: line.append(job)
+	lock.unlock()
+	bell.post()
+
+func _hand() -> void:
+	while true:
+		bell.wait()
+		lock.lock()
+		var job = null if closing or line.is_empty() else line.pop_front()
+		var stop := closing
+		lock.unlock()
+		if stop:
+			return
+		if job == null:
+			continue
+		job["work"].call()
+		lock.lock()
+		job.erase("work")
+		job["done"] = true
+		lock.unlock()
+
+func _is_done(job: Dictionary) -> bool:
+	lock.lock()
+	var d: bool = job["done"]
+	lock.unlock()
+	return d
+
+func _wait_for(job: Dictionary) -> void:
+	lock.lock()
+	var k := line.find_custom(func(j): return is_same(j, job))
+	if k > 0:                      # wanted now: it jumps the line
+		line.remove_at(k)
+		line.push_front(job)
+	lock.unlock()
+	while not _is_done(job):
+		OS.delay_usec(300)
 
 func setup(force_dir := "") -> void:
 	dir = force_dir if force_dir != "" else (INK if FileAccess.file_exists(INK + "cells.json") else RUST if FileAccess.file_exists(RUST + "cells.json") else PAINT if FileAccess.file_exists(PAINT + "cells.json") else GUIDE)
@@ -59,10 +116,10 @@ func _want(k: Vector2i, now: bool) -> void:
 			cache[k] = null
 			return
 		var job := {}
-		job["task"] = WorkerThreadPool.add_task(_read.bind(p, job))
+		_give(_read.bind(p, job), job, now)
 		jobs[k] = job
-	if now or WorkerThreadPool.is_task_completed(jobs[k]["task"]):
-		WorkerThreadPool.wait_for_task_completion(jobs[k]["task"])
+	if now or _is_done(jobs[k]):
+		_wait_for(jobs[k])
 		var img = jobs[k].get("img")
 		cache[k] = ImageTexture.create_from_image(img) if img != null else null
 		jobs.erase(k)
@@ -101,7 +158,7 @@ func whole_start() -> void:
 	for r in int(meta["cell_rows"]):
 		for c in int(meta["cell_cols"]):
 			var job := {}
-			job["task"] = WorkerThreadPool.add_task(_read_half.bind(_path(Vector2i(c, r)), job))
+			_give(_read_half.bind(_path(Vector2i(c, r)), job), job)
 			whole_jobs.append(job)
 
 static func _read_half(path: String, job: Dictionary) -> void:
@@ -123,7 +180,7 @@ func whole_ready() -> Texture2DArray:
 		var imgs: Array[Image] = []
 		var bad := 0
 		for j in whole_jobs:
-			WorkerThreadPool.wait_for_task_completion(j["task"])
+			_wait_for(j)
 			imgs.append(j["img"])
 			bad += 1 if j.has("bad") else 0
 		whole_jobs.clear()
@@ -132,10 +189,18 @@ func whole_ready() -> Texture2DArray:
 		print(JSON.stringify({"stage": "whole_paint", "cells": imgs.size(), "unreadable": bad, "err": err, "waited_ms": Time.get_ticks_msec() - t0}))
 	return whole
 
+## what has not begun is dropped, so quitting does not wait for the whole city
 func finish() -> void:
-	for j in whole_jobs:
-		WorkerThreadPool.wait_for_task_completion(j["task"])
+	lock.lock()
+	closing = true
+	for job in line:
+		job.erase("work")          # it holds the job that holds it
+	line.clear()
+	lock.unlock()
+	for th in hands:
+		bell.post()
+	for th in hands:
+		th.wait_to_finish()
+	hands.clear()
 	whole_jobs.clear()
-	for k in jobs:
-		WorkerThreadPool.wait_for_task_completion(jobs[k]["task"])
 	jobs.clear()

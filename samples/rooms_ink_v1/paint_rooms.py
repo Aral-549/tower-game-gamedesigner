@@ -3,7 +3,7 @@
   paint_rooms.py views <folder of door_views.gd>       ~/.cache/tower-art/rooms/views/NNN.png
   paint_rooms.py game                                  sharpened into living/rooms
 """
-import subprocess, sys
+import json, subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -23,13 +23,16 @@ exec(src[src.index("B, L ="):src.index("TEST =")], env)
 ROOMS = env["ROOMS"]
 STYLE = "hand drawn 2d anime background art, dip pen ink outlines, flat opaque gouache paint, cross hatching, deep navy shadows, detailed, masterpiece"
 NEG = "photo, 3d render, cgi, realistic, plastic, blurry, haze, text, letters, watermark, signature, frame, pixel art, people, cars, daylight, white background"
-VIEW = "thick white snow on roofs and street, snowy cyberpunk city street at night seen from a window, rusty metal houses, pink and cyan neon signs, warm lit windows, "
+NEG_VIEW = NEG + ", car, vehicle, wheels"
+CITY = "snowy cyberpunk city at night, rusty metal houses, pink and cyan neon signs, warm lit windows, "
+SEA = "dark frozen sea with teal ice floes up to the horizon, snowy shore road with big stone slabs, "      # without these words the sea becomes roofs
+LAND = "thick white snow on roofs, wide street of big dark stone slabs with snow patches, empty street, "
 
 OCTA = ["interior_RB_R1", "interior_RB_R2", "interior_RB_R3", "interior_SS_R1", "interior_AM_R3", "interior_UT_R3", "interior_DQ_R1", "interior_DQ_R2", "interior_DQ_R3"]
 
 
-def paint(src, out, prompt, strength, seed):
-    cmd = [str(ART / "sd/sd-cli"), "-m", str(ART / "models/ds.gguf"), "--vae", str(ART / "models/vae.safetensors"), "-i", str(src), "--strength", str(strength), "-p", prompt, "-n", NEG,
+def paint(src, out, prompt, strength, seed, neg=NEG):
+    cmd = [str(ART / "sd/sd-cli"), "-m", str(ART / "models/ds.gguf"), "--vae", str(ART / "models/vae.safetensors"), "-i", str(src), "--strength", str(strength), "-p", prompt, "-n", neg,
            "-W", "1344", "-H", "768", "--steps", "14", "--cfg-scale", "2.2", "--sampling-method", "dpm++2m", "--scheduler", "karras", "-s", str(seed), "--vae-tiling", "--clip-on-cpu", "--diffusion-fa", "-o", str(out)]
     for _ in range(4):
         r = subprocess.run(cmd, capture_output=True, text=True, env=ENV)
@@ -104,10 +107,11 @@ if what == "rooms":
         paint(WORK / "in.png", out, f"{words}, interior at night, isometric room, warm orange lamp light pools, pink and cyan neon glow from the windows, {STYLE}", s, 40 + k)
         print("room", name, flush=True)
 elif what == "views":
+    seas = json.loads((Path(sys.argv[2]) / "seas.json").read_text())
     for f in sorted(Path(sys.argv[2]).glob("*.png")):
         out = WORK / "views" / f.name
         if not out.exists():
-            paint(f, out, VIEW + STYLE, 0.50, 100 + int(f.stem))
+            paint(f, out, (SEA if seas[str(int(f.stem))] > 0.03 else LAND) + CITY + STYLE, 0.42, 100 + int(f.stem), NEG_VIEW)
             print("view", f.stem, flush=True)
 elif what == "game":
     to = GAME / "living/rooms"

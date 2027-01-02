@@ -356,6 +356,7 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 	var buckets := {}
 	var kill := []
 	var items := []                  # [node, mesh, material, transform, painted]
+	var lift := 0.0
 	for node in find_children("*", "GeometryInstance3D", true, false):
 		if node.is_queued_for_deletion():
 			continue
@@ -364,6 +365,14 @@ func merge_for_paint(painted: Material, props: Material, front_mat: Material) ->
 			if mat == null and node.mesh.get_surface_count() > 0:
 				mat = node.get_active_material(0)
 			items.append([node, node.mesh, mat, node.global_transform, is_painted.has(node)])
+			var pad := node.mesh as CylinderMesh
+			if pad != null and not is_painted.has(node) and pad.height < 0.15 and pad.top_radius > 2.0:      # a landing pad: dark plate, lit rim and ring, not one blank glowing disc
+				var dark := StandardMaterial3D.new()
+				dark.albedo_color = Color(0.13, 0.15, 0.22)
+				for part in [[0.93, dark], [0.42, mat], [0.36, dark]]:
+					lift += 0.012
+					items.append([node, pad, part[1], node.global_transform * Transform3D(Basis().scaled(Vector3(part[0], 1, part[0])), Vector3(0, lift, 0)), false])
+				lift = 0.0
 		elif node is MultiMeshInstance3D and node.multimesh != null:
 			var mm0: MultiMesh = node.multimesh
 			for q in mm0.instance_count:

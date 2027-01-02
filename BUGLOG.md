@@ -211,3 +211,32 @@
 - **Stage/module:** `living/ui.gd` `_prompts()`; the pointer waits the 3 s the name is there
 - **Regression case added:** `tests/golden/first_sight_v1.gd` -- case #2 (failed before the fix)
 - **Status:** verified (2027-01-02)
+
+## 2027-01-02 - City: landing pads were blank glowing discs
+- **Symptom:** nine flat yellow plates, 9 m wide, in the flying view (seen in the door photographs)
+- **Root cause:** the pad is one glowing cylinder; the city merge turned all of it into a solid lit colour
+- **Stage/module:** `living/city_sim.gd` `merge_for_paint()`; a dark plate with a lit rim and ring now
+- **Regression case added:** `tests/golden/landing_pads_v1.gd` (9 of 9 bad before, 0 after)
+- **Status:** verified (2027-01-02)
+
+## 2027-01-02 - Moments: the freezing person could stand on a mission giver, a door or a heater
+- **Symptom:** `roam_v1.gd` "person paid 0": E opened the mission card, the person could not be helped
+- **Root cause:** `_place()` only asked whether the spot is free to stand on
+- **Stage/module:** `living/roam.gd` `_place()`, new `_e_taken()`
+- **Regression case added:** `tests/golden/moment_spots_v1.gd` (245 clashes in 600 places before, 0 after)
+- **Status:** verified (2027-01-02)
+
+## 2027-01-02 - Game stood still for ever while loading or walking, now and then
+- **Symptom:** runs stopped while building the sea, after loading, or going through doors; also without a display (`city_bugs_v1.gd`, 25 min)
+- **Root cause:** painted tiles were loaded on the engine's shared worker threads; packing a picture there asks the same threads for help and
+  waits. With all of them waiting nobody works. Shown without the game: stood still after 14 rounds on the shared threads in 1 of 2 tries
+- **Stage/module:** `living/paint.gd`; five threads of its own now, and quitting drops what has not begun
+- **Regression case added:** `tests/golden/paint_threads_v1.gd` (a freeze shows as its timeout)
+- **Status:** verified (2027-01-02): 2 x 60 rounds, `city_bugs_v1.gd` 2 of 2, no stop before quitting in 19 runs
+
+## 2027-01-02 - Game rarely hangs after quitting
+- **Symptom:** everything done, `quit()` called, the program does not end. 1 of 19 runs after the fix above (hidden display, NVIDIA)
+- **Root cause:** not found; main thread asleep in a wait loop inside the engine
+- **Stage/module:** engine shutdown, Godot 4.8; not tried on the real screen
+- **Regression case added:** none
+- **Status:** open

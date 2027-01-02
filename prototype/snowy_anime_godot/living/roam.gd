@@ -174,7 +174,7 @@ func _place(near: Vector3, r0: float, r1: float, hidden := true) -> Vector3:
 	for t in 40:
 		var q := near + Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU) * rng.randf_range(r0, r1)
 		q.y = 0.15
-		if not g.player._free_at(q) or g.city.on_road(q):
+		if not g.player._free_at(q) or g.city.on_road(q) or _e_taken(q):
 			continue
 		var nv: Vector3 = g.city.nav_point(q)
 		if Vector2(nv.x - q.x, nv.z - q.z).length() > 0.3 or not g.city.reachable(nv):
@@ -185,6 +185,21 @@ func _place(near: Vector3, r0: float, r1: float, hidden := true) -> Vector3:
 		if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + back * 120.0, 3)).is_empty():
 			return Vector3(q.x, g.city.ground_y(q), q.z)
 	return Vector3.INF
+
+## E already means something here: a mission, a door, a heater
+func _e_taken(q: Vector3) -> bool:
+	var f := Vector2(q.x, q.z)
+	for id in g.missions.people:
+		var p: Vector3 = g.missions.people[id]["pos"]
+		if f.distance_to(Vector2(p.x, p.z)) < 5.0:
+			return true
+	for h in g.heaters.list:
+		if f.distance_to(Vector2(h["pos"].x, h["pos"].z)) < 4.0:
+			return true
+	for d in CityWorld.doors:
+		if f.distance_to(d["pos"]) < 4.0:
+			return true
+	return false
 
 func _start() -> void:
 	var p := _place(g.player.position, 14.0, 30.0)
