@@ -1,0 +1,299 @@
+[{"stream_name":"stdout","time":1.305561833,"data":"\n"}
+,{"stream_name":"stdout","time":1.305605843,"data":"$ nvidia-smi --query-gpu=name,memory.total --format=csv  [t=0s]\n"}
+,{"stream_name":"stdout","time":1.3521946,"data":"name, memory.total [MiB]\n"}
+,{"stream_name":"stdout","time":1.352217514,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.352221721,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.352225258,"data":"\n"}
+,{"stream_name":"stdout","time":1.352228603,"data":"$ git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5 /kaggle/working/ACE-Step-1.5 \u0026\u0026 git -C /kaggle/working/ACE-Step-1.5 log -1 --format='%H %cd'  [t=0s]\n"}
+,{"stream_name":"stdout","time":3.399805428,"data":"Cloning into '/kaggle/working/ACE-Step-1.5'...\n"}
+,{"stream_name":"stdout","time":3.399865194,"data":"2e59c9d00d62c86ddb3d3b779203a20663f001f7 Mon Dec 14 09:33:06 2026 +0800\n"}
+,{"stream_name":"stdout","time":3.399874556,"data":"\n"}
+,{"stream_name":"stdout","time":3.399880354,"data":"$ pip -q install uv  [t=2s]\n"}
+,{"stream_name":"stdout","time":10.715916498,"data":"\n"}
+,{"stream_name":"stdout","time":10.71595081,"data":"\n"}
+,{"stream_name":"stdout","time":10.715957142,"data":"$ cd /kaggle/working/ACE-Step-1.5 \u0026\u0026 uv sync -q 2\u003e\u00261 | tail -5  [t=9s]\n"}
+,{"stream_name":"stdout","time":93.934005021,"data":"\n"}
+,{"stream_name":"stdout","time":93.934940135,"data":"\n"}
+,{"stream_name":"stdout","time":93.934960967,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'  [t=93s]\n"}
+,{"stream_name":"stdout","time":103.272909017,"data":"2.10.0+cu128 True\n"}
+,{"stream_name":"stdout","time":103.272941717,"data":"\n"}
+,{"stream_name":"stdout","time":103.272947075,"data":"$ cd /kaggle/working/ACE-Step-1.5 \u0026\u0026 /kaggle/working/ACE-Step-1.5/.venv/bin/python -c \"from huggingface_hub import snapshot_download as s; print(s('ACE-Step/Ace-Step1.5', local_dir='checkpoints', allow_patterns=['acestep-v15-turbo/*','vae/*','Qwen3-Embedding-0.6B/*','acestep-5Hz-lm-1.7B/*','config.json']))\" 2\u003e\u00261 | tail -2  [t=102s]\n"}
+,{"stream_name":"stdout","time":150.212905501,"data":"\n"}
+,{"stream_name":"stdout","time":150.212940789,"data":"Fetching 26 files:   0%|          | 0/26 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":150.212964728,"data":"Fetching 26 files:   4%|▍         | 1/26 [00:00\u003c00:17,  1.43it/s]\n"}
+,{"stream_name":"stdout","time":150.2129721,"data":"Fetching 26 files:  19%|█▉        | 5/26 [00:26\u003c01:59,  5.67s/it]\n"}
+,{"stream_name":"stdout","time":150.212978124,"data":"Fetching 26 files: 100%|██████████| 26/26 [00:26\u003c00:00,  1.03s/it]\n"}
+,{"stream_name":"stdout","time":150.212984364,"data":"/kaggle/working/ACE-Step-1.5/checkpoints\n"}
+,{"stream_name":"stdout","time":150.214232851,"data":"\n"}
+,{"stream_name":"stdout","time":150.214251707,"data":"$ ls /kaggle/working/ACE-Step-1.5/checkpoints; du -sh /kaggle/working/ACE-Step-1.5/checkpoints/*  [t=149s]\n"}
+,{"stream_name":"stdout","time":150.264523272,"data":"acestep-5Hz-lm-1.7B\n"}
+,{"stream_name":"stdout","time":150.264543651,"data":"acestep-v15-turbo\n"}
+,{"stream_name":"stdout","time":150.264549568,"data":"config.json\n"}
+,{"stream_name":"stdout","time":150.264554357,"data":"Qwen3-Embedding-0.6B\n"}
+,{"stream_name":"stdout","time":150.264558838,"data":"vae\n"}
+,{"stream_name":"stdout","time":150.264562925,"data":"1.2G\t/kaggle/working/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B\n"}
+,{"stream_name":"stdout","time":150.264567518,"data":"3.5G\t/kaggle/working/ACE-Step-1.5/checkpoints/acestep-5Hz-lm-1.7B\n"}
+,{"stream_name":"stdout","time":150.264579861,"data":"4.5G\t/kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo\n"}
+,{"stream_name":"stdout","time":150.264589258,"data":"4.0K\t/kaggle/working/ACE-Step-1.5/checkpoints/config.json\n"}
+,{"stream_name":"stdout","time":150.264592166,"data":"322M\t/kaggle/working/ACE-Step-1.5/checkpoints/vae\n"}
+,{"stream_name":"stdout","time":150.26594088,"data":"\n"}
+,{"stream_name":"stdout","time":150.265952957,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python /kaggle/working/gen.py /kaggle/working/ACE-Step-1.5 /kaggle/working/out 2\u003e\u00261 | grep -v -i 'it/s\\]\\|%|'   [t=149s]\n"}
+,{"stream_name":"stdout","time":743.060023089,"data":"\n"}
+,{"stream_name":"stdout","time":743.060092533,"data":"  File \"/kaggle/working/gen.py\", line 27, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":743.060100715,"data":"    r = generate_music(h, lm if use_lm else None, p, c, save_dir=sd)\n"}
+,{"stream_name":"stdout","time":743.060106231,"data":"        │              │  │     │                 │  │           └ '/kaggle/working/out/raw_vox_b'\n"}
+,{"stream_name":"stdout","time":743.060113262,"data":"        │              │  │     │                 │  └ GenerationConfig(batch_size=1, allow_lm_batch=False, use_random_seed=False, seeds=[302], lm_batch_chunk_size=8, constrained_d...\n"}
+,{"stream_name":"stdout","time":743.060122407,"data":"        │              │  │     │                 └ GenerationParams(task_type='text2music', instruction='Fill the audio semantic mask based on the given conditions:', reference...\n"}
+,{"stream_name":"stdout","time":743.060128437,"data":"        │              │  │     └ False\n"}
+,{"stream_name":"stdout","time":743.060133192,"data":"        │              │  └ \u003cacestep.llm_inference.LLMHandler object at 0x7ecaac33ab40\u003e\n"}
+,{"stream_name":"stdout","time":743.060138441,"data":"        │              └ \u003cacestep.handler.AceStepHandler object at 0x7ecab04e3650\u003e\n"}
+,{"stream_name":"stdout","time":743.060144085,"data":"        └ \u003cfunction generate_music at 0x7ecab0035580\u003e\n"}
+,{"stream_name":"stdout","time":743.060148677,"data":"\n"}
+,{"stream_name":"stdout","time":743.060152945,"data":"  File \"/kaggle/working/ACE-Step-1.5/acestep/inference.py\", line 916, in generate_music\n"}
+,{"stream_name":"stdout","time":743.060158061,"data":"    result = dit_handler.generate_music(**filtered_generate_kwargs)\n"}
+,{"stream_name":"stdout","time":743.060163223,"data":"             │           │                └ {'captions': 'Fast emotional J-pop anime opening, sad banger, minor key. Clear expressive young female Japanese vocal, rapid ...\n"}
+,{"stream_name":"stdout","time":743.060168581,"data":"             │           └ \u003cfunction GenerateMusicMixin.generate_music at 0x7ecadeb42ac0\u003e\n"}
+,{"stream_name":"stdout","time":743.06017422,"data":"             └ \u003cacestep.handler.AceStepHandler object at 0x7ecab04e3650\u003e\n"}
+,{"stream_name":"stdout","time":743.06017937,"data":"\n"}
+,{"stream_name":"stdout","time":743.060184129,"data":"\u003e File \"/kaggle/working/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py\", line 465, in generate_music\n"}
+,{"stream_name":"stdout","time":743.060189752,"data":"    pred_latents, time_costs = self._prepare_generate_music_decode_state(\n"}
+,{"stream_name":"stdout","time":743.06019537,"data":"                               │    └ \u003cfunction GenerateMusicDecodeMixin._prepare_generate_music_decode_state at 0x7ecadeb42c00\u003e\n"}
+,{"stream_name":"stdout","time":743.0602011,"data":"                               └ \u003cacestep.handler.AceStepHandler object at 0x7ecab04e3650\u003e\n"}
+,{"stream_name":"stdout","time":743.06021466,"data":"\n"}
+,{"stream_name":"stdout","time":743.060218269,"data":"  File \"/kaggle/working/ACE-Step-1.5/acestep/core/generation/handler/generate_music_decode.py\", line 81, in _prepare_generate_music_decode_state\n"}
+,{"stream_name":"stdout","time":743.060222754,"data":"    raise RuntimeError(\"\\n\".join(hints))\n"}
+,{"stream_name":"stdout","time":743.060228757,"data":"                                 └ ['Generation produced NaN or Inf latents (shape=[1, 3750, 64], dtype=torch.float16, device=cuda:0, nan=240000, inf=0).', 'Com...\n"}
+,{"stream_name":"stdout","time":743.060233337,"data":"\n"}
+,{"stream_name":"stdout","time":743.060237179,"data":"RuntimeError: Generation produced NaN or Inf latents (shape=[1, 3750, 64], dtype=torch.float16, device=cuda:0, nan=240000, inf=0).\n"}
+,{"stream_name":"stdout","time":743.060241318,"data":"Common causes and fixes:\n"}
+,{"stream_name":"stdout","time":743.060245493,"data":"  1. LoRA/adapter trained on an older model version — retrain or update the adapter.\n"}
+,{"stream_name":"stdout","time":743.060249672,"data":"  2. Checkpoint/config mismatch — verify model checkpoints match this release.\n"}
+,{"stream_name":"stdout","time":743.060253914,"data":"  3. Unsupported quantization/backend — try running with --backend pt.\n"}
+,{"stream_name":"stdout","time":743.060257965,"data":"  4. CPU offload left parameters on wrong device — restart and regenerate.\n"}
+,{"stream_name":"stdout","time":743.060261671,"data":"  5. Float16 overflow on pre-Ampere GPU — set ACESTEP_DTYPE=float32.\n"}
+,{"stream_name":"stdout","time":743.060265795,"data":"vox_b nolm False Generation produced NaN or Inf latents (shape=[1, 3750, 64], dtype=torch.float16, device=cuda:0, nan=240000, inf=0).\n"}
+,{"stream_name":"stdout","time":743.060269526,"data":"Common causes and fixes:\n"}
+,{"stream_name":"stdout","time":743.060272894,"data":"  1. LoRA/adapter trained on an older model version — retrain or update the adapter.\n"}
+,{"stream_name":"stdout","time":743.060276975,"data":"  2. Checkpoint/config mismatch — verify model checkpoints match this release.\n"}
+,{"stream_name":"stdout","time":743.060280852,"data":"  3. Unsupported quantization/backend — try running with --backend pt.\n"}
+,{"stream_name":"stdout","time":743.060285125,"data":"  4. CPU offload left parameters on wrong device — restart and regenerate.\n"}
+,{"stream_name":"stdout","time":743.060289087,"data":"  5. Float16 overflow on pre-Ampere GPU — set ACESTEP_DTYPE=float32. 8s\n"}
+,{"stream_name":"stdout","time":743.060308557,"data":"\n"}
+,{"stream_name":"stdout","time":743.060312955,"data":"$ ls -la /kaggle/working/out; cat /kaggle/working/out/done.json  [t=742s]\n"}
+,{"stream_name":"stdout","time":743.073743751,"data":"-rw-r--r-- 1 root root 28800078 Dec 29 18:22 cand_pop_b.wav\n"}
+,{"stream_name":"stdout","time":743.073764088,"data":"-rw-r--r-- 1 root root 28800078 Dec 29 18:19 cand_rock_a.wav\n"}
+,{"stream_name":"stdout","time":743.073769314,"data":"-rw-r--r-- 1 root root 28800078 Dec 29 18:20 cand_rock_b.wav\n"}
+,{"stream_name":"stdout","time":743.07377379,"data":"-rw-r--r-- 1 root root     8466 Dec 29 18:25 done.json\n"}
+,{"stream_name":"stdout","time":743.073777196,"data":"-rw-r--r-- 1 root root     5024 Dec 29 18:15 jobs.json\n"}
+,{"stream_name":"stdout","time":743.07378065,"data":"-rw-r--r-- 1 root root     5241 Dec 29 18:25 log.txt\n"}
+,{"stream_name":"stdout","time":743.073784011,"data":"drwxr-xr-x 2 root root     4096 Dec 29 18:21 raw_pop_a\n"}
+,{"stream_name":"stdout","time":743.073789148,"data":"drwxr-xr-x 2 root root     4096 Dec 29 18:22 raw_pop_b\n"}
+,{"stream_name":"stdout","time":743.073792782,"data":"drwxr-xr-x 2 root root     4096 Dec 29 18:19 raw_rock_a\n"}
+,{"stream_name":"stdout","time":743.073805568,"data":"drwxr-xr-x 2 root root     4096 Dec 29 18:20 raw_rock_b\n"}
+,{"stream_name":"stdout","time":743.073809864,"data":"[\n"}
+,{"stream_name":"stdout","time":743.073813782,"data":" {\n"}
+,{"stream_name":"stdout","time":743.07381723,"data":"  \"name\": \"rock_a\",\n"}
+,{"stream_name":"stdout","time":743.07382137,"data":"  \"lm\": true,\n"}
+,{"stream_name":"stdout","time":743.073825258,"data":"  \"path\": \"/kaggle/working/out/cand_rock_a.wav\",\n"}
+,{"stream_name":"stdout","time":743.073828998,"data":"  \"secs\": 84,\n"}
+,{"stream_name":"stdout","time":743.073854212,"data":"  \"meta\": \"{'path': '/kaggle/working/out/raw_rock_a/02dcad4c-e6f0-7c5b-6ce2-544e9f26a7c6.wav', 'key': '02dcad4c-e6f0-7c5b-6ce2-544e9f26a7c6', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast emotional anime opening rock, J-pop sad banger, minor key. Driving live drums with fast hi-hats and big snare fills, punchy overdriven electric guitars, melodic fast bass lines, sparkling bright piano riff, glittering synth arpeggios, explosive anthemic chorus with soaring lead guitar melody, bittersweet saudade, longing and hope, cold winter night, polished Japanese anime soundtrack production, high energy, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 170, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 101, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale'\"\n"}
+,{"stream_name":"stdout","time":743.073877044,"data":" },\n"}
+,{"stream_name":"stdout","time":743.073880848,"data":" {\n"}
+,{"stream_name":"stdout","time":743.073884254,"data":"  \"name\": \"rock_b\",\n"}
+,{"stream_name":"stdout","time":743.073887732,"data":"  \"lm\": true,\n"}
+,{"stream_name":"stdout","time":743.073891222,"data":"  \"path\": \"/kaggle/working/out/cand_rock_b.wav\",\n"}
+,{"stream_name":"stdout","time":743.073894791,"data":"  \"secs\": 78,\n"}
+,{"stream_name":"stdout","time":743.073900727,"data":"  \"meta\": \"{'path': '/kaggle/working/out/raw_rock_b/47dc324e-ddb1-9a66-fe97-e194eb90dc1b.wav', 'key': '47dc324e-ddb1-9a66-fe97-e194eb90dc1b', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast emotional anime opening rock, J-pop sad banger, minor key. Driving live drums with fast hi-hats and big snare fills, punchy overdriven electric guitars, melodic fast bass lines, sparkling bright piano riff, glittering synth arpeggios, explosive anthemic chorus with soaring lead guitar melody, bittersweet saudade, longing and hope, cold winter night, polished Japanese anime soundtrack production, high energy, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 170, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 102, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale'\"\n"}
+,{"stream_name":"stdout","time":743.073915315,"data":" },\n"}
+,{"stream_name":"stdout","time":743.073917716,"data":" {\n"}
+,{"stream_name":"stdout","time":743.073919926,"data":"  \"name\": \"pop_a\",\n"}
+,{"stream_name":"stdout","time":743.073922323,"data":"  \"lm\": true,\n"}
+,{"stream_name":"stdout","time":743.07392461,"data":"  \"path\": \"/kaggle/working/out/cand_pop_a.wav\",\n"}
+,{"stream_name":"stdout","time":743.073926958,"data":"  \"secs\": 78,\n"}
+,{"stream_name":"stdout","time":743.073930231,"data":"  \"meta\": \"{'path': '/kaggle/working/out/raw_pop_a/d267b07b-1fc6-8c41-5337-c668ee5a90ee.wav', 'key': 'd267b07b-1fc6-8c41-5337-c668ee5a90ee', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast piano-driven J-pop, bittersweet and danceable, minor key. Rapid staccato piano chords, bouncy syncopated bass, crisp punchy drums, shimmering synths, catchy synth lead hook, dreamy psychedelic phaser guitar, warm tape saturation, sad feeling but energetic, big chorus, nostalgic winter night, Japanese anime opening, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 136, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 201, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': T\"\n"}
+,{"stream_name":"stdout","time":743.073936084,"data":" },\n"}
+,{"stream_name":"stdout","time":743.073938349,"data":" {\n"}
+,{"stream_name":"stdout","time":743.073959321,"data":"  \"name\": \"pop_b\",\n"}
+,{"stream_name":"stdout","time":743.073963892,"data":"  \"lm\": true,\n"}
+,{"stream_name":"stdout","time":743.073968061,"data":"  \"path\": \"/kaggle/working/out/cand_pop_b.wav\",\n"}
+,{"stream_name":"stdout","time":743.073972546,"data":"  \"secs\": 78,\n"}
+,{"stream_name":"stdout","time":743.073977398,"data":"  \"meta\": \"{'path': '/kaggle/working/out/raw_pop_b/b24788c7-fbe9-98c0-f6b2-405910d1f6a9.wav', 'key': 'b24788c7-fbe9-98c0-f6b2-405910d1f6a9', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast piano-driven J-pop, bittersweet and danceable, minor key. Rapid staccato piano chords, bouncy syncopated bass, crisp punchy drums, shimmering synths, catchy synth lead hook, dreamy psychedelic phaser guitar, warm tape saturation, sad feeling but energetic, big chorus, nostalgic winter night, Japanese anime opening, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 136, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 202, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': T\"\n"}
+,{"stream_name":"stdout","time":743.073986792,"data":" }\n"}
+,{"stream_name":"stdout","time":743.073990543,"data":"]\n"}
+,{"stream_name":"stdout","time":743.073994204,"data":"\n"}
+,{"stream_name":"stdout","time":743.073998204,"data":"$ cd /kaggle/working/ACE-Step-1.5 \u0026\u0026 uv pip install -q --python /kaggle/working/ACE-Step-1.5/.venv/bin/python demucs 2\u003e\u00261 | tail -2  [t=742s]\n"}
+,{"stream_name":"stdout","time":743.661883711,"data":"\n"}
+,{"stream_name":"stdout","time":743.661910391,"data":"\n"}
+,{"stream_name":"stdout","time":743.661914936,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_pop_a.wav 2\u003e\u00261 | tail -3  [t=742s]\n"}
+,{"stream_name":"stdout","time":763.800774692,"data":"Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s\n"}
+,{"stream_name":"stdout","time":763.800813462,"data":"Separating track /kaggle/working/out/cand_pop_a.wav\n"}
+,{"stream_name":"stdout","time":763.800817308,"data":"\n"}
+,{"stream_name":"stdout","time":763.800819805,"data":"  0%|                                                                                  | 0.0/152.1 [00:00\u003c?, ?seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800823931,"data":"  4%|██▊                                                                      | 5.85/152.1 [00:01\u003c00:26,  5.51seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800865546,"data":"  8%|█████▌                                                                   | 11.7/152.1 [00:01\u003c00:13, 10.31seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800874093,"data":" 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01\u003c00:09, 14.45seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800878696,"data":" 15%|███████████▏                                                             | 23.4/152.1 [00:01\u003c00:07, 17.83seconds/s]\n"}
+,{"stream_name":"stdout","time":763.8008827,"data":" 19%|█████████████▊                                                          | 29.25/152.1 [00:01\u003c00:06, 20.35seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800886771,"data":" 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:02\u003c00:05, 22.31seconds/s]\n"}
+,{"stream_name":"stdout","time":763.80089124,"data":" 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02\u003c00:04, 23.74seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800895632,"data":" 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02\u003c00:04, 24.83seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800899661,"data":" 35%|████████████████████████▉                                               | 52.65/152.1 [00:02\u003c00:03, 25.58seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800903778,"data":" 38%|████████████████████████████                                             | 58.5/152.1 [00:02\u003c00:03, 26.16seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800907772,"data":" 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:03\u003c00:03, 26.43seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800913898,"data":" 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03\u003c00:03, 26.79seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800917985,"data":" 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03\u003c00:02, 26.97seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800922184,"data":" 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03\u003c00:02, 27.02seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800926249,"data":" 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:04\u003c00:02, 27.14seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800930504,"data":" 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:04\u003c00:02, 27.24seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800934784,"data":" 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04\u003c00:01, 27.34seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800941122,"data":" 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04\u003c00:01, 27.40seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800952998,"data":" 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04\u003c00:01, 27.39seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800956008,"data":" 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:05\u003c00:01, 27.44seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800958873,"data":" 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05\u003c00:01, 27.40seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800962028,"data":" 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05\u003c00:00, 27.49seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800964926,"data":" 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05\u003c00:00, 27.47seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800967815,"data":" 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05\u003c00:00, 27.44seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800970744,"data":" 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:06\u003c00:00, 27.37seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800973612,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 27.56seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800976479,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 23.78seconds/s]\n"}
+,{"stream_name":"stdout","time":763.800979455,"data":"\n"}
+,{"stream_name":"stdout","time":763.800981739,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_pop_b.wav 2\u003e\u00261 | tail -3  [t=762s]\n"}
+,{"stream_name":"stdout","time":781.688965323,"data":"Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s\n"}
+,{"stream_name":"stdout","time":781.689004679,"data":"Separating track /kaggle/working/out/cand_pop_b.wav\n"}
+,{"stream_name":"stdout","time":781.689010623,"data":"\n"}
+,{"stream_name":"stdout","time":781.689014861,"data":"  0%|                                                                                  | 0.0/152.1 [00:00\u003c?, ?seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689019952,"data":"  4%|██▊                                                                      | 5.85/152.1 [00:00\u003c00:18,  7.94seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689025318,"data":"  8%|█████▌                                                                   | 11.7/152.1 [00:00\u003c00:10, 13.38seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689043385,"data":" 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01\u003c00:07, 17.45seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689046352,"data":" 15%|███████████▏                                                             | 23.4/152.1 [00:01\u003c00:06, 20.31seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689048791,"data":" 19%|█████████████▊                                                          | 29.25/152.1 [00:01\u003c00:05, 22.42seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689051247,"data":" 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:01\u003c00:04, 23.87seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689053671,"data":" 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02\u003c00:04, 25.00seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689056256,"data":" 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02\u003c00:04, 25.68seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689058727,"data":" 35%|████████████████████████▉                                               | 52.65/152.1 [00:02\u003c00:03, 26.22seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689061205,"data":" 38%|████████████████████████████                                             | 58.5/152.1 [00:02\u003c00:03, 26.48seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689063702,"data":" 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:02\u003c00:03, 26.74seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689082604,"data":" 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03\u003c00:03, 26.89seconds/s]\n"}
+,{"stream_name":"stdout","time":781.68908802,"data":" 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03\u003c00:02, 26.98seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689092664,"data":" 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03\u003c00:02, 27.15seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689103367,"data":" 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:03\u003c00:02, 27.17seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689107697,"data":" 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:03\u003c00:02, 27.32seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689111654,"data":" 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04\u003c00:01, 27.26seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689115619,"data":" 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04\u003c00:01, 27.27seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689123521,"data":" 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04\u003c00:01, 27.30seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689127539,"data":" 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:04\u003c00:01, 27.28seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689131552,"data":" 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05\u003c00:01, 27.21seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689136334,"data":" 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05\u003c00:00, 27.02seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689140419,"data":" 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05\u003c00:00, 26.81seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689144578,"data":" 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05\u003c00:00, 26.92seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689153316,"data":" 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:05\u003c00:00, 27.08seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689156302,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 27.15seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689159026,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 24.86seconds/s]\n"}
+,{"stream_name":"stdout","time":781.689161746,"data":"\n"}
+,{"stream_name":"stdout","time":781.689163874,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_rock_a.wav 2\u003e\u00261 | tail -3  [t=780s]\n"}
+,{"stream_name":"stdout","time":799.759933936,"data":"Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s\n"}
+,{"stream_name":"stdout","time":799.759969391,"data":"Separating track /kaggle/working/out/cand_rock_a.wav\n"}
+,{"stream_name":"stdout","time":799.759972867,"data":"\n"}
+,{"stream_name":"stdout","time":799.759976237,"data":"  0%|                                                                                  | 0.0/152.1 [00:00\u003c?, ?seconds/s]\n"}
+,{"stream_name":"stdout","time":799.75999724,"data":"  4%|██▊                                                                      | 5.85/152.1 [00:00\u003c00:18,  7.97seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760002713,"data":"  8%|█████▌                                                                   | 11.7/152.1 [00:00\u003c00:10, 13.33seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760017402,"data":" 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01\u003c00:07, 17.46seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760021695,"data":" 15%|███████████▏                                                             | 23.4/152.1 [00:01\u003c00:06, 20.42seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760025593,"data":" 19%|█████████████▊                                                          | 29.25/152.1 [00:01\u003c00:05, 22.45seconds/s]\n"}
+,{"stream_name":"stdout","time":799.76002952,"data":" 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:01\u003c00:04, 23.88seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760033481,"data":" 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02\u003c00:04, 24.92seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760037475,"data":" 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02\u003c00:04, 25.50seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760041525,"data":" 35%|████████████████████████▉                                               | 52.65/152.1 [00:02\u003c00:03, 26.04seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760045567,"data":" 38%|████████████████████████████                                             | 58.5/152.1 [00:02\u003c00:03, 26.40seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760049658,"data":" 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:02\u003c00:03, 26.61seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760054941,"data":" 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03\u003c00:03, 26.90seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760059195,"data":" 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03\u003c00:02, 26.93seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760068895,"data":" 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03\u003c00:02, 27.00seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760071887,"data":" 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:03\u003c00:02, 27.00seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760074701,"data":" 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:03\u003c00:02, 26.95seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760077464,"data":" 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04\u003c00:01, 26.89seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760080217,"data":" 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04\u003c00:01, 27.04seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760085991,"data":" 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04\u003c00:01, 26.99seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760088913,"data":" 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:04\u003c00:01, 26.97seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760096367,"data":" 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05\u003c00:01, 27.11seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760104485,"data":" 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05\u003c00:00, 27.09seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760107475,"data":" 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05\u003c00:00, 27.06seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760110315,"data":" 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05\u003c00:00, 27.17seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760113153,"data":" 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:05\u003c00:00, 27.05seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760116119,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 27.16seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760119047,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 24.80seconds/s]\n"}
+,{"stream_name":"stdout","time":799.760203356,"data":"\n"}
+,{"stream_name":"stdout","time":799.760211324,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_rock_b.wav 2\u003e\u00261 | tail -3  [t=798s]\n"}
+,{"stream_name":"stdout","time":817.791653456,"data":"Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s\n"}
+,{"stream_name":"stdout","time":817.791702304,"data":"Separating track /kaggle/working/out/cand_rock_b.wav\n"}
+,{"stream_name":"stdout","time":817.791731476,"data":"\n"}
+,{"stream_name":"stdout","time":817.791737153,"data":"  0%|                                                                                  | 0.0/152.1 [00:00\u003c?, ?seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791742507,"data":"  4%|██▊                                                                      | 5.85/152.1 [00:00\u003c00:18,  7.90seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791748306,"data":"  8%|█████▌                                                                   | 11.7/152.1 [00:00\u003c00:10, 13.22seconds/s]\n"}
+,{"stream_name":"stdout","time":817.79176258,"data":" 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01\u003c00:07, 17.31seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791766515,"data":" 15%|███████████▏                                                             | 23.4/152.1 [00:01\u003c00:06, 20.16seconds/s]\n"}
+,{"stream_name":"stdout","time":817.79177072,"data":" 19%|█████████████▊                                                          | 29.25/152.1 [00:01\u003c00:05, 22.23seconds/s]\n"}
+,{"stream_name":"stdout","time":817.79177497,"data":" 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:01\u003c00:04, 23.74seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791779352,"data":" 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02\u003c00:04, 24.69seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791783789,"data":" 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02\u003c00:04, 25.40seconds/s]\n"}
+,{"stream_name":"stdout","time":817.79178809,"data":" 35%|████████████████████████▉                                               | 52.65/152.1 [00:02\u003c00:03, 25.91seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791792494,"data":" 38%|████████████████████████████                                             | 58.5/152.1 [00:02\u003c00:03, 26.20seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791796512,"data":" 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:02\u003c00:03, 26.40seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791802668,"data":" 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03\u003c00:03, 26.69seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791807221,"data":" 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03\u003c00:02, 26.71seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791811789,"data":" 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03\u003c00:02, 26.82seconds/s]\n"}
+,{"stream_name":"stdout","time":817.79181618,"data":" 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:03\u003c00:02, 27.01seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791820625,"data":" 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:03\u003c00:02, 27.01seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791825738,"data":" 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04\u003c00:01, 26.84seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791831079,"data":" 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04\u003c00:01, 27.00seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791852971,"data":" 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04\u003c00:01, 26.93seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791865109,"data":" 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:04\u003c00:01, 26.85seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791869966,"data":" 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05\u003c00:01, 26.83seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791875674,"data":" 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05\u003c00:00, 26.89seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791880273,"data":" 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05\u003c00:00, 26.87seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791884777,"data":" 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05\u003c00:00, 26.81seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791889526,"data":" 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:05\u003c00:00, 26.90seconds/s]\n"}
+,{"stream_name":"stdout","time":817.791894602,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 27.00seconds/s]\n"}
+,{"stream_name":"stdout","time":817.79189944,"data":"100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06\u003c00:00, 24.64seconds/s]\n"}
+,{"stream_name":"stdout","time":817.808624712,"data":"\n"}
+,{"stream_name":"stdout","time":817.808645589,"data":"$ du -sh /kaggle/working/out; find /kaggle/working/out -type f | sort  [t=817s]\n"}
+,{"stream_name":"stdout","time":817.821857428,"data":"295M\t/kaggle/working/out\n"}
+,{"stream_name":"stdout","time":817.821876995,"data":"/kaggle/working/out/cand_pop_a.wav\n"}
+,{"stream_name":"stdout","time":817.821881255,"data":"/kaggle/working/out/cand_pop_b.wav\n"}
+,{"stream_name":"stdout","time":817.821884686,"data":"/kaggle/working/out/cand_rock_a.wav\n"}
+,{"stream_name":"stdout","time":817.821888971,"data":"/kaggle/working/out/cand_rock_b.wav\n"}
+,{"stream_name":"stdout","time":817.821892536,"data":"/kaggle/working/out/done.json\n"}
+,{"stream_name":"stdout","time":817.821896231,"data":"/kaggle/working/out/jobs.json\n"}
+,{"stream_name":"stdout","time":817.821903739,"data":"/kaggle/working/out/log.txt\n"}
+,{"stream_name":"stdout","time":817.821907445,"data":"/kaggle/working/out/stems/cand_pop_a/bass.flac\n"}
+,{"stream_name":"stdout","time":817.821910735,"data":"/kaggle/working/out/stems/cand_pop_a/drums.flac\n"}
+,{"stream_name":"stdout","time":817.821914497,"data":"/kaggle/working/out/stems/cand_pop_a/guitar.flac\n"}
+,{"stream_name":"stdout","time":817.821927082,"data":"/kaggle/working/out/stems/cand_pop_a/other.flac\n"}
+,{"stream_name":"stdout","time":817.821930841,"data":"/kaggle/working/out/stems/cand_pop_a/piano.flac\n"}
+,{"stream_name":"stdout","time":817.821934079,"data":"/kaggle/working/out/stems/cand_pop_a/vocals.flac\n"}
+,{"stream_name":"stdout","time":817.8219378,"data":"/kaggle/working/out/stems/cand_pop_b/bass.flac\n"}
+,{"stream_name":"stdout","time":817.821941515,"data":"/kaggle/working/out/stems/cand_pop_b/drums.flac\n"}
+,{"stream_name":"stdout","time":817.821945507,"data":"/kaggle/working/out/stems/cand_pop_b/guitar.flac\n"}
+,{"stream_name":"stdout","time":817.821949511,"data":"/kaggle/working/out/stems/cand_pop_b/other.flac\n"}
+,{"stream_name":"stdout","time":817.82195301,"data":"/kaggle/working/out/stems/cand_pop_b/piano.flac\n"}
+,{"stream_name":"stdout","time":817.821956479,"data":"/kaggle/working/out/stems/cand_pop_b/vocals.flac\n"}
+,{"stream_name":"stdout","time":817.821959833,"data":"/kaggle/working/out/stems/cand_rock_a/bass.flac\n"}
+,{"stream_name":"stdout","time":817.821962987,"data":"/kaggle/working/out/stems/cand_rock_a/drums.flac\n"}
+,{"stream_name":"stdout","time":817.821966211,"data":"/kaggle/working/out/stems/cand_rock_a/guitar.flac\n"}
+,{"stream_name":"stdout","time":817.821969557,"data":"/kaggle/working/out/stems/cand_rock_a/other.flac\n"}
+,{"stream_name":"stdout","time":817.821973125,"data":"/kaggle/working/out/stems/cand_rock_a/piano.flac\n"}
+,{"stream_name":"stdout","time":817.821976415,"data":"/kaggle/working/out/stems/cand_rock_a/vocals.flac\n"}
+,{"stream_name":"stdout","time":817.821979785,"data":"/kaggle/working/out/stems/cand_rock_b/bass.flac\n"}
+,{"stream_name":"stdout","time":817.821983476,"data":"/kaggle/working/out/stems/cand_rock_b/drums.flac\n"}
+,{"stream_name":"stdout","time":817.821987288,"data":"/kaggle/working/out/stems/cand_rock_b/guitar.flac\n"}
+,{"stream_name":"stdout","time":817.821991092,"data":"/kaggle/working/out/stems/cand_rock_b/other.flac\n"}
+,{"stream_name":"stdout","time":817.821994891,"data":"/kaggle/working/out/stems/cand_rock_b/piano.flac\n"}
+,{"stream_name":"stdout","time":817.821999307,"data":"/kaggle/working/out/stems/cand_rock_b/vocals.flac\n"}
+,{"stream_name":"stdout","time":817.822002622,"data":"ALL DONE in 817s\n"}
+,{"stream_name":"stderr","time":820.586206176,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":820.586262764,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":820.946723109,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":820.946749799,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":822.475440858,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":823.667756394,"data":"[NbConvertApp] Writing 300263 bytes to __results__.html\n"}
+]

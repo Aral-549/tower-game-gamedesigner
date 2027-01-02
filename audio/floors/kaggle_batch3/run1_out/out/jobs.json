@@ -1,0 +1,122 @@
+[
+ {
+  "name": "f07_a",
+  "caption": "Fast tense electronic anime rock in B minor, mechanical and driving. Arpeggiated synthesizers, chopped distorted guitar riffs, fast hi-hats, heavy 808 bass, glitchy digital hits, live rock drums, a recurring two-note motif of two short muted guitar stabs, a sky city of machines that ran itself to death, guilt and speed, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 160,
+  "key": "B minor",
+  "duration": 120,
+  "seed": 731
+ },
+ {
+  "name": "f07_b",
+  "caption": "Fast tense electronic anime rock in B minor, mechanical and driving. Arpeggiated synthesizers, chopped distorted guitar riffs, fast hi-hats, heavy 808 bass, glitchy digital hits, live rock drums, a recurring two-note motif of two short muted guitar stabs, a sky city of machines that ran itself to death, guilt and speed, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 160,
+  "key": "B minor",
+  "duration": 120,
+  "seed": 732
+ },
+ {
+  "name": "f07_c",
+  "caption": "Fast tense electronic anime rock in B minor, mechanical and driving. Arpeggiated synthesizers, chopped distorted guitar riffs, fast hi-hats, heavy 808 bass, glitchy digital hits, live rock drums, a recurring two-note motif of two short muted guitar stabs, a sky city of machines that ran itself to death, guilt and speed, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 160,
+  "key": "B minor",
+  "duration": 120,
+  "seed": 733
+ },
+ {
+  "name": "f08_a",
+  "caption": "Hollow numb psychedelic rock that builds into a fierce anime rock climax, G minor. Warbly detuned keys, lo-fi tape drums that turn into big live drums, fuzz bass, phaser guitars, a recurring motif of one single short muted guitar stab where two are expected, losing a memory, empty then furious, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 132,
+  "key": "G minor",
+  "duration": 120,
+  "seed": 831
+ },
+ {
+  "name": "f08_b",
+  "caption": "Hollow numb psychedelic rock that builds into a fierce anime rock climax, G minor. Warbly detuned keys, lo-fi tape drums that turn into big live drums, fuzz bass, phaser guitars, a recurring motif of one single short muted guitar stab where two are expected, losing a memory, empty then furious, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 132,
+  "key": "G minor",
+  "duration": 120,
+  "seed": 832
+ },
+ {
+  "name": "f08_c",
+  "caption": "Hollow numb psychedelic rock that builds into a fierce anime rock climax, G minor. Warbly detuned keys, lo-fi tape drums that turn into big live drums, fuzz bass, phaser guitars, a recurring motif of one single short muted guitar stab where two are expected, losing a memory, empty then furious, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 132,
+  "key": "G minor",
+  "duration": 120,
+  "seed": 833
+ },
+ {
+  "name": "f09_a",
+  "caption": "Huge epic anime rock in D minor, slow half-time groove, lonely and ancient. Stacked heavy guitars, brass and string pad, pounding toms, deep bass, a clear bell lead melody, a recurring two-note motif of two short muted guitar stabs, an old dragon alone at the end of the world, vast and sorrowful, powerful, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 96,
+  "key": "D minor",
+  "duration": 120,
+  "seed": 931
+ },
+ {
+  "name": "f09_b",
+  "caption": "Huge epic anime rock in D minor, slow half-time groove, lonely and ancient. Stacked heavy guitars, brass and string pad, pounding toms, deep bass, a clear bell lead melody, a recurring two-note motif of two short muted guitar stabs, an old dragon alone at the end of the world, vast and sorrowful, powerful, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 96,
+  "key": "D minor",
+  "duration": 120,
+  "seed": 932
+ },
+ {
+  "name": "f09_c",
+  "caption": "Huge epic anime rock in D minor, slow half-time groove, lonely and ancient. Stacked heavy guitars, brass and string pad, pounding toms, deep bass, a clear bell lead melody, a recurring two-note motif of two short muted guitar stabs, an old dragon alone at the end of the world, vast and sorrowful, powerful, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 96,
+  "key": "D minor",
+  "duration": 120,
+  "seed": 933
+ },
+ {
+  "name": "f10_a",
+  "caption": "Still warm psychedelic pop ballad in A minor that swells into a full band and lifts toward A major. Music box melody, soft Rhodes piano, brushed drum kit, warm round bass, gentle guitars, a recurring two-note motif of two short muted guitar stabs heard clearly and alone, a quiet table at the top of a tower, tender and heartbreaking, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 84,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 1031
+ },
+ {
+  "name": "f10_b",
+  "caption": "Still warm psychedelic pop ballad in A minor that swells into a full band and lifts toward A major. Music box melody, soft Rhodes piano, brushed drum kit, warm round bass, gentle guitars, a recurring two-note motif of two short muted guitar stabs heard clearly and alone, a quiet table at the top of a tower, tender and heartbreaking, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 84,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 1032
+ },
+ {
+  "name": "f10_c",
+  "caption": "Still warm psychedelic pop ballad in A minor that swells into a full band and lifts toward A major. Music box melody, soft Rhodes piano, brushed drum kit, warm round bass, gentle guitars, a recurring two-note motif of two short muted guitar stabs heard clearly and alone, a quiet table at the top of a tower, tender and heartbreaking, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 84,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 1033
+ }
+]

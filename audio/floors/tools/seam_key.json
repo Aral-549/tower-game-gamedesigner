@@ -1,0 +1,299 @@
+{
+ "f01_a": {
+  "click_score": [
+   24.65,
+   23.86
+  ],
+  "click_p99_in_loop": 66.08,
+  "key_est": "C major",
+  "key_r": 0.617
+ },
+ "f01_b": {
+  "click_score": [
+   134.48,
+   137.28
+  ],
+  "click_p99_in_loop": 518.45,
+  "key_est": "A minor",
+  "key_r": 0.609
+ },
+ "f02_a": {
+  "click_score": [
+   5.27,
+   5.52
+  ],
+  "click_p99_in_loop": 15.56,
+  "key_est": "D minor",
+  "key_r": 0.861
+ },
+ "f02_b": {
+  "click_score": [
+   1.57,
+   1.45
+  ],
+  "click_p99_in_loop": 23.97,
+  "key_est": "D minor",
+  "key_r": 0.938
+ },
+ "f03_a": {
+  "click_score": [
+   28.2,
+   28.09
+  ],
+  "click_p99_in_loop": 11210.39,
+  "key_est": "C major",
+  "key_r": 0.824
+ },
+ "f03_b": {
+  "click_score": [
+   3123.74,
+   3240.46
+  ],
+  "click_p99_in_loop": 1766.71,
+  "key_est": "E minor",
+  "key_r": 0.845
+ },
+ "f04_a": {
+  "click_score": [
+   139.11,
+   143.36
+  ],
+  "click_p99_in_loop": 378.7,
+  "key_est": "A minor",
+  "key_r": 0.501
+ },
+ "f04_b": {
+  "click_score": [
+   381.9,
+   387.99
+  ],
+  "click_p99_in_loop": 851.91,
+  "key_est": "F major",
+  "key_r": 0.679
+ },
+ "f04_c": {
+  "click_score": [
+   41.54,
+   44.03
+  ],
+  "click_p99_in_loop": 1066.97,
+  "key_est": "F major",
+  "key_r": 0.545
+ },
+ "f05_a": {
+  "click_score": [
+   12.72,
+   13.07
+  ],
+  "click_p99_in_loop": 50.64,
+  "key_est": "A minor",
+  "key_r": 0.706
+ },
+ "f05_b": {
+  "click_score": [
+   3.0,
+   3.27
+  ],
+  "click_p99_in_loop": 71.67,
+  "key_est": "A minor",
+  "key_r": 0.674
+ },
+ "f05_c": {
+  "click_score": [
+   9.27,
+   10.68
+  ],
+  "click_p99_in_loop": 82.4,
+  "key_est": "A minor",
+  "key_r": 0.767
+ },
+ "f06_a": {
+  "click_score": [
+   1462.39,
+   1383.09
+  ],
+  "click_p99_in_loop": 89.16,
+  "key_est": "E minor",
+  "key_r": 0.898
+ },
+ "f06_b": {
+  "click_score": [
+   184.54,
+   172.07
+  ],
+  "click_p99_in_loop": 653.47,
+  "key_est": "E minor",
+  "key_r": 0.821
+ },
+ "f06_c": {
+  "click_score": [
+   3.31,
+   3.32
+  ],
+  "click_p99_in_loop": 28.46,
+  "key_est": "E minor",
+  "key_r": 0.723
+ },
+ "f07_a": {
+  "click_score": [
+   2.99,
+   2.66
+  ],
+  "click_p99_in_loop": 61.38,
+  "key_est": "D major",
+  "key_r": 0.676
+ },
+ "f07_b": {
+  "click_score": [
+   2.74,
+   2.77
+  ],
+  "click_p99_in_loop": 20.3,
+  "key_est": "A minor",
+  "key_r": 0.606
+ },
+ "f07_c": {
+  "click_score": [
+   2.75,
+   2.58
+  ],
+  "click_p99_in_loop": 25.74,
+  "key_est": "F# minor",
+  "key_r": 0.419
+ },
+ "f08_a": {
+  "click_score": [
+   3.67,
+   4.18
+  ],
+  "click_p99_in_loop": 206.78,
+  "key_est": "D minor",
+  "key_r": 0.772
+ },
+ "f08_b": {
+  "click_score": [
+   39.42,
+   34.99
+  ],
+  "click_p99_in_loop": 29.27,
+  "key_est": "D minor",
+  "key_r": 0.665
+ },
+ "f08_c": {
+  "click_score": [
+   50.08,
+   50.46
+  ],
+  "click_p99_in_loop": 79.49,
+  "key_est": "F major",
+  "key_r": 0.735
+ },
+ "f09_a": {
+  "click_score": [
+   6.84,
+   6.03
+  ],
+  "click_p99_in_loop": 751.78,
+  "key_est": "D minor",
+  "key_r": 0.713
+ },
+ "f09_b": {
+  "click_score": [
+   1382.58,
+   1382.58
+  ],
+  "click_p99_in_loop": 922.71,
+  "key_est": "D minor",
+  "key_r": 0.692
+ },
+ "f09_c": {
+  "click_score": [
+   10.66,
+   11.58
+  ],
+  "click_p99_in_loop": 15.9,
+  "key_est": "D minor",
+  "key_r": 0.904
+ },
+ "f10_a": {
+  "click_score": [
+   14.9,
+   15.77
+  ],
+  "click_p99_in_loop": 4990.52,
+  "key_est": "A minor",
+  "key_r": 0.76
+ },
+ "f10_b": {
+  "click_score": [
+   2.37,
+   2.41
+  ],
+  "click_p99_in_loop": 687.45,
+  "key_est": "A minor",
+  "key_r": 0.809
+ },
+ "f10_c": {
+  "click_score": [
+   1.08,
+   1.18
+  ],
+  "click_p99_in_loop": 5323.59,
+  "key_est": "C major",
+  "key_r": 0.71
+ },
+ "f01_d": {
+  "click_score": [
+   1.15,
+   1.15
+  ],
+  "click_p99_in_loop": 206.61,
+  "key_est": "A minor",
+  "key_r": 0.876
+ },
+ "f03_d": {
+  "click_score": [
+   100.02,
+   99.4
+  ],
+  "click_p99_in_loop": 873.02,
+  "key_est": "C major",
+  "key_r": 0.702
+ },
+ "f03_e": {
+  "click_score": [
+   0.57,
+   0.6
+  ],
+  "click_p99_in_loop": 919.4,
+  "key_est": "C major",
+  "key_r": 0.769
+ },
+ "f01_e_seed142_rejected": {
+  "click_score": [
+   0.26,
+   0.26
+  ],
+  "click_p99_in_loop": 389.84,
+  "key_est": "D minor",
+  "key_r": 0.4
+ },
+ "f01_e": {
+  "click_score": [
+   8.82,
+   8.9
+  ],
+  "click_p99_in_loop": 155.13,
+  "key_est": "C major",
+  "key_r": 0.69
+ },
+ "f03_f_rejected": {
+  "click_score": [
+   198.96,
+   197.9
+  ],
+  "click_p99_in_loop": 8424.25,
+  "key_est": "C major",
+  "key_r": 0.603
+ }
+}

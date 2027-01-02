@@ -1,0 +1,64 @@
+[
+ {
+  "name": "rock_a",
+  "caption": "Fast emotional anime opening rock, J-pop sad banger, minor key. Driving live drums with fast hi-hats and big snare fills, punchy overdriven electric guitars, melodic fast bass lines, sparkling bright piano riff, glittering synth arpeggios, explosive anthemic chorus with soaring lead guitar melody, bittersweet saudade, longing and hope, cold winter night, polished Japanese anime soundtrack production, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 170,
+  "seed": 101,
+  "key": "A minor",
+  "duration": 150
+ },
+ {
+  "name": "rock_b",
+  "caption": "Fast emotional anime opening rock, J-pop sad banger, minor key. Driving live drums with fast hi-hats and big snare fills, punchy overdriven electric guitars, melodic fast bass lines, sparkling bright piano riff, glittering synth arpeggios, explosive anthemic chorus with soaring lead guitar melody, bittersweet saudade, longing and hope, cold winter night, polished Japanese anime soundtrack production, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 170,
+  "seed": 102,
+  "key": "A minor",
+  "duration": 150
+ },
+ {
+  "name": "pop_a",
+  "caption": "Fast piano-driven J-pop, bittersweet and danceable, minor key. Rapid staccato piano chords, bouncy syncopated bass, crisp punchy drums, shimmering synths, catchy synth lead hook, dreamy psychedelic phaser guitar, warm tape saturation, sad feeling but energetic, big chorus, nostalgic winter night, Japanese anime opening, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 136,
+  "seed": 201,
+  "key": "A minor",
+  "duration": 150
+ },
+ {
+  "name": "pop_b",
+  "caption": "Fast piano-driven J-pop, bittersweet and danceable, minor key. Rapid staccato piano chords, bouncy syncopated bass, crisp punchy drums, shimmering synths, catchy synth lead hook, dreamy psychedelic phaser guitar, warm tape saturation, sad feeling but energetic, big chorus, nostalgic winter night, Japanese anime opening, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 136,
+  "seed": 202,
+  "key": "A minor",
+  "duration": 150
+ },
+ {
+  "name": "vox_a",
+  "caption": "Fast emotional J-pop anime opening, sad banger, minor key. Clear expressive young female Japanese vocal, rapid staccato piano chords, driving drums, overdriven electric guitars, melodic bass, shimmering synths, explosive catchy chorus, bittersweet saudade, longing and hope, polished Japanese production",
+  "lyrics": "[Intro]\n\n[Verse 1]\n冷たい夜に 灯りがひとつ\n塔の影で 君を待ってた\n届かない声 胸の奥で\nまだ消えない あの日の歌\n\n[Pre-Chorus]\n戻れないと 知っていても\n足は勝手に 上を向く\n\n[Chorus]\nサウダージ 会いたくて\n階段を 駆け上がる\n涙さえ 光になって\n夜を越えて 君のもとへ\n\n[Verse 2]\n止まった時計 窓の向こう\n蛾が舞う 灯りのまわり\n小さな手を 握りしめて\nひとつずつ 扉を開く\n\n[Pre-Chorus]\n戻れないと 知っていても\n足は勝手に 上を向く\n\n[Chorus]\nサウダージ 会いたくて\n階段を 駆け上がる\n涙さえ 光になって\n夜を越えて 君のもとへ\n\n[Bridge]\nとん とん 二つの音\nそれが 帰り道の合図\n\n[Final Chorus]\nサウダージ 会いたくて\n最後の扉 開けたら\n涙さえ 光になって\n夜を越えて 君のもとへ\n\n[Outro]\n",
+  "instrumental": false,
+  "bpm": 170,
+  "seed": 301,
+  "lang": "ja",
+  "key": "A minor",
+  "duration": 150
+ },
+ {
+  "name": "vox_b",
+  "caption": "Fast emotional J-pop anime opening, sad banger, minor key. Clear expressive young female Japanese vocal, rapid staccato piano chords, driving drums, overdriven electric guitars, melodic bass, shimmering synths, explosive catchy chorus, bittersweet saudade, longing and hope, polished Japanese production",
+  "lyrics": "[Intro]\n\n[Verse 1]\n冷たい夜に 灯りがひとつ\n塔の影で 君を待ってた\n届かない声 胸の奥で\nまだ消えない あの日の歌\n\n[Pre-Chorus]\n戻れないと 知っていても\n足は勝手に 上を向く\n\n[Chorus]\nサウダージ 会いたくて\n階段を 駆け上がる\n涙さえ 光になって\n夜を越えて 君のもとへ\n\n[Verse 2]\n止まった時計 窓の向こう\n蛾が舞う 灯りのまわり\n小さな手を 握りしめて\nひとつずつ 扉を開く\n\n[Pre-Chorus]\n戻れないと 知っていても\n足は勝手に 上を向く\n\n[Chorus]\nサウダージ 会いたくて\n階段を 駆け上がる\n涙さえ 光になって\n夜を越えて 君のもとへ\n\n[Bridge]\nとん とん 二つの音\nそれが 帰り道の合図\n\n[Final Chorus]\nサウダージ 会いたくて\n最後の扉 開けたら\n涙さえ 光になって\n夜を越えて 君のもとへ\n\n[Outro]\n",
+  "instrumental": false,
+  "bpm": 170,
+  "seed": 302,
+  "lang": "ja",
+  "key": "A minor",
+  "duration": 150
+ }
+]

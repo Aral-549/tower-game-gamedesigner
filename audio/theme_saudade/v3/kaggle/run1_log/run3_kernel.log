@@ -1,0 +1,102 @@
+[{"stream_name":"stdout","time":1.151129522,"data":"\n"}
+,{"stream_name":"stdout","time":1.151185568,"data":"$ nvidia-smi --query-gpu=name,memory.total --format=csv  [t=0s]\n"}
+,{"stream_name":"stdout","time":1.18727124,"data":"name, memory.total [MiB]\n"}
+,{"stream_name":"stdout","time":1.187296878,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.187301994,"data":"Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":1.187322372,"data":"\n"}
+,{"stream_name":"stdout","time":1.187326774,"data":"$ git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5 /kaggle/working/ACE-Step-1.5 \u0026\u0026 git -C /kaggle/working/ACE-Step-1.5 log -1 --format='%H %cd'  [t=0s]\n"}
+,{"stream_name":"stdout","time":2.880507014,"data":"Cloning into '/kaggle/working/ACE-Step-1.5'...\n"}
+,{"stream_name":"stdout","time":2.880529937,"data":"2e59c9d00d62c86ddb3d3b779203a20663f001f7 Mon Dec 14 09:33:06 2026 +0800\n"}
+,{"stream_name":"stdout","time":2.880534296,"data":"\n"}
+,{"stream_name":"stdout","time":2.880538193,"data":"$ pip -q install uv  [t=2s]\n"}
+,{"stream_name":"stdout","time":8.863177381,"data":"\n"}
+,{"stream_name":"stdout","time":8.86320724,"data":"\n"}
+,{"stream_name":"stdout","time":8.863211886,"data":"$ cd /kaggle/working/ACE-Step-1.5 \u0026\u0026 uv sync -q 2\u003e\u00261 | tail -5  [t=8s]\n"}
+,{"stream_name":"stdout","time":117.141512133,"data":"\n"}
+,{"stream_name":"stdout","time":117.14206415,"data":"\n"}
+,{"stream_name":"stdout","time":117.14207876,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'  [t=116s]\n"}
+,{"stream_name":"stdout","time":123.109797892,"data":"2.10.0+cu128 True\n"}
+,{"stream_name":"stdout","time":123.109848249,"data":"\n"}
+,{"stream_name":"stdout","time":123.109860502,"data":"$ cd /kaggle/working/ACE-Step-1.5 \u0026\u0026 /kaggle/working/ACE-Step-1.5/.venv/bin/python -c \"from huggingface_hub import snapshot_download as s; print(s('ACE-Step/Ace-Step1.5', local_dir='checkpoints', allow_patterns=['acestep-v15-turbo/*','vae/*','Qwen3-Embedding-0.6B/*','acestep-5Hz-lm-1.7B/*','config.json']))\" 2\u003e\u00261 | tail -2  [t=122s]\n"}
+,{"stream_name":"stdout","time":152.280178039,"data":"\n"}
+,{"stream_name":"stdout","time":152.281879029,"data":"Fetching 26 files:   0%|          | 0/26 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":152.284880824,"data":"Fetching 26 files:   4%|▍         | 1/26 [00:00\u003c00:09,  2.53it/s]\n"}
+,{"stream_name":"stdout","time":152.288862195,"data":"Fetching 26 files:  19%|█▉        | 5/26 [00:28\u003c02:05,  5.99s/it]\n"}
+,{"stream_name":"stdout","time":152.291864269,"data":"Fetching 26 files: 100%|██████████| 26/26 [00:28\u003c00:00,  1.09s/it]\n"}
+,{"stream_name":"stdout","time":152.294872657,"data":"/kaggle/working/ACE-Step-1.5/checkpoints\n"}
+,{"stream_name":"stdout","time":152.297887241,"data":"\n"}
+,{"stream_name":"stdout","time":152.300898112,"data":"$ ls /kaggle/working/ACE-Step-1.5/checkpoints; du -sh /kaggle/working/ACE-Step-1.5/checkpoints/*  [t=151s]\n"}
+,{"stream_name":"stdout","time":152.320560632,"data":"acestep-5Hz-lm-1.7B\n"}
+,{"stream_name":"stdout","time":152.323889268,"data":"acestep-v15-turbo\n"}
+,{"stream_name":"stdout","time":152.327873011,"data":"config.json\n"}
+,{"stream_name":"stdout","time":152.330904497,"data":"Qwen3-Embedding-0.6B\n"}
+,{"stream_name":"stdout","time":152.333953086,"data":"vae\n"}
+,{"stream_name":"stdout","time":152.337866738,"data":"1.2G\t/kaggle/working/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B\n"}
+,{"stream_name":"stdout","time":152.340910322,"data":"3.5G\t/kaggle/working/ACE-Step-1.5/checkpoints/acestep-5Hz-lm-1.7B\n"}
+,{"stream_name":"stdout","time":152.346864818,"data":"4.5G\t/kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo\n"}
+,{"stream_name":"stdout","time":152.349897669,"data":"4.0K\t/kaggle/working/ACE-Step-1.5/checkpoints/config.json\n"}
+,{"stream_name":"stdout","time":152.352913548,"data":"322M\t/kaggle/working/ACE-Step-1.5/checkpoints/vae\n"}
+,{"stream_name":"stdout","time":152.355899445,"data":"\n"}
+,{"stream_name":"stdout","time":152.358925453,"data":"$ /kaggle/working/ACE-Step-1.5/.venv/bin/python /kaggle/working/gen.py /kaggle/working/ACE-Step-1.5 /kaggle/working/out 2\u003e\u00261 | grep -v -i 'it/s\\]\\|%|'   [t=151s]\n"}
+,{"stream_name":"stdout","time":258.502717732,"data":"2026-12-30 12:40:56.761 | DEBUG    | acestep.core.generation.handler.init_service_memory_basic:_apply_malloc_mmap_threshold:50 - [memory] Set M_MMAP_THRESHOLD=131072 for immediate OS reclaim of large frees\n"}
+,{"stream_name":"stdout","time":258.502788821,"data":"/kaggle/working/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torchao/quantization/quant_api.py:1811: SyntaxWarning: invalid escape sequence '\\.'\n"}
+,{"stream_name":"stdout","time":258.502795964,"data":"  \"\"\"Configuration class for applying different quantization configs to modules or parameters based on their fully qualified names (FQNs).\n"}
+,{"stream_name":"stdout","time":258.502801176,"data":"2026-12-30 12:41:14.798 | WARNING  | acestep.training.trainer:\u003cmodule\u003e:40 - bitsandbytes not installed. Using standard AdamW.\n"}
+,{"stream_name":"stdout","time":258.502807369,"data":"2026-12-30 12:41:14.961 | INFO     | acestep.gpu_config:get_gpu_memory_gb:578 - CUDA GPU detected: Tesla T4 (14.6 GB)\n"}
+,{"stream_name":"stdout","time":258.502812355,"data":"2026-12-30 12:41:14.961 | INFO     | acestep.core.generation.handler.init_service_orchestrator:initialize_service:87 - [initialize_service] ROCm/HIP device detected: using dtype=torch.float32 (set ACESTEP_ROCM_DTYPE=bfloat16 or float16 to override)\n"}
+,{"stream_name":"stdout","time":258.502818527,"data":"2026-12-30 12:41:14.968 | WARNING  | acestep.core.generation.handler.init_service_downloads:_sync_model_code_if_needed:71 - [initialize_service] Model code mismatch detected for 'acestep-v15-turbo': ['configuration_acestep_v15.py', 'modeling_acestep_v15_turbo.py']. Auto-syncing from acestep/models/...\n"}
+,{"stream_name":"stdout","time":258.502824109,"data":"2026-12-30 12:41:14.968 | DEBUG    | acestep.model_downloader:_sync_model_code_files:131 - [Model Sync] Synced configuration_acestep_v15.py -\u003e /kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo/configuration_acestep_v15.py\n"}
+,{"stream_name":"stdout","time":258.502844689,"data":"2026-12-30 12:41:14.969 | DEBUG    | acestep.model_downloader:_sync_model_code_files:131 - [Model Sync] Synced modeling_acestep_v15_turbo.py -\u003e /kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo/modeling_acestep_v15_turbo.py\n"}
+,{"stream_name":"stdout","time":258.502850683,"data":"2026-12-30 12:41:14.969 | INFO     | acestep.core.generation.handler.init_service_downloads:_sync_model_code_if_needed:76 - [initialize_service] Model code files synced successfully.\n"}
+,{"stream_name":"stdout","time":258.502860674,"data":"2026-12-30 12:41:15.217 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:151 - [initialize_service] Pre-Ampere CUDA detected: using eager attention for float16 numerical stability.\n"}
+,{"stream_name":"stdout","time":258.502865956,"data":"2026-12-30 12:41:15.217 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:174 - [initialize_service] Attempting to load model with attention implementation: eager\n"}
+,{"stream_name":"stdout","time":258.502870746,"data":"('[OK] Model initialized successfully on cuda\\nMain model: /kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo\\nVAE: /kaggle/working/ACE-Step-1.5/checkpoints/vae\\nText encoder: /kaggle/working/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B\\nDtype: torch.float32\\nAttention: eager\\nCompiled: False\\nQuantization: Disabled\\nOffload to CPU: False\\nOffload DiT to CPU: False\\nMLX DiT: Disabled\\nMLX VAE: Disabled', True)\n"}
+,{"stream_name":"stdout","time":258.502884919,"data":"DiT dtype torch.float32 | GPU GB used 12.31\n"}
+,{"stream_name":"stdout","time":258.502888992,"data":"2026-12-30 12:41:35.640 | INFO     | acestep.llm_inference:initialize:609 - loading 5Hz LM tokenizer... it may take 80~90s\n"}
+,{"stream_name":"stdout","time":258.502892833,"data":"2026-12-30 12:42:10.920 | INFO     | acestep.llm_inference:initialize:613 - 5Hz LM tokenizer loaded successfully in 35.28 seconds\n"}
+,{"stream_name":"stdout","time":258.502896559,"data":"2026-12-30 12:42:10.920 | INFO     | acestep.llm_inference:initialize:618 - Initializing constrained decoding processor...\n"}
+,{"stream_name":"stdout","time":258.502900311,"data":"2026-12-30 12:42:10.920 | INFO     | acestep.llm_inference:initialize:624 - Setting constrained decoding max_duration to 480s based on GPU config (tier: tier5)\n"}
+,{"stream_name":"stdout","time":258.502904099,"data":"2026-12-30 12:42:12.512 | DEBUG    | acestep.constrained_logits_processor:_precompute_audio_code_tokens:577 - Found 1535 audio code tokens with values outside valid range [0, 63999]\n"}
+,{"stream_name":"stdout","time":258.502908306,"data":"2026-12-30 12:42:16.415 | INFO     | acestep.llm_inference:initialize:632 - Constrained processor initialized in 5.49 seconds\n"}
+,{"stream_name":"stdout","time":258.502911961,"data":"2026-12-30 12:42:16.415 | INFO     | acestep.llm_inference:initialize:659 - flash_attn not installed: disabling CUDA graph capture for nano-vllm (SDPA fallback uses .item() calls in paged-cache decode that are incompatible with CUDA graph capture)\n"}
+,{"stream_name":"stdout","time":258.502916341,"data":"LM pt False ❌ Error initializing 5Hz LM: CUDA out of memory. Tried to allocate 48.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 2.81 MiB is free. Including non-PyTorch memory, this process has 14.56 GiB memory in use. Of the allocated memory 14.34 GiB is allocated by PyTorch, and 105.59 MiB is reserv\n"}
+,{"stream_name":"stdout","time":258.502921184,"data":"2026-12-30 12:42:31.376 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False\n"}
+,{"stream_name":"stdout","time":258.50292477,"data":"2026-12-30 12:42:31.377 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -\u003e 1.0 (turbo does not use CFG).\n"}
+,{"stream_name":"stdout","time":258.50292896,"data":"2026-12-30 12:42:31.377 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...\n"}
+,{"stream_name":"stdout","time":258.502932837,"data":"2026-12-30 12:42:31.377 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...\n"}
+,{"stream_name":"stdout","time":258.502936857,"data":"2026-12-30 12:42:31.824 | INFO     | acestep.core.generation.handler.generate_music:_vram_preflight_check:157 - [generate_music] VRAM pre-flight: 0.11 GB free, ~1.25 GB needed (batch=1, duration=150s, mode=turbo).\n"}
+,{"stream_name":"stdout","time":258.502940751,"data":"2026-12-30 12:42:31.824 | WARNING  | acestep.core.generation.handler.generate_music:_vram_preflight_check:172 - [generate_music] VRAM pre-flight failed: Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s).\n"}
+,{"stream_name":"stdout","time":258.502951432,"data":"vox_a nolm False Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s). 0s\n"}
+,{"stream_name":"stdout","time":258.502955156,"data":"2026-12-30 12:42:31.829 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False\n"}
+,{"stream_name":"stdout","time":258.502959049,"data":"2026-12-30 12:42:31.830 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -\u003e 1.0 (turbo does not use CFG).\n"}
+,{"stream_name":"stdout","time":258.502965022,"data":"2026-12-30 12:42:31.830 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...\n"}
+,{"stream_name":"stdout","time":258.502972449,"data":"2026-12-30 12:42:31.830 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...\n"}
+,{"stream_name":"stdout","time":258.502974874,"data":"2026-12-30 12:42:32.267 | INFO     | acestep.core.generation.handler.generate_music:_vram_preflight_check:157 - [generate_music] VRAM pre-flight: 0.11 GB free, ~1.25 GB needed (batch=1, duration=150s, mode=turbo).\n"}
+,{"stream_name":"stdout","time":258.502977363,"data":"2026-12-30 12:42:32.268 | WARNING  | acestep.core.generation.handler.generate_music:_vram_preflight_check:172 - [generate_music] VRAM pre-flight failed: Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s).\n"}
+,{"stream_name":"stdout","time":258.50298001,"data":"vox_b nolm False Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s). 0s\n"}
+,{"stream_name":"stdout","time":258.503255171,"data":"\n"}
+,{"stream_name":"stdout","time":258.503271725,"data":"$ ls -la /kaggle/working/out; cat /kaggle/working/out/done.json  [t=257s]\n"}
+,{"stream_name":"stdout","time":258.520150905,"data":"total 28\n"}
+,{"stream_name":"stdout","time":258.520168255,"data":"drwxr-xr-x 2 root root 4096 Dec 30 12:42 .\n"}
+,{"stream_name":"stdout","time":258.520172672,"data":"drwxr-xr-x 4 root root 4096 Dec 30 12:40 ..\n"}
+,{"stream_name":"stdout","time":258.52017592,"data":"-rw-r--r-- 1 root root    2 Dec 30 12:42 done.json\n"}
+,{"stream_name":"stdout","time":258.520179253,"data":"-rw-r--r-- 1 root root 2840 Dec 30 12:40 jobs.json\n"}
+,{"stream_name":"stdout","time":258.520183516,"data":"-rw-r--r-- 1 root root 8992 Dec 30 12:42 log.txt\n"}
+,{"stream_name":"stdout","time":258.520187832,"data":"[]\n"}
+,{"stream_name":"stdout","time":258.520191015,"data":"\n"}
+,{"stream_name":"stdout","time":258.520194719,"data":"$ cd /kaggle/working/ACE-Step-1.5 \u0026\u0026 uv pip install -q --python /kaggle/working/ACE-Step-1.5/.venv/bin/python demucs 2\u003e\u00261 | tail -2  [t=257s]\n"}
+,{"stream_name":"stdout","time":259.36620029,"data":"\n"}
+,{"stream_name":"stdout","time":259.366323125,"data":"\n"}
+,{"stream_name":"stdout","time":259.366336466,"data":"$ du -sh /kaggle/working/out; find /kaggle/working/out -type f | sort  [t=258s]\n"}
+,{"stream_name":"stdout","time":259.376596607,"data":"24K\t/kaggle/working/out\n"}
+,{"stream_name":"stdout","time":259.376616793,"data":"/kaggle/working/out/done.json\n"}
+,{"stream_name":"stdout","time":259.376622459,"data":"/kaggle/working/out/jobs.json\n"}
+,{"stream_name":"stdout","time":259.376626885,"data":"/kaggle/working/out/log.txt\n"}
+,{"stream_name":"stdout","time":259.376639735,"data":"ALL DONE in 258s\n"}
+,{"stream_name":"stderr","time":262.018343049,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":262.018371002,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":262.33372225,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":262.333744937,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":264.253008715,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":265.330155448,"data":"[NbConvertApp] Writing 302128 bytes to __results__.html\n"}
+]

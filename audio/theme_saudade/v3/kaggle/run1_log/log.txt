@@ -1,0 +1,276 @@
+$ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+$ git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5 /kaggle/working/ACE-Step-1.5 && git -C /kaggle/working/ACE-Step-1.5 log -1 --format='%H %cd'
+Cloning into '/kaggle/working/ACE-Step-1.5'...
+2e59c9d00d62c86ddb3d3b779203a20663f001f7 Mon Dec 14 09:33:06 2026 +0800
+$ pip -q install uv
+
+$ cd /kaggle/working/ACE-Step-1.5 && uv sync -q 2>&1 | tail -5
+
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'
+2.10.0+cu128 True
+$ cd /kaggle/working/ACE-Step-1.5 && /kaggle/working/ACE-Step-1.5/.venv/bin/python -c "from huggingface_hub import snapshot_download as s; print(s('ACE-Step/Ace-Step1.5', local_dir='checkpoints', allow_patterns=['acestep-v15-turbo/*','vae/*','Qwen3-Embedding-0.6B/*','acestep-5Hz-lm-1.7B/*','config.json']))" 2>&1 | tail -2
+
+Fetching 26 files:   0%|          | 0/26 [00:00<?, ?it/s]
+Fetching 26 files:   4%|▍         | 1/26 [00:00<00:17,  1.43it/s]
+Fetching 26 files:  19%|█▉        | 5/26 [00:26<01:59,  5.67s/it]
+Fetching 26 files: 100%|██████████| 26/26 [00:26<00:00,  1.03s/it]
+/kaggle/working/ACE-Step-1.5/checkpoints
+$ ls /kaggle/working/ACE-Step-1.5/checkpoints; du -sh /kaggle/working/ACE-Step-1.5/checkpoints/*
+acestep-5Hz-lm-1.7B
+acestep-v15-turbo
+config.json
+Qwen3-Embedding-0.6B
+vae
+1.2G	/kaggle/working/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B
+3.5G	/kaggle/working/ACE-Step-1.5/checkpoints/acestep-5Hz-lm-1.7B
+4.5G	/kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo
+4.0K	/kaggle/working/ACE-Step-1.5/checkpoints/config.json
+322M	/kaggle/working/ACE-Step-1.5/checkpoints/vae
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python /kaggle/working/gen.py /kaggle/working/ACE-Step-1.5 /kaggle/working/out 2>&1 | grep -v -i 'it/s\]\|%|' 
+
+  File "/kaggle/working/gen.py", line 27, in <module>
+    r = generate_music(h, lm if use_lm else None, p, c, save_dir=sd)
+        │              │  │     │                 │  │           └ '/kaggle/working/out/raw_vox_b'
+        │              │  │     │                 │  └ GenerationConfig(batch_size=1, allow_lm_batch=False, use_random_seed=False, seeds=[302], lm_batch_chunk_size=8, constrained_d...
+        │              │  │     │                 └ GenerationParams(task_type='text2music', instruction='Fill the audio semantic mask based on the given conditions:', reference...
+        │              │  │     └ False
+        │              │  └ <acestep.llm_inference.LLMHandler object at 0x7ecaac33ab40>
+        │              └ <acestep.handler.AceStepHandler object at 0x7ecab04e3650>
+        └ <function generate_music at 0x7ecab0035580>
+
+  File "/kaggle/working/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Fast emotional J-pop anime opening, sad banger, minor key. Clear expressive young female Japanese vocal, rapid ...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7ecadeb42ac0>
+             └ <acestep.handler.AceStepHandler object at 0x7ecab04e3650>
+
+> File "/kaggle/working/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 465, in generate_music
+    pred_latents, time_costs = self._prepare_generate_music_decode_state(
+                               │    └ <function GenerateMusicDecodeMixin._prepare_generate_music_decode_state at 0x7ecadeb42c00>
+                               └ <acestep.handler.AceStepHandler object at 0x7ecab04e3650>
+
+  File "/kaggle/working/ACE-Step-1.5/acestep/core/generation/handler/generate_music_decode.py", line 81, in _prepare_generate_music_decode_state
+    raise RuntimeError("\n".join(hints))
+                                 └ ['Generation produced NaN or Inf latents (shape=[1, 3750, 64], dtype=torch.float16, device=cuda:0, nan=240000, inf=0).', 'Com...
+
+RuntimeError: Generation produced NaN or Inf latents (shape=[1, 3750, 64], dtype=torch.float16, device=cuda:0, nan=240000, inf=0).
+Common causes and fixes:
+  1. LoRA/adapter trained on an older model version — retrain or update the adapter.
+  2. Checkpoint/config mismatch — verify model checkpoints match this release.
+  3. Unsupported quantization/backend — try running with --backend pt.
+  4. CPU offload left parameters on wrong device — restart and regenerate.
+  5. Float16 overflow on pre-Ampere GPU — set ACESTEP_DTYPE=float32.
+vox_b nolm False Generation produced NaN or Inf latents (shape=[1, 3750, 64], dtype=torch.float16, device=cuda:0, nan=240000, inf=0).
+Common causes and fixes:
+  1. LoRA/adapter trained on an older model version — retrain or update the adapter.
+  2. Checkpoint/config mismatch — verify model checkpoints match this release.
+  3. Unsupported quantization/backend — try running with --backend pt.
+  4. CPU offload left parameters on wrong device — restart and regenerate.
+  5. Float16 overflow on pre-Ampere GPU — set ACESTEP_DTYPE=float32. 8s
+$ ls -la /kaggle/working/out; cat /kaggle/working/out/done.json
+-rw-r--r-- 1 root root 28800078 Dec 29 18:22 cand_pop_b.wav
+-rw-r--r-- 1 root root 28800078 Dec 29 18:19 cand_rock_a.wav
+-rw-r--r-- 1 root root 28800078 Dec 29 18:20 cand_rock_b.wav
+-rw-r--r-- 1 root root     8466 Dec 29 18:25 done.json
+-rw-r--r-- 1 root root     5024 Dec 29 18:15 jobs.json
+-rw-r--r-- 1 root root     5241 Dec 29 18:25 log.txt
+drwxr-xr-x 2 root root     4096 Dec 29 18:21 raw_pop_a
+drwxr-xr-x 2 root root     4096 Dec 29 18:22 raw_pop_b
+drwxr-xr-x 2 root root     4096 Dec 29 18:19 raw_rock_a
+drwxr-xr-x 2 root root     4096 Dec 29 18:20 raw_rock_b
+[
+ {
+  "name": "rock_a",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_rock_a.wav",
+  "secs": 84,
+  "meta": "{'path': '/kaggle/working/out/raw_rock_a/02dcad4c-e6f0-7c5b-6ce2-544e9f26a7c6.wav', 'key': '02dcad4c-e6f0-7c5b-6ce2-544e9f26a7c6', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast emotional anime opening rock, J-pop sad banger, minor key. Driving live drums with fast hi-hats and big snare fills, punchy overdriven electric guitars, melodic fast bass lines, sparkling bright piano riff, glittering synth arpeggios, explosive anthemic chorus with soaring lead guitar melody, bittersweet saudade, longing and hope, cold winter night, polished Japanese anime soundtrack production, high energy, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 170, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 101, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale'"
+ },
+ {
+  "name": "rock_b",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_rock_b.wav",
+  "secs": 78,
+  "meta": "{'path': '/kaggle/working/out/raw_rock_b/47dc324e-ddb1-9a66-fe97-e194eb90dc1b.wav', 'key': '47dc324e-ddb1-9a66-fe97-e194eb90dc1b', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast emotional anime opening rock, J-pop sad banger, minor key. Driving live drums with fast hi-hats and big snare fills, punchy overdriven electric guitars, melodic fast bass lines, sparkling bright piano riff, glittering synth arpeggios, explosive anthemic chorus with soaring lead guitar melody, bittersweet saudade, longing and hope, cold winter night, polished Japanese anime soundtrack production, high energy, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 170, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 102, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale'"
+ },
+ {
+  "name": "pop_a",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_pop_a.wav",
+  "secs": 78,
+  "meta": "{'path': '/kaggle/working/out/raw_pop_a/d267b07b-1fc6-8c41-5337-c668ee5a90ee.wav', 'key': 'd267b07b-1fc6-8c41-5337-c668ee5a90ee', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast piano-driven J-pop, bittersweet and danceable, minor key. Rapid staccato piano chords, bouncy syncopated bass, crisp punchy drums, shimmering synths, catchy synth lead hook, dreamy psychedelic phaser guitar, warm tape saturation, sad feeling but energetic, big chorus, nostalgic winter night, Japanese anime opening, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 136, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 201, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': T"
+ },
+ {
+  "name": "pop_b",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_pop_b.wav",
+  "secs": 78,
+  "meta": "{'path': '/kaggle/working/out/raw_pop_b/b24788c7-fbe9-98c0-f6b2-405910d1f6a9.wav', 'key': 'b24788c7-fbe9-98c0-f6b2-405910d1f6a9', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Fast piano-driven J-pop, bittersweet and danceable, minor key. Rapid staccato piano chords, bouncy syncopated bass, crisp punchy drums, shimmering synths, catchy synth lead hook, dreamy psychedelic phaser guitar, warm tape saturation, sad feeling but energetic, big chorus, nostalgic winter night, Japanese anime opening, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 136, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 150, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 202, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': T"
+ }
+]
+$ cd /kaggle/working/ACE-Step-1.5 && uv pip install -q --python /kaggle/working/ACE-Step-1.5/.venv/bin/python demucs 2>&1 | tail -2
+
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_pop_a.wav 2>&1 | tail -3
+Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s
+Separating track /kaggle/working/out/cand_pop_a.wav
+
+  0%|                                                                                  | 0.0/152.1 [00:00<?, ?seconds/s]
+  4%|██▊                                                                      | 5.85/152.1 [00:01<00:26,  5.51seconds/s]
+  8%|█████▌                                                                   | 11.7/152.1 [00:01<00:13, 10.31seconds/s]
+ 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01<00:09, 14.45seconds/s]
+ 15%|███████████▏                                                             | 23.4/152.1 [00:01<00:07, 17.83seconds/s]
+ 19%|█████████████▊                                                          | 29.25/152.1 [00:01<00:06, 20.35seconds/s]
+ 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:02<00:05, 22.31seconds/s]
+ 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02<00:04, 23.74seconds/s]
+ 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02<00:04, 24.83seconds/s]
+ 35%|████████████████████████▉                                               | 52.65/152.1 [00:02<00:03, 25.58seconds/s]
+ 38%|████████████████████████████                                             | 58.5/152.1 [00:02<00:03, 26.16seconds/s]
+ 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:03<00:03, 26.43seconds/s]
+ 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03<00:03, 26.79seconds/s]
+ 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03<00:02, 26.97seconds/s]
+ 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03<00:02, 27.02seconds/s]
+ 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:04<00:02, 27.14seconds/s]
+ 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:04<00:02, 27.24seconds/s]
+ 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04<00:01, 27.34seconds/s]
+ 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04<00:01, 27.40seconds/s]
+ 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04<00:01, 27.39seconds/s]
+ 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:05<00:01, 27.44seconds/s]
+ 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05<00:01, 27.40seconds/s]
+ 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05<00:00, 27.49seconds/s]
+ 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05<00:00, 27.47seconds/s]
+ 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05<00:00, 27.44seconds/s]
+ 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:06<00:00, 27.37seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 27.56seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 23.78seconds/s]
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_pop_b.wav 2>&1 | tail -3
+Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s
+Separating track /kaggle/working/out/cand_pop_b.wav
+
+  0%|                                                                                  | 0.0/152.1 [00:00<?, ?seconds/s]
+  4%|██▊                                                                      | 5.85/152.1 [00:00<00:18,  7.94seconds/s]
+  8%|█████▌                                                                   | 11.7/152.1 [00:00<00:10, 13.38seconds/s]
+ 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01<00:07, 17.45seconds/s]
+ 15%|███████████▏                                                             | 23.4/152.1 [00:01<00:06, 20.31seconds/s]
+ 19%|█████████████▊                                                          | 29.25/152.1 [00:01<00:05, 22.42seconds/s]
+ 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:01<00:04, 23.87seconds/s]
+ 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02<00:04, 25.00seconds/s]
+ 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02<00:04, 25.68seconds/s]
+ 35%|████████████████████████▉                                               | 52.65/152.1 [00:02<00:03, 26.22seconds/s]
+ 38%|████████████████████████████                                             | 58.5/152.1 [00:02<00:03, 26.48seconds/s]
+ 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:02<00:03, 26.74seconds/s]
+ 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03<00:03, 26.89seconds/s]
+ 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03<00:02, 26.98seconds/s]
+ 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03<00:02, 27.15seconds/s]
+ 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:03<00:02, 27.17seconds/s]
+ 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:03<00:02, 27.32seconds/s]
+ 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04<00:01, 27.26seconds/s]
+ 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04<00:01, 27.27seconds/s]
+ 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04<00:01, 27.30seconds/s]
+ 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:04<00:01, 27.28seconds/s]
+ 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05<00:01, 27.21seconds/s]
+ 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05<00:00, 27.02seconds/s]
+ 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05<00:00, 26.81seconds/s]
+ 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05<00:00, 26.92seconds/s]
+ 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:05<00:00, 27.08seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 27.15seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 24.86seconds/s]
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_rock_a.wav 2>&1 | tail -3
+Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s
+Separating track /kaggle/working/out/cand_rock_a.wav
+
+  0%|                                                                                  | 0.0/152.1 [00:00<?, ?seconds/s]
+  4%|██▊                                                                      | 5.85/152.1 [00:00<00:18,  7.97seconds/s]
+  8%|█████▌                                                                   | 11.7/152.1 [00:00<00:10, 13.33seconds/s]
+ 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01<00:07, 17.46seconds/s]
+ 15%|███████████▏                                                             | 23.4/152.1 [00:01<00:06, 20.42seconds/s]
+ 19%|█████████████▊                                                          | 29.25/152.1 [00:01<00:05, 22.45seconds/s]
+ 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:01<00:04, 23.88seconds/s]
+ 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02<00:04, 24.92seconds/s]
+ 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02<00:04, 25.50seconds/s]
+ 35%|████████████████████████▉                                               | 52.65/152.1 [00:02<00:03, 26.04seconds/s]
+ 38%|████████████████████████████                                             | 58.5/152.1 [00:02<00:03, 26.40seconds/s]
+ 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:02<00:03, 26.61seconds/s]
+ 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03<00:03, 26.90seconds/s]
+ 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03<00:02, 26.93seconds/s]
+ 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03<00:02, 27.00seconds/s]
+ 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:03<00:02, 27.00seconds/s]
+ 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:03<00:02, 26.95seconds/s]
+ 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04<00:01, 26.89seconds/s]
+ 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04<00:01, 27.04seconds/s]
+ 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04<00:01, 26.99seconds/s]
+ 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:04<00:01, 26.97seconds/s]
+ 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05<00:01, 27.11seconds/s]
+ 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05<00:00, 27.09seconds/s]
+ 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05<00:00, 27.06seconds/s]
+ 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05<00:00, 27.17seconds/s]
+ 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:05<00:00, 27.05seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 27.16seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 24.80seconds/s]
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -m demucs -n htdemucs_6s --flac -o /kaggle/working/out/stems_raw /kaggle/working/out/cand_rock_b.wav 2>&1 | tail -3
+Separated tracks will be stored in /kaggle/working/out/stems_raw/htdemucs_6s
+Separating track /kaggle/working/out/cand_rock_b.wav
+
+  0%|                                                                                  | 0.0/152.1 [00:00<?, ?seconds/s]
+  4%|██▊                                                                      | 5.85/152.1 [00:00<00:18,  7.90seconds/s]
+  8%|█████▌                                                                   | 11.7/152.1 [00:00<00:10, 13.22seconds/s]
+ 12%|██████▊                                                    | 17.549999999999997/152.1 [00:01<00:07, 17.31seconds/s]
+ 15%|███████████▏                                                             | 23.4/152.1 [00:01<00:06, 20.16seconds/s]
+ 19%|█████████████▊                                                          | 29.25/152.1 [00:01<00:05, 22.23seconds/s]
+ 23%|█████████████▌                                             | 35.099999999999994/152.1 [00:01<00:04, 23.74seconds/s]
+ 27%|███████████████▉                                           | 40.949999999999996/152.1 [00:02<00:04, 24.69seconds/s]
+ 31%|██████████████████████▍                                                  | 46.8/152.1 [00:02<00:04, 25.40seconds/s]
+ 35%|████████████████████████▉                                               | 52.65/152.1 [00:02<00:03, 25.91seconds/s]
+ 38%|████████████████████████████                                             | 58.5/152.1 [00:02<00:03, 26.20seconds/s]
+ 42%|██████████████████████████████▍                                         | 64.35/152.1 [00:02<00:03, 26.40seconds/s]
+ 46%|███████████████████████████▋                                | 70.19999999999999/152.1 [00:03<00:03, 26.69seconds/s]
+ 50%|████████████████████████████████████                                    | 76.05/152.1 [00:03<00:02, 26.71seconds/s]
+ 54%|████████████████████████████████▎                           | 81.89999999999999/152.1 [00:03<00:02, 26.82seconds/s]
+ 58%|█████████████████████████████████████████▌                              | 87.75/152.1 [00:03<00:02, 27.01seconds/s]
+ 62%|████████████████████████████████████████████▉                            | 93.6/152.1 [00:03<00:02, 27.01seconds/s]
+ 65%|███████████████████████████████████████▏                    | 99.44999999999999/152.1 [00:04<00:01, 26.84seconds/s]
+ 69%|█████████████████████████████████████████████████▊                      | 105.3/152.1 [00:04<00:01, 27.00seconds/s]
+ 73%|███████████████████████████████████████████                | 111.14999999999999/152.1 [00:04<00:01, 26.93seconds/s]
+ 77%|███████████████████████████████████████████████████████▍                | 117.0/152.1 [00:04<00:01, 26.85seconds/s]
+ 81%|█████████████████████████████████████████████████████████▎             | 122.85/152.1 [00:05<00:01, 26.83seconds/s]
+ 85%|████████████████████████████████████████████████████████████▉           | 128.7/152.1 [00:05<00:00, 26.89seconds/s]
+ 88%|████████████████████████████████████████████████████▏      | 134.54999999999998/152.1 [00:05<00:00, 26.87seconds/s]
+ 92%|██████████████████████████████████████████████████████▍    | 140.39999999999998/152.1 [00:05<00:00, 26.81seconds/s]
+ 96%|████████████████████████████████████████████████████████████████████▎  | 146.25/152.1 [00:05<00:00, 26.90seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 27.00seconds/s]
+100%|████████████████████████████████████████████████████████████████████████| 152.1/152.1 [00:06<00:00, 24.64seconds/s]
+$ du -sh /kaggle/working/out; find /kaggle/working/out -type f | sort
+295M	/kaggle/working/out
+/kaggle/working/out/cand_pop_a.wav
+/kaggle/working/out/cand_pop_b.wav
+/kaggle/working/out/cand_rock_a.wav
+/kaggle/working/out/cand_rock_b.wav
+/kaggle/working/out/done.json
+/kaggle/working/out/jobs.json
+/kaggle/working/out/log.txt
+/kaggle/working/out/stems/cand_pop_a/bass.flac
+/kaggle/working/out/stems/cand_pop_a/drums.flac
+/kaggle/working/out/stems/cand_pop_a/guitar.flac
+/kaggle/working/out/stems/cand_pop_a/other.flac
+/kaggle/working/out/stems/cand_pop_a/piano.flac
+/kaggle/working/out/stems/cand_pop_a/vocals.flac
+/kaggle/working/out/stems/cand_pop_b/bass.flac
+/kaggle/working/out/stems/cand_pop_b/drums.flac
+/kaggle/working/out/stems/cand_pop_b/guitar.flac
+/kaggle/working/out/stems/cand_pop_b/other.flac
+/kaggle/working/out/stems/cand_pop_b/piano.flac
+/kaggle/working/out/stems/cand_pop_b/vocals.flac
+/kaggle/working/out/stems/cand_rock_a/bass.flac
+/kaggle/working/out/stems/cand_rock_a/drums.flac
+/kaggle/working/out/stems/cand_rock_a/guitar.flac
+/kaggle/working/out/stems/cand_rock_a/other.flac
+/kaggle/working/out/stems/cand_rock_a/piano.flac
+/kaggle/working/out/stems/cand_rock_a/vocals.flac
+/kaggle/working/out/stems/cand_rock_b/bass.flac
+/kaggle/working/out/stems/cand_rock_b/drums.flac
+/kaggle/working/out/stems/cand_rock_b/guitar.flac
+/kaggle/working/out/stems/cand_rock_b/other.flac
+/kaggle/working/out/stems/cand_rock_b/piano.flac
+/kaggle/working/out/stems/cand_rock_b/vocals.flac

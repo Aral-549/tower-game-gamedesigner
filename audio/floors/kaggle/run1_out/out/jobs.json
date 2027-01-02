@@ -1,0 +1,62 @@
+[
+ {
+  "name": "f01_a",
+  "caption": "Fast emotional anime rock, Eve style, sad banger in A minor. Punchy live drums with driving hi-hats and big snare fills, overdriven electric guitars, picked melodic bass, cold synth pad, rain-wet Rhodes piano, a recurring two-note motif of two short muted guitar stabs, restless and defiant, neon city in the rain at night, polished Japanese anime soundtrack, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 150,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 111
+ },
+ {
+  "name": "f01_b",
+  "caption": "Fast emotional anime rock, Eve style, sad banger in A minor. Punchy live drums with driving hi-hats and big snare fills, overdriven electric guitars, picked melodic bass, cold synth pad, rain-wet Rhodes piano, a recurring two-note motif of two short muted guitar stabs, restless and defiant, neon city in the rain at night, polished Japanese anime soundtrack, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 150,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 112
+ },
+ {
+  "name": "f02_a",
+  "caption": "Heavy stomping anime rock in D minor, stubborn and proud with guilt underneath. Low drop-tuned distorted guitars, metallic anvil hits, taiko drums layered with a hard rock kit, distorted driving bass, gang-shout energy without words, a recurring two-note motif of two short muted guitar stabs, underground forge and dark mines, powerful groove, Japanese game soundtrack, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 138,
+  "key": "D minor",
+  "duration": 120,
+  "seed": 211
+ },
+ {
+  "name": "f02_b",
+  "caption": "Heavy stomping anime rock in D minor, stubborn and proud with guilt underneath. Low drop-tuned distorted guitars, metallic anvil hits, taiko drums layered with a hard rock kit, distorted driving bass, gang-shout energy without words, a recurring two-note motif of two short muted guitar stabs, underground forge and dark mines, powerful groove, Japanese game soundtrack, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 138,
+  "key": "D minor",
+  "duration": 120,
+  "seed": 212
+ },
+ {
+  "name": "f03_a",
+  "caption": "Dreamy psychedelic pop in C major, Tame Impala style, beautiful but uneasy. Phaser-drenched synths, chorus electric guitar, airy flute-like synth lead, fat round bass, dry funky drums with a steady groove, warm tape saturation, a recurring two-note motif of two short muted guitar stabs, an endless perfect spring day that repeats, bittersweet, danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 112,
+  "key": "C major",
+  "duration": 120,
+  "seed": 311
+ },
+ {
+  "name": "f03_b",
+  "caption": "Dreamy psychedelic pop in C major, Tame Impala style, beautiful but uneasy. Phaser-drenched synths, chorus electric guitar, airy flute-like synth lead, fat round bass, dry funky drums with a steady groove, warm tape saturation, a recurring two-note motif of two short muted guitar stabs, an endless perfect spring day that repeats, bittersweet, danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 112,
+  "key": "C major",
+  "duration": 120,
+  "seed": 312
+ }
+]

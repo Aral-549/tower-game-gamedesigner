@@ -1,0 +1,103 @@
+$ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+$ git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5 /kaggle/working/ACE-Step-1.5 && git -C /kaggle/working/ACE-Step-1.5 log -1 --format='%H %cd'
+Cloning into '/kaggle/working/ACE-Step-1.5'...
+2e59c9d00d62c86ddb3d3b779203a20663f001f7 Mon Dec 14 09:33:06 2026 +0800
+$ pip -q install uv
+
+$ cd /kaggle/working/ACE-Step-1.5 && uv sync -q 2>&1 | tail -5
+
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'
+2.10.0+cu128 True
+$ cd /kaggle/working/ACE-Step-1.5 && /kaggle/working/ACE-Step-1.5/.venv/bin/python -c "from huggingface_hub import snapshot_download as s; print(s('ACE-Step/Ace-Step1.5', local_dir='checkpoints', allow_patterns=['acestep-v15-turbo/*','vae/*','Qwen3-Embedding-0.6B/*','acestep-5Hz-lm-1.7B/*','config.json']))" 2>&1 | tail -2
+
+Fetching 26 files:   0%|          | 0/26 [00:00<?, ?it/s]
+Fetching 26 files:   4%|▍         | 1/26 [00:00<00:10,  2.32it/s]
+Fetching 26 files:  19%|█▉        | 5/26 [00:25<01:52,  5.37s/it]
+Fetching 26 files:  81%|████████  | 21/26 [00:26<00:04,  1.05it/s]
+Fetching 26 files: 100%|██████████| 26/26 [00:26<00:00,  1.00s/it]
+/kaggle/working/ACE-Step-1.5/checkpoints
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python /kaggle/working/gen.py /kaggle/working/ACE-Step-1.5 /kaggle/working/out 2>&1 | grep -v -i 'it/s\]\|%|' 
+
+# Metas
+- bpm: 124
+- timesignature: 4
+- keyscale: E minor
+- duration: 120 seconds
+<|endoftext|>
+
+2026-12-31 06:00:55.021 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:123 - ======================================================================
+2026-12-31 06:00:55.022 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:124 - lyrics_text:
+# Languages
+unknown
+
+# Lyric
+[Instrumental]<|endoftext|>
+2026-12-31 06:00:55.022 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:125 - ======================================================================
+
+2026-12-31 06:00:55.038 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:110 - [preprocess_batch] Inferring prompt embeddings...
+2026-12-31 06:00:55.088 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:113 - [preprocess_batch] Inferring lyric embeddings...
+2026-12-31 06:00:55.088 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:173 - [service_generate] Generating audio... (DiT backend: PyTorch (cuda))
+2026-12-31 06:00:55.131 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:276 - [service_generate] DiT diffusion via PyTorch (cuda)...
+2026-12-31 06:00:55.369 | INFO     | acestep.models.common.dcw_correction:__init__:98 - [DCW] Active — mode=double, scaler=0.0500, high_scaler=0.0200, wavelet='haar'
+2026-12-31 06:01:00.069 | INFO     | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:42 - [generate_music] Model generation completed. Decoding latents...
+2026-12-31 06:01:00.069 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:64 - [generate_music] pred_latents: torch.Size([1, 3000, 64]), dtype=torch.float16
+2026-12-31 06:01:00.070 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:65 - [generate_music] time_costs: {'encoder_time_cost': 0.1401805877685547, 'diffusion_time_cost': 4.796417713165283, 'diffusion_per_step_time_cost': 0.5995522141456604, 'total_time_cost': 4.936598300933838, 'offload_time_cost': 0.0}
+2026-12-31 06:01:00.300 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:127 - [generate_music] Decoding latents with VAE...
+2026-12-31 06:01:00.323 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:136 - [generate_music] Before VAE decode: allocated=10.75GB, max=12.36GB
+2026-12-31 06:01:00.324 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:154 - [generate_music] Effective free VRAM before VAE decode: 3.66 GB
+2026-12-31 06:01:00.324 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:172 - [generate_music] Using tiled VAE decode to reduce VRAM usage...
+2026-12-31 06:01:00.324 | DEBUG    | acestep.core.generation.handler.memory_utils:_get_auto_decode_chunk_size:108 - [_get_auto_decode_chunk_size] Effective free VRAM: 3.66 GB
+2026-12-31 06:01:00.325 | DEBUG    | acestep.core.generation.handler.memory_utils:_should_offload_wav_to_cpu:131 - [_should_offload_wav_to_cpu] Effective free VRAM: 3.66 GB
+2026-12-31 06:01:00.325 | INFO     | acestep.core.generation.handler.vae_decode:tiled_decode:56 - [tiled_decode] chunk_size=128, offload_wav_to_cpu=True, latents_shape=torch.Size([1, 64, 3000])
+2026-12-31 06:01:00.325 | WARNING  | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:39 - [tiled_decode] Reduced overlap from 64 to 32 for chunk_size=128
+2026-12-31 06:01:06.234 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:193 - [generate_music] After VAE decode: allocated=10.75GB, max=12.36GB
+2026-12-31 06:01:06.770 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:38 - [generate_music] VAE decode completed. Preparing audio tensors...
+2026-12-31 06:01:06.771 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:50 - [generate_music] Done! Generated 1 audio tensors.
+2026-12-31 06:01:07.268 | INFO     | acestep.inference:generate_music:1002 - [Normalization] Audio 0 BEFORE: Peak=1.0000, Target=-1.0dB
+2026-12-31 06:01:07.348 | INFO     | acestep.inference:generate_music:1007 - [Normalization] Audio 0 AFTER: Peak=0.8913
+2026-12-31 06:01:07.393 | DEBUG    | acestep.audio_utils:save_audio:319 - [AudioSaver] Saved audio to /kaggle/working/out/raw_f06_c/0b020c8f-b785-b23f-456f-ad6be47d7f3c.wav (wav, 48000Hz)
+f06_c lm True None 60s
+$ ls -la /kaggle/working/out; cat /kaggle/working/out/done.json
+  "path": "/kaggle/working/out/cand_f05_a.wav",
+  "secs": 60,
+  "meta": "{'path': '/kaggle/working/out/raw_f05_a/badd72b0-be74-fbd0-7a2d-b0d6fca5baff.wav', 'key': 'badd72b0-be74-fbd0-7a2d-b0d6fca5baff', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Emotional Japanese rock ballad that grows into a driving banger, A minor. Piano lead melody, string pad, big live drums entering with force, octave bass, swelling overdriven guitars, a recurring two-note motif of two short muted guitar stabs, grief that keeps moving forward, paper lanterns in the dark, tearful and powerful, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 140, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 120, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 521, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas"
+ },
+ {
+  "name": "f05_b",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_f05_b.wav",
+  "secs": 60,
+  "meta": "{'path': '/kaggle/working/out/raw_f05_b/f016b5c4-701d-7ebd-8e2f-8adfd2228a89.wav', 'key': 'f016b5c4-701d-7ebd-8e2f-8adfd2228a89', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Emotional Japanese rock ballad that grows into a driving banger, A minor. Piano lead melody, string pad, big live drums entering with force, octave bass, swelling overdriven guitars, a recurring two-note motif of two short muted guitar stabs, grief that keeps moving forward, paper lanterns in the dark, tearful and powerful, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 140, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 120, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 522, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas"
+ },
+ {
+  "name": "f05_c",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_f05_c.wav",
+  "secs": 60,
+  "meta": "{'path': '/kaggle/working/out/raw_f05_c/5c9aabb5-f812-be56-f58b-6774a940c766.wav', 'key': '5c9aabb5-f812-be56-f58b-6774a940c766', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Emotional Japanese rock ballad that grows into a driving banger, A minor. Piano lead melody, string pad, big live drums entering with force, octave bass, swelling overdriven guitars, a recurring two-note motif of two short muted guitar stabs, grief that keeps moving forward, paper lanterns in the dark, tearful and powerful, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 140, 'keyscale': 'A minor', 'timesignature': '4', 'duration': 120, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 523, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas"
+ },
+ {
+  "name": "f06_a",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_f06_a.wav",
+  "secs": 60,
+  "meta": "{'path': '/kaggle/working/out/raw_f06_a/9b68647b-f84b-1421-8ff6-aeea961ce7d6.wav', 'key': '9b68647b-f84b-1421-8ff6-aeea961ce7d6', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Dark psychedelic rock in E minor, eerie but gentle. Vintage organ, reversed guitar swells, wordless choir pad, heavy half-time drums, deep sub bass, slow phaser, a recurring two-note motif of two short muted guitar stabs, a frozen kingdom kept asleep in a happy dream, haunting and hypnotic, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 124, 'keyscale': 'E minor', 'timesignature': '4', 'duration': 120, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 621, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': True, 'use_cot_caption': True, "
+ },
+ {
+  "name": "f06_b",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_f06_b.wav",
+  "secs": 61,
+  "meta": "{'path': '/kaggle/working/out/raw_f06_b/e3dad0df-3723-87e2-c193-16f88fa20217.wav', 'key': 'e3dad0df-3723-87e2-c193-16f88fa20217', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Dark psychedelic rock in E minor, eerie but gentle. Vintage organ, reversed guitar swells, wordless choir pad, heavy half-time drums, deep sub bass, slow phaser, a recurring two-note motif of two short muted guitar stabs, a frozen kingdom kept asleep in a happy dream, haunting and hypnotic, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 124, 'keyscale': 'E minor', 'timesignature': '4', 'duration': 120, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 622, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': True, 'use_cot_caption': True, "
+ },
+ {
+  "name": "f06_c",
+  "lm": true,
+  "path": "/kaggle/working/out/cand_f06_c.wav",
+  "secs": 60,
+  "meta": "{'path': '/kaggle/working/out/raw_f06_c/0b020c8f-b785-b23f-456f-ad6be47d7f3c.wav', 'key': '0b020c8f-b785-b23f-456f-ad6be47d7f3c', 'sample_rate': 48000, 'params': {'task_type': 'text2music', 'instruction': 'Fill the audio semantic mask based on the given conditions:', 'reference_audio': None, 'src_audio': None, 'audio_codes': '', 'caption': 'Dark psychedelic rock in E minor, eerie but gentle. Vintage organ, reversed guitar swells, wordless choir pad, heavy half-time drums, deep sub bass, slow phaser, a recurring two-note motif of two short muted guitar stabs, a frozen kingdom kept asleep in a happy dream, haunting and hypnotic, instrumental', 'global_caption': '', 'lyrics': '[Instrumental]', 'instrumental': True, 'vocal_language': 'unknown', 'bpm': 124, 'keyscale': 'E minor', 'timesignature': '4', 'duration': 120, 'enable_normalization': True, 'normalization_db': -1.0, 'fade_in_duration': 0.0, 'fade_out_duration': 0.0, 'latent_shift': 0.0, 'latent_rescale': 1.0, 'inference_steps': 8, 'seed': 623, 'guidance_scale': 7.0, 'use_adg': False, 'cfg_interval_start': 0.0, 'cfg_interval_end': 1.0, 'shift': 1.0, 'infer_method': 'ode', 'sampler_mode': 'euler', 'velocity_norm_threshold': 0.0, 'velocity_ema_factor': 0.0, 'dcw_enabled': None, 'dcw_mode': 'double', 'dcw_scaler': 0.05, 'dcw_high_scaler': 0.02, 'dcw_wavelet': 'haar', 'timesteps': None, 'repainting_start': 0.0, 'repainting_end': -1, 'chunk_mask_mode': 'auto', 'repaint_latent_crossfade_frames': 10, 'repaint_wav_crossfade_sec': 0.0, 'repaint_mode': 'balanced', 'repaint_strength': 0.5, 'retake_seed': None, 'retake_variance': 0.0, 'flow_edit_morph': False, 'flow_edit_source_caption': '', 'flow_edit_source_lyrics': '', 'flow_edit_n_min': 0.0, 'flow_edit_n_max': 1.0, 'flow_edit_n_avg': 1, 'audio_cover_strength': 1.0, 'cover_noise_strength': 0.0, 'thinking': True, 'lm_temperature': 0.85, 'lm_cfg_scale': 2.0, 'lm_top_k': 0, 'lm_top_p': 0.9, 'lm_negative_prompt': 'NO USER INPUT', 'use_cot_metas': True, 'use_cot_caption': True, "
+ }
+]

@@ -1,0 +1,65 @@
+{
+ "name": "f05_a",
+ "bpm_expected": 140,
+ "bpm_librosa": 143.55,
+ "bpm_beat_grid": 143.55,
+ "beats": 233,
+ "downbeat_phase": 2,
+ "bar_len_s": 1.6718,
+ "bars_total": 58,
+ "first_bar_s": 13.955,
+ "loop": {
+  "start_bar": 27,
+  "end_bar": 51,
+  "bars": 24,
+  "start_s": 58.5143,
+  "end_s": 99.66,
+  "start_sample": 2808686,
+  "end_sample": 4783682,
+  "length_s": 41.146,
+  "crossfade_ms": 209.0,
+  "chroma_match": 0.9989,
+  "level_mismatch_db": 0.72
+ },
+ "seam": {
+  "delta": [
+   0.4748,
+   0.4748
+  ],
+  "typical_delta_median": 0.0157,
+  "typical_delta_p99": 0.1061,
+  "loudness_jump_db": [
+   -3.52,
+   -3.52
+  ],
+  "inner_bar_jump_db_median": 0.92,
+  "inner_bar_jump_db_max": 5.87
+ },
+ "full": {
+  "end_bar": 58,
+  "end_s": 111.665,
+  "fade_from_s": 104.792,
+  "length_s": 112.16,
+  "gain_db": 0.5,
+  "filter": "volume=0.500dB,aresample=192000,alimiter=limit=0.82:attack=1:release=50:level=false,aresample=48000",
+  "lufs": -13.9,
+  "true_peak_dbtp": -1.6,
+  "lra": 16.5
+ },
+ "loop_master": {
+  "gain_db": 0.5,
+  "filter": "volume=0.500dB,aresample=192000,alimiter=limit=0.82:attack=1:release=50:level=false,aresample=48000",
+  "lufs": -13.4,
+  "true_peak_dbtp": -1.8
+ },
+ "source": {
+  "clipped_samples": 0,
+  "hf_energy_above_16k": 0.00356,
+  "spectrum_cutoff_hz": 20016,
+  "dc_offset": [
+   4e-05,
+   0.00057
+  ],
+  "repetitive_bar_share": 0.879
+ }
+}

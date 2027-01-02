@@ -1,0 +1,92 @@
+[
+ {
+  "name": "f04_a",
+  "caption": "Bright longing city pop J-pop in F major, swaying groove, sad but warm. Bright acoustic piano chords, slap bass, short brass stabs, clean funky electric guitar, shaker and crisp live drums, a recurring two-note motif of two short muted guitar stabs, a drowned harbour town at sunset, sea breeze, nostalgic and danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 128,
+  "key": "F major",
+  "duration": 120,
+  "seed": 421
+ },
+ {
+  "name": "f04_b",
+  "caption": "Bright longing city pop J-pop in F major, swaying groove, sad but warm. Bright acoustic piano chords, slap bass, short brass stabs, clean funky electric guitar, shaker and crisp live drums, a recurring two-note motif of two short muted guitar stabs, a drowned harbour town at sunset, sea breeze, nostalgic and danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 128,
+  "key": "F major",
+  "duration": 120,
+  "seed": 422
+ },
+ {
+  "name": "f04_c",
+  "caption": "Bright longing city pop J-pop in F major, swaying groove, sad but warm. Bright acoustic piano chords, slap bass, short brass stabs, clean funky electric guitar, shaker and crisp live drums, a recurring two-note motif of two short muted guitar stabs, a drowned harbour town at sunset, sea breeze, nostalgic and danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 128,
+  "key": "F major",
+  "duration": 120,
+  "seed": 423
+ },
+ {
+  "name": "f05_a",
+  "caption": "Emotional Japanese rock ballad that grows into a driving banger, A minor. Piano lead melody, string pad, big live drums entering with force, octave bass, swelling overdriven guitars, a recurring two-note motif of two short muted guitar stabs, grief that keeps moving forward, paper lanterns in the dark, tearful and powerful, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 140,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 521
+ },
+ {
+  "name": "f05_b",
+  "caption": "Emotional Japanese rock ballad that grows into a driving banger, A minor. Piano lead melody, string pad, big live drums entering with force, octave bass, swelling overdriven guitars, a recurring two-note motif of two short muted guitar stabs, grief that keeps moving forward, paper lanterns in the dark, tearful and powerful, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 140,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 522
+ },
+ {
+  "name": "f05_c",
+  "caption": "Emotional Japanese rock ballad that grows into a driving banger, A minor. Piano lead melody, string pad, big live drums entering with force, octave bass, swelling overdriven guitars, a recurring two-note motif of two short muted guitar stabs, grief that keeps moving forward, paper lanterns in the dark, tearful and powerful, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 140,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 523
+ },
+ {
+  "name": "f06_a",
+  "caption": "Dark psychedelic rock in E minor, eerie but gentle. Vintage organ, reversed guitar swells, wordless choir pad, heavy half-time drums, deep sub bass, slow phaser, a recurring two-note motif of two short muted guitar stabs, a frozen kingdom kept asleep in a happy dream, haunting and hypnotic, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 124,
+  "key": "E minor",
+  "duration": 120,
+  "seed": 621
+ },
+ {
+  "name": "f06_b",
+  "caption": "Dark psychedelic rock in E minor, eerie but gentle. Vintage organ, reversed guitar swells, wordless choir pad, heavy half-time drums, deep sub bass, slow phaser, a recurring two-note motif of two short muted guitar stabs, a frozen kingdom kept asleep in a happy dream, haunting and hypnotic, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 124,
+  "key": "E minor",
+  "duration": 120,
+  "seed": 622
+ },
+ {
+  "name": "f06_c",
+  "caption": "Dark psychedelic rock in E minor, eerie but gentle. Vintage organ, reversed guitar swells, wordless choir pad, heavy half-time drums, deep sub bass, slow phaser, a recurring two-note motif of two short muted guitar stabs, a frozen kingdom kept asleep in a happy dream, haunting and hypnotic, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 124,
+  "key": "E minor",
+  "duration": 120,
+  "seed": 623
+ }
+]

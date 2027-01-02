@@ -1,0 +1,16 @@
+{
+  "id": "sreebhatia/saudade-v3-acestep",
+  "title": "saudade-v3-acestep",
+  "code_file": "saudade_v3.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

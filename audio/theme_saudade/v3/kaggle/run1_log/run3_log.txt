@@ -1,0 +1,83 @@
+$ nvidia-smi --query-gpu=name,memory.total --format=csv
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+$ git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5 /kaggle/working/ACE-Step-1.5 && git -C /kaggle/working/ACE-Step-1.5 log -1 --format='%H %cd'
+Cloning into '/kaggle/working/ACE-Step-1.5'...
+2e59c9d00d62c86ddb3d3b779203a20663f001f7 Mon Dec 14 09:33:06 2026 +0800
+$ pip -q install uv
+
+$ cd /kaggle/working/ACE-Step-1.5 && uv sync -q 2>&1 | tail -5
+
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'
+2.10.0+cu128 True
+$ cd /kaggle/working/ACE-Step-1.5 && /kaggle/working/ACE-Step-1.5/.venv/bin/python -c "from huggingface_hub import snapshot_download as s; print(s('ACE-Step/Ace-Step1.5', local_dir='checkpoints', allow_patterns=['acestep-v15-turbo/*','vae/*','Qwen3-Embedding-0.6B/*','acestep-5Hz-lm-1.7B/*','config.json']))" 2>&1 | tail -2
+
+Fetching 26 files:   0%|          | 0/26 [00:00<?, ?it/s]
+Fetching 26 files:   4%|▍         | 1/26 [00:00<00:09,  2.53it/s]
+Fetching 26 files:  19%|█▉        | 5/26 [00:28<02:05,  5.99s/it]
+Fetching 26 files: 100%|██████████| 26/26 [00:28<00:00,  1.09s/it]
+/kaggle/working/ACE-Step-1.5/checkpoints
+$ ls /kaggle/working/ACE-Step-1.5/checkpoints; du -sh /kaggle/working/ACE-Step-1.5/checkpoints/*
+acestep-5Hz-lm-1.7B
+acestep-v15-turbo
+config.json
+Qwen3-Embedding-0.6B
+vae
+1.2G	/kaggle/working/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B
+3.5G	/kaggle/working/ACE-Step-1.5/checkpoints/acestep-5Hz-lm-1.7B
+4.5G	/kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo
+4.0K	/kaggle/working/ACE-Step-1.5/checkpoints/config.json
+322M	/kaggle/working/ACE-Step-1.5/checkpoints/vae
+$ /kaggle/working/ACE-Step-1.5/.venv/bin/python /kaggle/working/gen.py /kaggle/working/ACE-Step-1.5 /kaggle/working/out 2>&1 | grep -v -i 'it/s\]\|%|' 
+2026-12-30 12:40:56.761 | DEBUG    | acestep.core.generation.handler.init_service_memory_basic:_apply_malloc_mmap_threshold:50 - [memory] Set M_MMAP_THRESHOLD=131072 for immediate OS reclaim of large frees
+/kaggle/working/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torchao/quantization/quant_api.py:1811: SyntaxWarning: invalid escape sequence '\.'
+  """Configuration class for applying different quantization configs to modules or parameters based on their fully qualified names (FQNs).
+2026-12-30 12:41:14.798 | WARNING  | acestep.training.trainer:<module>:40 - bitsandbytes not installed. Using standard AdamW.
+2026-12-30 12:41:14.961 | INFO     | acestep.gpu_config:get_gpu_memory_gb:578 - CUDA GPU detected: Tesla T4 (14.6 GB)
+2026-12-30 12:41:14.961 | INFO     | acestep.core.generation.handler.init_service_orchestrator:initialize_service:87 - [initialize_service] ROCm/HIP device detected: using dtype=torch.float32 (set ACESTEP_ROCM_DTYPE=bfloat16 or float16 to override)
+2026-12-30 12:41:14.968 | WARNING  | acestep.core.generation.handler.init_service_downloads:_sync_model_code_if_needed:71 - [initialize_service] Model code mismatch detected for 'acestep-v15-turbo': ['configuration_acestep_v15.py', 'modeling_acestep_v15_turbo.py']. Auto-syncing from acestep/models/...
+2026-12-30 12:41:14.968 | DEBUG    | acestep.model_downloader:_sync_model_code_files:131 - [Model Sync] Synced configuration_acestep_v15.py -> /kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo/configuration_acestep_v15.py
+2026-12-30 12:41:14.969 | DEBUG    | acestep.model_downloader:_sync_model_code_files:131 - [Model Sync] Synced modeling_acestep_v15_turbo.py -> /kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo/modeling_acestep_v15_turbo.py
+2026-12-30 12:41:14.969 | INFO     | acestep.core.generation.handler.init_service_downloads:_sync_model_code_if_needed:76 - [initialize_service] Model code files synced successfully.
+2026-12-30 12:41:15.217 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:151 - [initialize_service] Pre-Ampere CUDA detected: using eager attention for float16 numerical stability.
+2026-12-30 12:41:15.217 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:174 - [initialize_service] Attempting to load model with attention implementation: eager
+('[OK] Model initialized successfully on cuda\nMain model: /kaggle/working/ACE-Step-1.5/checkpoints/acestep-v15-turbo\nVAE: /kaggle/working/ACE-Step-1.5/checkpoints/vae\nText encoder: /kaggle/working/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B\nDtype: torch.float32\nAttention: eager\nCompiled: False\nQuantization: Disabled\nOffload to CPU: False\nOffload DiT to CPU: False\nMLX DiT: Disabled\nMLX VAE: Disabled', True)
+DiT dtype torch.float32 | GPU GB used 12.31
+2026-12-30 12:41:35.640 | INFO     | acestep.llm_inference:initialize:609 - loading 5Hz LM tokenizer... it may take 80~90s
+2026-12-30 12:42:10.920 | INFO     | acestep.llm_inference:initialize:613 - 5Hz LM tokenizer loaded successfully in 35.28 seconds
+2026-12-30 12:42:10.920 | INFO     | acestep.llm_inference:initialize:618 - Initializing constrained decoding processor...
+2026-12-30 12:42:10.920 | INFO     | acestep.llm_inference:initialize:624 - Setting constrained decoding max_duration to 480s based on GPU config (tier: tier5)
+2026-12-30 12:42:12.512 | DEBUG    | acestep.constrained_logits_processor:_precompute_audio_code_tokens:577 - Found 1535 audio code tokens with values outside valid range [0, 63999]
+2026-12-30 12:42:16.415 | INFO     | acestep.llm_inference:initialize:632 - Constrained processor initialized in 5.49 seconds
+2026-12-30 12:42:16.415 | INFO     | acestep.llm_inference:initialize:659 - flash_attn not installed: disabling CUDA graph capture for nano-vllm (SDPA fallback uses .item() calls in paged-cache decode that are incompatible with CUDA graph capture)
+LM pt False ❌ Error initializing 5Hz LM: CUDA out of memory. Tried to allocate 48.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 2.81 MiB is free. Including non-PyTorch memory, this process has 14.56 GiB memory in use. Of the allocated memory 14.34 GiB is allocated by PyTorch, and 105.59 MiB is reserv
+2026-12-30 12:42:31.376 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2026-12-30 12:42:31.377 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2026-12-30 12:42:31.377 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2026-12-30 12:42:31.377 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2026-12-30 12:42:31.824 | INFO     | acestep.core.generation.handler.generate_music:_vram_preflight_check:157 - [generate_music] VRAM pre-flight: 0.11 GB free, ~1.25 GB needed (batch=1, duration=150s, mode=turbo).
+2026-12-30 12:42:31.824 | WARNING  | acestep.core.generation.handler.generate_music:_vram_preflight_check:172 - [generate_music] VRAM pre-flight failed: Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s).
+vox_a nolm False Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s). 0s
+2026-12-30 12:42:31.829 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2026-12-30 12:42:31.830 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2026-12-30 12:42:31.830 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2026-12-30 12:42:31.830 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2026-12-30 12:42:32.267 | INFO     | acestep.core.generation.handler.generate_music:_vram_preflight_check:157 - [generate_music] VRAM pre-flight: 0.11 GB free, ~1.25 GB needed (batch=1, duration=150s, mode=turbo).
+2026-12-30 12:42:32.268 | WARNING  | acestep.core.generation.handler.generate_music:_vram_preflight_check:172 - [generate_music] VRAM pre-flight failed: Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s).
+vox_b nolm False Insufficient free VRAM: need ~1.2 GB, only 0.1 GB available. Reduce batch size (currently 1) or audio duration (currently 150s). 0s
+$ ls -la /kaggle/working/out; cat /kaggle/working/out/done.json
+total 28
+drwxr-xr-x 2 root root 4096 Dec 30 12:42 .
+drwxr-xr-x 4 root root 4096 Dec 30 12:40 ..
+-rw-r--r-- 1 root root    2 Dec 30 12:42 done.json
+-rw-r--r-- 1 root root 2840 Dec 30 12:40 jobs.json
+-rw-r--r-- 1 root root 8992 Dec 30 12:42 log.txt
+[]
+$ cd /kaggle/working/ACE-Step-1.5 && uv pip install -q --python /kaggle/working/ACE-Step-1.5/.venv/bin/python demucs 2>&1 | tail -2
+
+$ du -sh /kaggle/working/out; find /kaggle/working/out -type f | sort
+24K	/kaggle/working/out
+/kaggle/working/out/done.json
+/kaggle/working/out/jobs.json
+/kaggle/working/out/log.txt
