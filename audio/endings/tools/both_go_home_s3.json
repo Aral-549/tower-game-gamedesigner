@@ -1,0 +1,41 @@
+{
+ "name": "both_go_home_s3",
+ "ending": "both_go_home",
+ "raw_len_s": 160.0,
+ "trim_start_s": 0.01,
+ "length_s": 158.39,
+ "bpm_est": 117.5,
+ "key_est": "A minor",
+ "key_r": 0.63,
+ "key_last20s": "A minor",
+ "key_last20s_r": 0.791,
+ "last12s_db_vs_median": [
+  3.6,
+  0.5,
+  -0.6,
+  -2.1,
+  -6.0,
+  -16.1,
+  -12.1,
+  -17.3,
+  -18.3,
+  -24.7,
+  -31.5,
+  -42.0
+ ],
+ "last_half_second_db": -43.3,
+ "longest_falling_run_s": 3,
+ "onsets_last8s_secs_before_end": [
+  7.3,
+  6.28,
+  6.24,
+  5.28,
+  4.31
+ ],
+ "gain_db": 2.3,
+ "filter": "volume=2.300dB,aresample=192000,alimiter=limit=0.82:attack=1:release=50:level=false,aresample=48000",
+ "lufs": -14.0,
+ "true_peak_dbtp": -1.6,
+ "lra": 13.9,
+ "clipped_samples": 0
+}

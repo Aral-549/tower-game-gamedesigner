@@ -1,0 +1,44 @@
+[
+ {
+  "name": "turbo_1",
+  "caption": "band",
+  "strength": 0.8,
+  "seed": 11,
+  "secs": 43
+ },
+ {
+  "name": "turbo_5",
+  "caption": "world",
+  "strength": 0.6,
+  "seed": 22,
+  "secs": 17
+ },
+ {
+  "name": "turbo_2",
+  "caption": "band",
+  "strength": 0.6,
+  "seed": 12,
+  "secs": 17
+ },
+ {
+  "name": "turbo_4",
+  "caption": "world",
+  "strength": 0.8,
+  "seed": 21,
+  "secs": 20
+ },
+ {
+  "name": "turbo_3",
+  "caption": "band",
+  "strength": 0.4,
+  "seed": 13,
+  "secs": 17
+ },
+ {
+  "name": "turbo_6",
+  "caption": "world",
+  "strength": 0.4,
+  "seed": 23,
+  "secs": 17
+ }
+]

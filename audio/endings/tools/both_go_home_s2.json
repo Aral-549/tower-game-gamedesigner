@@ -1,0 +1,42 @@
+{
+ "name": "both_go_home_s2",
+ "ending": "both_go_home",
+ "raw_len_s": 160.0,
+ "trim_start_s": 0.01,
+ "length_s": 158.12,
+ "bpm_est": 117.5,
+ "key_est": "C major",
+ "key_r": 0.583,
+ "key_last20s": "C major",
+ "key_last20s_r": 0.561,
+ "last12s_db_vs_median": [
+  2.5,
+  2.3,
+  0.6,
+  0.5,
+  1.0,
+  -4.0,
+  -11.6,
+  -9.3,
+  -9.7,
+  -3.9,
+  -16.1,
+  -33.7
+ ],
+ "last_half_second_db": -30.6,
+ "longest_falling_run_s": 2,
+ "onsets_last8s_secs_before_end": [
+  4.01,
+  3.75,
+  3.5,
+  3.24,
+  3.01,
+  2.52
+ ],
+ "gain_db": -0.7,
+ "filter": "volume=-0.700dB",
+ "lufs": -14.0,
+ "true_peak_dbtp": -1.7,
+ "lra": 15.5,
+ "clipped_samples": 0
+}

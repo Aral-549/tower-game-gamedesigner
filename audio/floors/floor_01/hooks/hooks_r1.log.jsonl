@@ -1,0 +1,30 @@
+{"stage": "notes", "tune": "1_fast_rock", "bpm": 160, "counts": {"drums": 132, "bass": 65, "chug": 132, "pad": 36, "lead": 37, "double": 19}}
+{"stage": "instrument", "tune": "1_fast_rock", "part": "drums", "raw_rms": 0.061612166464328766, "peak": 0.5263597965240479}
+{"stage": "instrument", "tune": "1_fast_rock", "part": "bass", "raw_rms": 0.01781412959098816, "peak": 0.1804947555065155}
+{"stage": "instrument", "tune": "1_fast_rock", "part": "chug", "raw_rms": 0.026318322867155075, "peak": 0.1489512175321579}
+{"stage": "instrument", "tune": "1_fast_rock", "part": "pad", "raw_rms": 0.03511975333094597, "peak": 0.16290538012981415}
+{"stage": "instrument", "tune": "1_fast_rock", "part": "lead", "raw_rms": 0.009877425618469715, "peak": 0.602715790271759}
+{"stage": "instrument", "tune": "1_fast_rock", "part": "double", "raw_rms": 0.012298441492021084, "peak": 0.23372608423233032}
+{"stage": "output", "tune": "1_fast_rock", "lufs": -16.0, "peak": -4.9, "seconds": 14.87498866213152}
+{"stage": "notes", "tune": "2_bouncy_piano", "bpm": 136, "counts": {"drums": 176, "bass": 65, "comp": 147, "pad": 27, "lead": 64, "double": 30}}
+{"stage": "instrument", "tune": "2_bouncy_piano", "part": "drums", "raw_rms": 0.04962457716464996, "peak": 0.7509522438049316}
+{"stage": "instrument", "tune": "2_bouncy_piano", "part": "bass", "raw_rms": 0.030414892360568047, "peak": 0.15378816425800323}
+{"stage": "instrument", "tune": "2_bouncy_piano", "part": "comp", "raw_rms": 0.014910747297108173, "peak": 0.1915021687746048}
+{"stage": "instrument", "tune": "2_bouncy_piano", "part": "pad", "raw_rms": 0.018833842128515244, "peak": 0.22703133523464203}
+{"stage": "instrument", "tune": "2_bouncy_piano", "part": "lead", "raw_rms": 0.015040946193039417, "peak": 0.5242583155632019}
+{"stage": "instrument", "tune": "2_bouncy_piano", "part": "double", "raw_rms": 0.00496996846050024, "peak": 0.13297827541828156}
+{"stage": "output", "tune": "2_bouncy_piano", "lufs": -16.0, "peak": -4.4, "seconds": 17.058820861678004}
+{"stage": "notes", "tune": "3_swagger", "bpm": 104, "counts": {"drums": 178, "bass": 33, "comp": 51, "lead": 62, "double": 62}}
+{"stage": "instrument", "tune": "3_swagger", "part": "drums", "raw_rms": 0.0399162583053112, "peak": 0.8402930498123169}
+{"stage": "instrument", "tune": "3_swagger", "part": "bass", "raw_rms": 0.030479658395051956, "peak": 0.20181907713413239}
+{"stage": "instrument", "tune": "3_swagger", "part": "comp", "raw_rms": 0.011583201587200165, "peak": 0.2628166973590851}
+{"stage": "instrument", "tune": "3_swagger", "part": "lead", "raw_rms": 0.02070341818034649, "peak": 0.8199225068092346}
+{"stage": "instrument", "tune": "3_swagger", "part": "double", "raw_rms": 0.015547075308859348, "peak": 0.3680122196674347}
+{"stage": "output", "tune": "3_swagger", "lufs": -16.0, "peak": -2.8, "seconds": 21.53845804988662}
+{"stage": "notes", "tune": "4_dreamy", "bpm": 116, "counts": {"drums": 110, "bass": 49, "pad": 27, "comp": 67, "lead": 27}}
+{"stage": "instrument", "tune": "4_dreamy", "part": "drums", "raw_rms": 0.04312703385949135, "peak": 0.7243587374687195}
+{"stage": "instrument", "tune": "4_dreamy", "part": "bass", "raw_rms": 0.03635207936167717, "peak": 0.2509715259075165}
+{"stage": "instrument", "tune": "4_dreamy", "part": "pad", "raw_rms": 0.04513845220208168, "peak": 0.28490304946899414}
+{"stage": "instrument", "tune": "4_dreamy", "part": "comp", "raw_rms": 0.019650498405098915, "peak": 0.4664870798587799}
+{"stage": "instrument", "tune": "4_dreamy", "part": "lead", "raw_rms": 0.009819911792874336, "peak": 0.5004558563232422}
+{"stage": "output", "tune": "4_dreamy", "lufs": -16.0, "peak": -3.2, "seconds": 19.568956916099772}

@@ -1,0 +1,30 @@
+{"stage": "notes", "tune": "s1_still_here", "bpm": 150, "counts": {"drums": 117, "bass": 60, "chug": 56, "pad": 26, "lead": 34, "double": 16}}
+{"stage": "instrument", "tune": "s1_still_here", "part": "drums", "raw_rms": 0.05570165067911148, "peak": 0.5867794156074524}
+{"stage": "instrument", "tune": "s1_still_here", "part": "bass", "raw_rms": 0.01711113750934601, "peak": 0.18652525544166565}
+{"stage": "instrument", "tune": "s1_still_here", "part": "chug", "raw_rms": 0.015895085409283638, "peak": 0.17957282066345215}
+{"stage": "instrument", "tune": "s1_still_here", "part": "pad", "raw_rms": 0.029588589444756508, "peak": 0.17550349235534668}
+{"stage": "instrument", "tune": "s1_still_here", "part": "lead", "raw_rms": 0.008836961351335049, "peak": 0.6990747451782227}
+{"stage": "instrument", "tune": "s1_still_here", "part": "double", "raw_rms": 0.009480138309299946, "peak": 0.27861180901527405}
+{"stage": "output", "tune": "s1_still_here", "lufs": -16.0, "peak": -4.2, "seconds": 15.7}
+{"stage": "notes", "tune": "s2_home_but_emptier", "bpm": 138, "counts": {"drums": 160, "bass": 60, "comp": 147, "pad": 26, "lead": 54, "double": 24}}
+{"stage": "instrument", "tune": "s2_home_but_emptier", "part": "drums", "raw_rms": 0.04554666578769684, "peak": 0.9725784659385681}
+{"stage": "instrument", "tune": "s2_home_but_emptier", "part": "bass", "raw_rms": 0.02826143428683281, "peak": 0.1637938767671585}
+{"stage": "instrument", "tune": "s2_home_but_emptier", "part": "comp", "raw_rms": 0.014723163098096848, "peak": 0.19785185158252716}
+{"stage": "instrument", "tune": "s2_home_but_emptier", "part": "pad", "raw_rms": 0.018671682104468346, "peak": 0.27559053897857666}
+{"stage": "instrument", "tune": "s2_home_but_emptier", "part": "lead", "raw_rms": 0.013870855793356895, "peak": 0.6095018982887268}
+{"stage": "instrument", "tune": "s2_home_but_emptier", "part": "double", "raw_rms": 0.0041048661805689335, "peak": 0.16407929360866547}
+{"stage": "output", "tune": "s2_home_but_emptier", "lufs": -16.0, "peak": -4.4, "seconds": 16.8478231292517}
+{"stage": "notes", "tune": "s3_they_laugh_he_climbs", "bpm": 100, "counts": {"drums": 162, "bass": 31, "comp": 49, "lead": 59, "double": 28}}
+{"stage": "instrument", "tune": "s3_they_laugh_he_climbs", "part": "drums", "raw_rms": 0.03672139719128609, "peak": 0.9378330111503601}
+{"stage": "instrument", "tune": "s3_they_laugh_he_climbs", "part": "bass", "raw_rms": 0.028604600578546524, "peak": 0.21992576122283936}
+{"stage": "instrument", "tune": "s3_they_laugh_he_climbs", "part": "comp", "raw_rms": 0.010440296493470669, "peak": 0.28498589992523193}
+{"stage": "instrument", "tune": "s3_they_laugh_he_climbs", "part": "lead", "raw_rms": 0.0166133102029562, "peak": 0.6806179285049438}
+{"stage": "instrument", "tune": "s3_they_laugh_he_climbs", "part": "double", "raw_rms": 0.010777479037642479, "peak": 0.5710235238075256}
+{"stage": "output", "tune": "s3_they_laugh_he_climbs", "lufs": -16.0, "peak": -2.8, "seconds": 22.3}
+{"stage": "notes", "tune": "s4_warmth_in_the_snow", "bpm": 108, "counts": {"drums": 96, "bass": 45, "pad": 26, "comp": 60, "lead": 29}}
+{"stage": "instrument", "tune": "s4_warmth_in_the_snow", "part": "drums", "raw_rms": 0.037895236164331436, "peak": 0.8386337757110596}
+{"stage": "instrument", "tune": "s4_warmth_in_the_snow", "part": "bass", "raw_rms": 0.03136111795902252, "peak": 0.2601529359817505}
+{"stage": "instrument", "tune": "s4_warmth_in_the_snow", "part": "pad", "raw_rms": 0.041100967675447464, "peak": 0.3005727231502533}
+{"stage": "instrument", "tune": "s4_warmth_in_the_snow", "part": "comp", "raw_rms": 0.01781771518290043, "peak": 0.3574282228946686}
+{"stage": "instrument", "tune": "s4_warmth_in_the_snow", "part": "lead", "raw_rms": 0.00895838625729084, "peak": 0.5193376541137695}
+{"stage": "output", "tune": "s4_warmth_in_the_snow", "lufs": -16.0, "peak": -2.7, "seconds": 20.833333333333332}

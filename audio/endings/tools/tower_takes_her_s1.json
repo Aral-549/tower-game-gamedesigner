@@ -1,0 +1,42 @@
+{
+ "name": "tower_takes_her_s1",
+ "ending": "tower_takes_her",
+ "raw_len_s": 160.0,
+ "trim_start_s": 0.41,
+ "length_s": 156.18,
+ "bpm_est": 69.8,
+ "key_est": "E minor",
+ "key_r": 0.859,
+ "key_last20s": "E minor",
+ "key_last20s_r": 0.854,
+ "last12s_db_vs_median": [
+  2.2,
+  2.3,
+  1.0,
+  1.5,
+  0.7,
+  1.4,
+  1.9,
+  2.0,
+  -1.6,
+  -18.7,
+  -33.1,
+  -48.7
+ ],
+ "last_half_second_db": -48.4,
+ "longest_falling_run_s": 4,
+ "onsets_last8s_secs_before_end": [
+  4.63,
+  4.52,
+  4.42,
+  4.22,
+  3.98,
+  3.54
+ ],
+ "gain_db": 0.6,
+ "filter": "volume=0.600dB,aresample=192000,alimiter=limit=0.82:attack=1:release=50:level=false,aresample=48000",
+ "lufs": -14.0,
+ "true_peak_dbtp": -1.6,
+ "lra": 8.0,
+ "clipped_samples": 0
+}

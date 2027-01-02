@@ -1,0 +1,2 @@
+$ nvidia-smi --query-gpu=name,memory.total --format=csv
+/bin/sh: 1: nvidia-smi: not found

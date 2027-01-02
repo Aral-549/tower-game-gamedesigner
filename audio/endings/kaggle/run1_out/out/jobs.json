@@ -1,0 +1,152 @@
+[
+ {
+  "name": "f01_d",
+  "caption": "Fast emotional anime rock, sad banger in A minor, restless and defiant. Punchy live drums with driving hi-hats and big snare fills, overdriven electric guitars, picked melodic bass, cold synth pad, rain-wet Rhodes piano, a recurring two-note motif of two short muted guitar stabs, a boy leaving a frozen neon city at night in the rain, dead drones, catchy hurting melody, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 150,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 141
+ },
+ {
+  "name": "f01_e",
+  "caption": "Fast emotional anime rock, sad banger in A minor, restless and defiant. Punchy live drums with driving hi-hats and big snare fills, overdriven electric guitars, picked melodic bass, cold synth pad, rain-wet Rhodes piano, a recurring two-note motif of two short muted guitar stabs, a boy leaving a frozen neon city at night in the rain, dead drones, catchy hurting melody, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 150,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 142
+ },
+ {
+  "name": "f01_f",
+  "caption": "Fast emotional anime rock, sad banger in A minor, restless and defiant. Punchy live drums with driving hi-hats and big snare fills, overdriven electric guitars, picked melodic bass, cold synth pad, rain-wet Rhodes piano, a recurring two-note motif of two short muted guitar stabs, a boy leaving a frozen neon city at night in the rain, dead drones, catchy hurting melody, high energy, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 150,
+  "key": "A minor",
+  "duration": 120,
+  "seed": 143
+ },
+ {
+  "name": "f03_d",
+  "caption": "Dreamy psychedelic pop in C major, beautiful but uneasy. Phaser-drenched synths, chorus electric guitar, airy flute-like synth lead, fat round bass, dry funky drums with a steady groove, warm tape saturation, a recurring two-note motif of two short muted guitar stabs, an endless perfect spring day that repeats, too sweet, bittersweet, danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 112,
+  "key": "C major",
+  "duration": 120,
+  "seed": 341
+ },
+ {
+  "name": "f03_e",
+  "caption": "Dreamy psychedelic pop in C major, beautiful but uneasy. Phaser-drenched synths, chorus electric guitar, airy flute-like synth lead, fat round bass, dry funky drums with a steady groove, warm tape saturation, a recurring two-note motif of two short muted guitar stabs, an endless perfect spring day that repeats, too sweet, bittersweet, danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 112,
+  "key": "C major",
+  "duration": 120,
+  "seed": 342
+ },
+ {
+  "name": "f03_f",
+  "caption": "Dreamy psychedelic pop in C major, beautiful but uneasy. Phaser-drenched synths, chorus electric guitar, airy flute-like synth lead, fat round bass, dry funky drums with a steady groove, warm tape saturation, a recurring two-note motif of two short muted guitar stabs, an endless perfect spring day that repeats, too sweet, bittersweet, danceable, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 112,
+  "key": "C major",
+  "duration": 120,
+  "seed": 343
+ },
+ {
+  "name": "keeper_s1",
+  "caption": "Emotional anime rock ballad that builds into a sad banger, D minor, noble and lonely. Solo piano intro, then big live drums, soaring overdriven guitar lead, warm string section, deep bass, choir pad without words, a recurring two-note motif of two short muted guitar stabs, a young man gives up himself to keep a tower of memories and erases himself from everyone he loved, sacrifice, saudade, heartbreaking but powerful, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final chord, no fade out, the very last sound is two short soft piano notes alone in silence, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 128,
+  "key": "D minor",
+  "duration": 160,
+  "seed": 1101
+ },
+ {
+  "name": "keeper_s2",
+  "caption": "Emotional anime rock ballad that builds into a sad banger, D minor, noble and lonely. Solo piano intro, then big live drums, soaring overdriven guitar lead, warm string section, deep bass, choir pad without words, a recurring two-note motif of two short muted guitar stabs, a young man gives up himself to keep a tower of memories and erases himself from everyone he loved, sacrifice, saudade, heartbreaking but powerful, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final chord, no fade out, the very last sound is two short soft piano notes alone in silence, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 128,
+  "key": "D minor",
+  "duration": 160,
+  "seed": 1102
+ },
+ {
+  "name": "keeper_s3",
+  "caption": "Emotional anime rock ballad that builds into a sad banger, D minor, noble and lonely. Solo piano intro, then big live drums, soaring overdriven guitar lead, warm string section, deep bass, choir pad without words, a recurring two-note motif of two short muted guitar stabs, a young man gives up himself to keep a tower of memories and erases himself from everyone he loved, sacrifice, saudade, heartbreaking but powerful, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final chord, no fade out, the very last sound is two short soft piano notes alone in silence, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 128,
+  "key": "D minor",
+  "duration": 160,
+  "seed": 1103
+ },
+ {
+  "name": "tower_takes_her_s1",
+  "caption": "Bittersweet anime rock anthem in E minor, triumphant and grieving at once. Driving live drums, bright overdriven guitars, shimmering synth arpeggios, piano, strings swelling, melodic bass, a recurring two-note motif of two short muted guitar stabs that grows quieter, a world saved but the one he loves is carried away into the sky, victory that hurts, saudade, high energy, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final chord, no fade out, the very last sound is two short soft piano notes alone in silence, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 140,
+  "key": "E minor",
+  "duration": 160,
+  "seed": 1201
+ },
+ {
+  "name": "tower_takes_her_s2",
+  "caption": "Bittersweet anime rock anthem in E minor, triumphant and grieving at once. Driving live drums, bright overdriven guitars, shimmering synth arpeggios, piano, strings swelling, melodic bass, a recurring two-note motif of two short muted guitar stabs that grows quieter, a world saved but the one he loves is carried away into the sky, victory that hurts, saudade, high energy, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final chord, no fade out, the very last sound is two short soft piano notes alone in silence, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 140,
+  "key": "E minor",
+  "duration": 160,
+  "seed": 1202
+ },
+ {
+  "name": "tower_takes_her_s3",
+  "caption": "Bittersweet anime rock anthem in E minor, triumphant and grieving at once. Driving live drums, bright overdriven guitars, shimmering synth arpeggios, piano, strings swelling, melodic bass, a recurring two-note motif of two short muted guitar stabs that grows quieter, a world saved but the one he loves is carried away into the sky, victory that hurts, saudade, high energy, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final chord, no fade out, the very last sound is two short soft piano notes alone in silence, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 140,
+  "key": "E minor",
+  "duration": 160,
+  "seed": 1203
+ },
+ {
+  "name": "both_go_home_s1",
+  "caption": "Warm psychedelic pop rock that lifts from A minor into A major, hopeful and tender, a sad banger turning to joy. Soft Rhodes and music box intro, then full band, punchy drums, chorus electric guitars, round warm bass, phaser synth pad, gentle bells, two people sitting together in the snow going home at last, saudade turning to relief, catchy melody, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final major chord, no fade out, the very last sounds are two short soft piano notes answered by two more short soft notes, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 120,
+  "key": "A major",
+  "duration": 160,
+  "seed": 1301
+ },
+ {
+  "name": "both_go_home_s2",
+  "caption": "Warm psychedelic pop rock that lifts from A minor into A major, hopeful and tender, a sad banger turning to joy. Soft Rhodes and music box intro, then full band, punchy drums, chorus electric guitars, round warm bass, phaser synth pad, gentle bells, two people sitting together in the snow going home at last, saudade turning to relief, catchy melody, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final major chord, no fade out, the very last sounds are two short soft piano notes answered by two more short soft notes, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 120,
+  "key": "A major",
+  "duration": 160,
+  "seed": 1302
+ },
+ {
+  "name": "both_go_home_s3",
+  "caption": "Warm psychedelic pop rock that lifts from A minor into A major, hopeful and tender, a sad banger turning to joy. Soft Rhodes and music box intro, then full band, punchy drums, chorus electric guitars, round warm bass, phaser synth pad, gentle bells, two people sitting together in the snow going home at last, saudade turning to relief, catchy melody, a complete song with intro, verses, big chorus, bridge and final chorus, a real ending on a final major chord, no fade out, the very last sounds are two short soft piano notes answered by two more short soft notes, instrumental",
+  "lyrics": "[Instrumental]",
+  "instrumental": true,
+  "bpm": 120,
+  "key": "A major",
+  "duration": 160,
+  "seed": 1303
+ }
+]

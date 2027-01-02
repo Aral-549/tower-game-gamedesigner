@@ -1,0 +1,16 @@
+{
+  "id": "aral345289/tower-f01-still-here",
+  "title": "tower-f01-still-here",
+  "code_file": "still_here_cover.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
