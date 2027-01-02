@@ -38,6 +38,10 @@ var trail := {"b": [], "c": []}       # where fist and blade were: one solid sha
 var smear := Node2D.new()
 var contact := {"b": "", "c": ""}     # a blow that was just turned: its contact is shown while the picture stands, then the recoil
 var sparks_due := 0
+var stop := {"b": {}, "c": {}}        # a blow that met the other's weapon: {clip, f, t}; it bounces back instead of passing through
+var meet_at := Vector2.ZERO           # where they met
+var meet_arm := {"b": 99.0, "c": 99.0}   # ticks since this one's arm turned to meet a blow
+const ARM_HOLD := 7.0
 var clip_f := {"b": 0.0, "c": 0.0}
 var age_trail := {"b": 99, "c": 99}
 var bits: Array = []
@@ -115,6 +119,8 @@ func begin(rules) -> void:
 	jolt = 0.0
 	trail = {"b": [], "c": []}
 	contact = {"b": "", "c": ""}
+	stop = {"b": {}, "c": {}}
+	meet_arm = {"b": 99.0, "c": 99.0}
 	battery.visible = false
 	hero.cables = []
 	caught_t = 999.0
@@ -162,6 +168,7 @@ func event(e: Dictionary, rules) -> void:
 		"deflect":
 			blows += 1
 			contact.c = e.move
+			stop.c = {"new": true, "clip": e.move}
 			turned = "deflect_b" if e.move == "back" else "deflect_a"
 			token.b = ""
 			_sparks(16 + 7 * mini(e.streak, 4))
@@ -169,6 +176,7 @@ func event(e: Dictionary, rules) -> void:
 			_strike(foe, 0.045 + 0.015 * mini(e.streak, 4), 8.0)
 			_dust(rules.hero.x, 0.7)
 		"guarded":
+			stop.b = {"new": true, "clip": _hero_clip(e.move)}
 			if rules.foe.state == "block":
 				token.c = ""
 			_sparks(8 if e.move != "heavy" else 16)
@@ -177,6 +185,7 @@ func event(e: Dictionary, rules) -> void:
 			_dust(rules.foe.x, 0.4)
 		"turned":
 			contact.b = e.move
+			stop.b = {"new": true, "clip": _hero_clip(e.move)}
 			token.c = ""
 			token.b = ""
 			_sparks(26)
@@ -195,6 +204,7 @@ func event(e: Dictionary, rules) -> void:
 			_dust(rules.foe.x, 2.6)
 			_sparks(20)
 		"block":
+			stop.c = {"new": true, "clip": e.move}
 			turned = "guard_hit"
 			token.b = ""
 			_sparks(5)
@@ -215,7 +225,10 @@ func event(e: Dictionary, rules) -> void:
 			click_t = 0.0
 		"step":
 			_dust(rules.hero.x, 0.9)
+		"foe_swing":
+			stop.c = {}
 		"swing":
+			stop.b = {}
 			_dust(rules.hero.x, 0.9 if e.move in ["heavy", "light3", "return", "finish"] else 0.25)
 		"scramble":
 			_dust(rules.foe.x, 0.8)
@@ -292,7 +305,7 @@ func tick(rules, after: int) -> void:
 	match h.state:
 		"attack":
 			var m: Dictionary = Rules.HERO[h.move]
-			_clip("b", hero, "give" if h.move == "return" else "light1" if h.numb > 0 and h.move.begins_with("light") else h.move, "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
+			_clip("b", hero, _hero_clip(h.move, h.numb > 0), "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
 			turned = ""
 		"guard":
 			if turned != "" and age.b > (22.0 if turned != "caught" else 36.0) and token.b == turned:
@@ -351,8 +364,13 @@ func tick(rules, after: int) -> void:
 		_dust(f.x, 0.8)
 	hero.spring()
 	foe.spring()
+	_clash("b", hero, foe, h.numb > 0)
+	_clash("c", foe, hero, h.numb > 0)
 	for w in [["b", hero], ["c", foe]]:
 		var k: String = w[0]
+		if contact[k] != "" and not stop[k].is_empty():      # shown by _clash
+			token[k] = ""
+			contact[k] = ""
 		if contact[k] != "":
 			var clip := "give" if contact[k] == "return" else contact[k] as String
 			var hit: float = Poses.CLIPS[clip].hit
@@ -360,7 +378,7 @@ func tick(rules, after: int) -> void:
 			w[1].set_pose(Poses.at(clip, hit, from[k]))
 			token[k] = ""
 			contact[k] = ""
-		for i in mini(4, trail[k].size()) if age_trail[k] > 1 else 0:
+		for i in mini(9, trail[k].size()) if age_trail[k] > 1 else 0:
 			trail[k].pop_front()
 		age_trail[k] += 1
 	if sparks_due > 0:
@@ -461,6 +479,75 @@ func _strike(who, near: float, shake: float) -> void:
 	jolt = shake
 	who.give_v -= 0.05 + near * 0.5
 
+func _hero_clip(move: String, numb := false) -> String:
+	return "give" if move == "return" else "light1" if numb and move.begins_with("light") else move
+
+## what strikes in this clip: fist, other fist, foot, or the middle of the blade
+func _tip(k: String, who, p: Dictionary, clip: String) -> Vector2:
+	if k == "c":
+		return who.at_pose(p, "blade", Vector2(5, 75))
+	if clip == "kick":
+		return who.transform * who.foot_tip(who.solve(p))
+	return who.at_pose(p, "tip_b" if clip in ["light1", "cross"] else "tip_j")
+
+## Two weapons meet. The blow stops at the first point where the other can have his forearm or blade in its way,
+## his arm turns to that point, and afterwards the blow bounces back.
+func _clash(k: String, who, other, numb: bool) -> void:
+	var o := "c" if k == "b" else "b"
+	meet_arm[o] += 1.0
+	var q: Dictionary = stop[k]
+	if q.is_empty():
+		if meet_arm[o] < ARM_HOLD + 8.0:
+			_turn_arm(o, other)
+		return
+	if q.has("new"):
+		q.erase("new")
+		q.t = 0.0
+		var hit: float = Poses.CLIPS[q.clip].hit
+		var wall: float = other.position.x + other.facing * (140.0 if o == "b" else 118.0)
+		q.f = hit
+		meet_arm[o] = 99.0
+		var can: bool = o == "c" or not numb
+		for i in 31:
+			var f := lerpf(hit * 0.90, hit * 1.04, i / 30.0)
+			var c := _tip(k, who, Poses.at(q.clip, f, from[k]), q.clip)
+			if (c.x - wall) * who.facing < -6.0:
+				continue
+			if can and other.meet(other.cur.duplicate(), c, _guard_point(o, other)):
+				q.f = f
+				meet_at = c
+				meet_arm[o] = 0.0
+				break
+		if meet_arm[o] > 0.0:
+			meet_at = _tip(k, who, Poses.at(q.clip, q.f, from[k]), q.clip)
+		clip_f[k] = 0.0
+		trail[k].clear()
+		_follow(k, who, q.clip, q.f, hit)
+		q.pose = Poses.at(q.clip, q.f, from[k])
+	q.t += 1.0
+	# the recoil: back along the way it came, then the body's own next move takes over
+	if q.t <= 9.0 or k == "b" and q.t <= 14.0:
+		var away := Poses.at(q.clip, Poses.CLIPS[q.clip].hit * 0.91, from[k])
+		var back := 0.0 if q.t <= 1.0 else 0.55 * Poses.ease_of("o", clampf((q.t - 1.0) / 7.0, 0.0, 1.0))
+		if q.t <= 1.0 or token[k] != "" and not contact[k] != "":
+			var body: Dictionary = Poses.mix(q.pose, away, back)
+			who.set_pose(Poses.mix(body, who.cur, clampf((q.t - 3.0) / 8.0, 0.0, 1.0)))
+	else:
+		stop[k] = {}
+	_turn_arm(o, other)
+
+## the point of the guarding arm that takes the blow
+func _guard_point(k: String, who) -> Vector2:
+	return Vector2(10, 78) if k == "b" else who.blade_in_arm(who.cur, Vector2(5, 62))
+
+func _turn_arm(k: String, who) -> void:
+	if meet_arm[k] > ARM_HOLD + 8.0:
+		return
+	var p: Dictionary = who.cur.duplicate()
+	if who.meet(p, meet_at, _guard_point(k, who)):
+		p.ja = p.ja.lerp(who.cur.ja, smoothstep(1.0, ARM_HOLD + 4.0, meet_arm[k]))
+		who.set_pose(p)
+
 ## the path of the blade through the blow, in small steps, so that it is an arc even when the blow takes two ticks
 func _follow(k: String, who, clip: String, f: float, hit: float) -> void:
 	var was_f: float = clip_f[k]
@@ -471,15 +558,17 @@ func _follow(k: String, who, clip: String, f: float, hit: float) -> void:
 	if was_f > f or was_f < start:
 		was_f = start
 	var l: Array = trail[k]
-	for i in 8:
-		var p := Poses.at(clip, lerpf(was_f, f, (i + 1) / 8.0), from[k])
-		if k == "b" and clip in ["light1"]:
+	for i in 20:
+		var p := Poses.at(clip, lerpf(was_f, f, (i + 1) / 20.0), from[k])
+		if k == "b" and clip == "kick":
+			l.append([who.transform * who.foot_tip(who.solve(p)), who.at_pose(p, "shin_f")])
+		elif k == "b" and clip in ["light1", "cross"]:
 			l.append([who.at_pose(p, "tip_b"), who.at_pose(p, "fore_b", Vector2(0, 30))])
 		elif k == "b":
 			l.append([who.at_pose(p, "tip_j"), who.at_pose(p, "fore_j", Vector2(0, 50))])
 		else:
 			l.append([who.at_pose(p, "tip_j"), who.at_pose(p, "blade", Vector2(5, 10))])
-	while l.size() > 22:
+	while l.size() > 44:
 		l.pop_front()
 	age_trail[k] = 0
 
@@ -515,9 +604,7 @@ func _sparks(count: int) -> void:
 	sparks_due = maxi(sparks_due, count)          # thrown once both stand in their contact pose
 
 func _throw(count: int, h: Dictionary) -> void:
-	var c: Vector2 = hero.at("fore_j", Vector2(0, 95))
-	if h.state in ["attack", "rocked"]:
-		c = hero.at("tip_b") if h.state == "attack" and h.move == "light1" else hero.at("tip_j")
+	var c: Vector2 = meet_at if minf(meet_arm.b, meet_arm.c) < 2.0 or h.state != "attack" else _tip("b", hero, hero.cur, _hero_clip(h.move, h.numb > 0))
 	for i in count:
 		var v := Vector2.from_angle(randf_range(-PI - 0.3, 0.3)) * randf_range(7.0, 26.0)
 		bits.append({"p": c + v * randf_range(0.5, 3.5), "v": v, "life": randf_range(10.0, 20.0), "full": 20.0, "drag": 0.90, "fall": 0.7, "r": 0.0})      # already open while the picture stands
@@ -606,5 +693,6 @@ func frame(dt: float, rules) -> void:
 ## S15: how far apart the bodies are when the drawn blow just touches
 func drawn(who: String, move: String) -> float:
 	var w = hero if who == "hero" else foe
-	var p: Dictionary = Poses.at("give" if move == "return" else move, Poses.CLIPS["give" if move == "return" else move].hit, Poses.pose("READY" if who == "hero" else "C_FIGHT"))
-	return (w.reach(p) + 42.0) / PPM
+	var clip := "give" if move == "return" else move
+	var p: Dictionary = Poses.at(clip, Poses.CLIPS[clip].hit, Poses.pose("READY" if who == "hero" else "C_FIGHT"))
+	return (w.reach(p, Poses.CLIPS[clip].has("leg")) + 42.0) / PPM

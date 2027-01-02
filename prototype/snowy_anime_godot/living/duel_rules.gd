@@ -1,7 +1,9 @@
 extends RefCounted
 ## Rules of a street fight against one Coat-cutter (contracts/city_villains_v1.md, first slice; catch_return_v1.md; fight_flow_v1.md). No drawing here.
 ## One line in metres, 60 ticks a second. Call tick(input), then read `events`.
-const DEFLECT := 12
+const DEFLECT := 15
+const TAP := 18              # a tapped guard stays up this long
+const FAR := 1.9             # from here on a punch becomes a dash
 const DEFLECT_MASH := 6
 const MASH := 30
 const HOLD := 24
@@ -19,9 +21,17 @@ const HERO := {
 	"heavy": {"at": 17, "on": 3, "rest": 25, "hurt": 25.0, "stop": 1.22, "reach": 1.42, "lunge": 1.10},
 	"answer": {"at": 4, "on": 3, "rest": 14, "hurt": 15.0, "stop": 1.10, "reach": 1.30, "lunge": 1.00},
 	"return": {"at": 9, "on": 3, "rest": 26, "hurt": 15.0, "stop": 1.50, "reach": 1.70, "lunge": 1.10},
+	"dash": {"at": 9, "on": 3, "rest": 18, "hurt": 12.0, "stop": 1.30, "reach": 1.50, "lunge": 1.90},
+	"kick": {"at": 7, "on": 3, "rest": 16, "hurt": 10.0, "stop": 1.10, "reach": 1.30, "lunge": 1.10},
+	"cross": {"at": 6, "on": 3, "rest": 14, "hurt": 10.0, "stop": 1.00, "reach": 1.20, "lunge": 0.80},
+	"upper": {"at": 11, "on": 3, "rest": 22, "hurt": 18.0, "stop": 1.05, "reach": 1.25, "lunge": 0.90},
 	"finish": {"at": 15, "on": 4, "rest": 40, "hurt": 0.0, "stop": 1.22, "reach": 1.50, "lunge": 2.00},
 }
 const FOE := {
+	"thrust": {"at": 27, "on": 3, "rest": 30, "hurt": 14.0, "post": 30.0, "stop": 1.55, "reach": 1.75, "lunge": 1.9, "red": false},
+	"low": {"at": 25, "on": 3, "rest": 28, "hurt": 10.0, "post": 25.0, "stop": 1.30, "reach": 1.50, "lunge": 1.3, "red": false},
+	"flick": {"at": 18, "on": 3, "rest": 24, "hurt": 9.0, "post": 15.0, "stop": 1.30, "reach": 1.50, "lunge": 1.1, "red": false},
+	"late": {"at": 50, "on": 3, "rest": 30, "hurt": 12.0, "post": 30.0, "stop": 1.42, "reach": 1.62, "lunge": 1.5, "red": false},
 	"slash": {"at": 30, "on": 3, "rest": 30, "hurt": 12.0, "post": 30.0, "stop": 1.42, "reach": 1.62, "lunge": 1.5, "red": false},
 	"back": {"at": 24, "on": 3, "rest": 30, "hurt": 12.0, "post": 30.0, "stop": 1.28, "reach": 1.50, "lunge": 0.9, "red": false},
 	"snatch": {"at": 22, "on": 4, "rest": 46, "hurt": 20.0, "post": 0.0, "stop": 1.45, "reach": 1.66, "lunge": 1.5, "red": true},
@@ -33,7 +43,7 @@ const OPEN := 70             # how long he stands open after the last blow of a 
 const DOWN := 120            # on one knee
 const PRESSED := 3           # blows on his guard until he turns one
 ## what his balance (100) loses
-const LOSES := {"light1": 6.0, "light2": 6.0, "light3": 9.0, "answer": 9.0, "heavy": 13.0, "return": 35.0, "finish": 0.0, "deflect": 15.0}
+const LOSES := {"light1": 6.0, "light2": 6.0, "light3": 9.0, "answer": 9.0, "heavy": 13.0, "dash": 4.0, "kick": 9.0, "cross": 7.0, "upper": 12.0, "return": 35.0, "finish": 0.0, "deflect": 15.0}
 const NUMB := 240
 const CAUGHT := 84           # how long they stand open after a catch
 const BRACED := 4.0          # a heavy blow on his raised blade
@@ -52,9 +62,9 @@ var rng := RandomNumberGenerator.new()
 func _init(s := 1) -> void:
 	rng.seed = s
 	hero = {"x": -START_GAP * 0.5, "face": 1, "state": "idle", "t": 0, "hp": 100.0, "post": 0.0, "calm": 999, "move": "", "spent": false,
-		"chain": 0, "guard_at": -999, "window": DEFLECT, "held": 0, "dir": 0, "run": 0.0, "turned_at": -999, "push": 0.0, "again": false, "power": "", "numb": 0, "giving": false, "pressed_at": -999, "streak": 0}
+		"chain": 0, "guard_at": -999, "window": DEFLECT, "held": 0, "dir": 0, "run": 0.0, "turned_at": -999, "push": 0.0, "again": false, "power": "", "numb": 0, "giving": false, "pressed_at": -999, "streak": 0, "stepped_at": -999}
 	foe = {"x": START_GAP * 0.5, "face": -1, "state": "ready", "t": 0, "hp": FOE_HP, "move": "", "spent": false, "queue": [], "wait": 70,
-		"run": 0.0, "push": 0.0, "row": 0, "open": 48, "numb": 0, "slow": 1.0, "last": "", "missed": false, "bal": 100.0, "bal_at": -999, "pressed": 0, "pressed_at": -999}
+		"run": 0.0, "push": 0.0, "row": 0, "open": 48, "numb": 0, "slow": 1.0, "last": "", "string": "", "missed": false, "bal": 100.0, "bal_at": -999, "pressed": 0, "pressed_at": -999}
 
 func say(kind: String, more := {}) -> void:
 	var e := {"kind": kind, "frame": frame}
@@ -178,6 +188,10 @@ func _hero(i: Dictionary) -> void:
 			_free(i)
 		"attack":
 			var m: Dictionary = HERO[h.move]
+			if i.guard_press and h.t < m.at - 1 and not h.move in ["return", "finish"]:      # he thinks better of it
+				h.chain = 0
+				_free(i)
+				return
 			if h.t <= m.at:
 				var more: float = gap() - m.stop
 				h.x += h.face * clampf(more, 0.0, m.lunge / m.at)
@@ -186,17 +200,24 @@ func _hero(i: Dictionary) -> void:
 			if h.t >= m.at + m.on:
 				if i.step or i.guard_press:
 					_free(i)
+				elif h.held >= 14 and h.chain >= 2 and h.move in ["light1", "light2", "cross"] and h.numb == 0:
+					h.held = -999
+					_swing("upper")
 				elif h.held >= HOLD and h.move != "heavy" and h.numb == 0 and not h.move in ["return", "finish"]:
 					h.held = -999
 					_swing("heavy")
-				elif h.again and not h.move in ["heavy", "return", "finish"] and h.t >= m.at + m.on + 4 and h.chain < 3:
-					_swing(["light1", "light2", "light3"][h.chain])
+				elif h.again and not h.move in ["heavy", "return", "finish", "upper"] and h.t >= m.at + m.on + 4 and h.chain < 3:
+					_swing("cross" if h.move == "answer" else ["light1", "light2", "light3"][h.chain])
 				elif h.t >= m.at + m.on + m.rest:
 					h.chain = 0
 					_go(h, "idle")
 		"step":
 			h.x += h.dir * (0.155 if h.t <= 11 else 0.02)
-			if h.t >= STEP:
+			h.stepped_at = frame
+			if i.attack_press and h.t >= 8:
+				h.chain = 0
+				_swing("kick")
+			elif h.t >= STEP:
 				_go(h, "idle")
 		"rocked":
 			if h.t >= 16 or h.t >= 6 and (i.guard_press or i.step):
@@ -219,7 +240,7 @@ func _free(i: Dictionary) -> void:
 		h.chain = 0
 		_go(h, "step")
 		say("step", {"away": h.dir != h.face})
-	elif i.guard_press or (i.guard and not i.attack_press) or (not i.attack_press and h.state == "guard" and frame - h.guard_at <= DEFLECT):
+	elif i.guard_press or (i.guard and not i.attack_press) or (not i.attack_press and h.state == "guard" and frame - h.guard_at <= TAP):
 		if h.state != "guard":
 			h.face = side()
 			h.chain = 0
@@ -227,7 +248,7 @@ func _free(i: Dictionary) -> void:
 			say("guard")
 	elif i.attack_press:
 		h.chain = 0
-		_swing("answer" if frame - h.turned_at <= 22 else "light1")
+		_swing("answer" if frame - h.turned_at <= 30 else "kick" if frame - h.stepped_at <= 12 else "dash" if gap() > FAR else "light1")
 	elif h.held >= HOLD and h.numb == 0:
 		h.held = -999
 		h.chain = 0
@@ -247,6 +268,8 @@ func _swing(m: String) -> void:
 	var h := hero
 	if m == "answer":
 		h.turned_at = -999
+	if h.numb > 0 and m in ["dash", "upper"]:
+		m = "light1"
 	h.again = false
 	h.move = m
 	h.chain += 1
@@ -361,7 +384,8 @@ func _foe() -> void:
 					_rest()
 				else:
 					f.face = -side()
-					_begin(f.queue.pop_front(), 0.8)
+					var next: String = f.queue.pop_front()
+					_begin(next, 1.0 if next in ["flick", "late"] else 0.85)
 		"hurt":
 			if f.t >= (24 if f.row < 3 else 14):      # a whole string of three lands
 				if f.row >= 3:
@@ -378,7 +402,10 @@ func _foe() -> void:
 			if f.t >= 8:
 				foe.queue = []
 				foe.last = "back"
-				_begin("back", 1.5)
+				if rng.randf() < 0.6:
+					_begin("back", 1.5)
+				else:
+					_begin("thrust", 1.35)
 		"broken":
 			if f.t >= DOWN and f.hp > 0.0:
 				f.bal = 50.0
@@ -407,7 +434,9 @@ func _choose() -> void:
 		2: chain = ["snatch"]
 		3: chain = ["slash", "back"]
 		4: chain = ["cold"]
-		_: chain = [["slash", "back"], ["slash", "back", "slash"], ["back", "slash"], ["snatch"], ["slash", "back", "slash"], ["cold"], ["cold"]][rng.randi_range(0, 6)]
+		5: chain = ["thrust"]
+		6: chain = ["low", "slash"]
+		_: chain = _string()
 	if chain[0] == "cold" and (foe.numb > 0 or foe.last == "cold"):
 		chain = ["slash"]                # a numb arm cannot do it, and never twice running
 	if foe.numb > 0:
@@ -421,6 +450,17 @@ func _choose() -> void:
 		say("tell", {"move": chain[0]})
 	else:
 		_begin(chain[0])
+
+const CALM := ["slash back", "thrust", "low back", "flick flick slash", "thrust back", "snatch", "cold", "cold"]
+const ROUGH := ["slash back slash", "flick flick thrust", "back low slash", "slash late", "thrust back slash", "low flick flick slash", "late", "snatch", "cold", "cold"]
+
+func _string() -> Array:
+	var from: Array = ROUGH if foe.bal < 55.0 or foe.hp < 60.0 else CALM
+	var s: String = foe.string
+	while s == foe.string:
+		s = from[rng.randi_range(0, from.size() - 1)]
+	foe.string = s
+	return Array(s.split(" "))
 
 ## frame of contact of the blow that is coming
 func foe_at() -> int:

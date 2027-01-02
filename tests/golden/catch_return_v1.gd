@@ -53,6 +53,31 @@ func _initialize():
 	r = R.new(3); r.foe.hp = 5.0; r.foe.state = "stunned"; r.foe.x = r.hero.x + r.side() * 1.0
 	for k in 12: r.tick(keys({"attack_press": k == 0}))
 	ok(r.foe.state == "broken" and r.over == "", "no health left: on his knee, waiting for the last blow")
+	# fight_patterns_v1
+	var moves = func(gap0: float, script: Callable) -> Array:
+		var q2 = R.new(3); q2.first = {}; q2.foe.x = q2.hero.x + gap0; var got := []
+		for k in 90:
+			q2.foe.wait = 999; q2._go(q2.foe, "stunned"); q2.foe.open = 999; q2.foe.hp = 100.0; q2.foe.bal = 100.0
+			q2.tick(script.call(k, q2))
+			for e in q2.events:
+				if e.kind == "swing": got.append(e.move)
+		return got
+	ok(moves.call(2.6, func(k, _q): return keys({"attack_press": k == 1}))[0] == "dash", "pat 1: from far a dash")
+	ok(moves.call(1.5, func(k, _q): return keys({"step": k == 1, "dir": 1 if k == 1 else 0, "attack_press": k == 14}))[0] == "kick", "pat 2: out of a step a kick")
+	var mv: Array = moves.call(1.1, func(k, q2): q2.hero.turned_at = q2.frame if k == 0 else q2.hero.turned_at; return keys({"attack_press": k % 4 == 1}))
+	ok(mv.slice(0, 3) == ["answer", "cross", "light3"], "pat 3: answer, cross, hammer %s" % str(mv))
+	ok("upper" in moves.call(1.1, func(k, _q): return keys({"attack": k < 3 or k > 10, "attack_press": k in [1, 11]})), "pat 4: second blow held, the uppercut")
+	mv = moves.call(2.6, func(k, q2): q2.hero.numb = 200; return keys({"attack_press": k == 1})); ok(mv[0] == "light1", "pat 5: numb arm, no dash")
+	r = R.new(3); r._swing("heavy"); r.tick(keys()); r.tick(keys({"guard": true, "guard_press": true})); ok(r.hero.state == "guard", "pat 13: guard drops an own blow")
+	r = R.new(3); r.tick(keys({"guard_press": true})); var up := 0
+	while r.hero.state == "guard" and up < 60: r.tick(keys()); up += 1
+	ok(up == R.TAP or up == R.TAP + 1, "pat 14: a tap keeps the guard up %d" % up)
+	var twice := 0; var all := {}
+	for sd in 40:
+		r = R.new(sd); r.turns = 6; var was := ""
+		for k in 30:
+			r.foe.bal = 100.0 if k < 15 else 40.0; r._choose(); twice += int(r.foe.string == was); was = r.foe.string; all[was] = true
+	ok(twice == 0 and all.size() == 14, "pat 11 12: %d different strings, none twice running" % all.size())
 	for w in [["mash", 0, 59], ["heavy", 0, 59], ["hold", 0, 59], ["half", 141, 200]]:      # cases 19, 20 and A6
 		var won := 0
 		for sd in 200: won += int(Sim.fight(sd + 1, w[0])[0] == "won")

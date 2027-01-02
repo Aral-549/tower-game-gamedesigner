@@ -170,6 +170,32 @@ func spring() -> void:
 func at(part: String, local := Vector2.ZERO) -> Vector2:
 	return transform * (solve(cur)[part] * local)
 
+func foot_tip(o: Dictionary) -> Vector2:
+	return o.foot_f * Vector2(0, spec.drop)
+
+## turns shoulder and elbow of the near arm so that a point of the forearm (or of the blade it holds) lies on `to`.
+## local = that point seen from the forearm. Returns false when the arm is too short for it.
+func meet(p: Dictionary, to: Vector2, local: Vector2) -> bool:
+	var o := solve(p)
+	var s: Vector2 = o.up_j.origin
+	var d: Vector2 = transform.affine_inverse() * to - s
+	var l1: float = spec.up_j
+	var l2 := local.length()
+	var far := d.length()
+	if far > l1 + l2 - 1.0 or far < absf(l1 - l2) + 1.0:
+		return false
+	var dir := atan2(-d.x, d.y)
+	var up := dir + acos(clampf((l1 * l1 + far * far - l2 * l2) / (2.0 * l1 * far), -1.0, 1.0))      # the elbow stays low
+	var e := d - Vector2(0, l1).rotated(up)
+	var fore := atan2(-e.x, e.y) - atan2(-local.x, local.y)
+	p.ja = Vector2(rad_to_deg(up), rad_to_deg(wrapf(fore - up, -PI, PI)))
+	return true
+
+## where a point of the held blade lies, seen from the forearm
+func blade_in_arm(p: Dictionary, local: Vector2) -> Vector2:
+	var o := solve(p)
+	return o.fore_j.affine_inverse() * (o.blade * local)
+
 func at_pose(p: Dictionary, part: String, local := Vector2.ZERO) -> Vector2:
 	return transform * (solve(p)[part] * local)
 
@@ -177,8 +203,10 @@ func chest() -> Vector2:
 	return at("torso", Vector2(0, -90))
 
 ## how far in front of the body's middle the fist or the cutter reaches in a pose, in stage units
-func reach(p: Dictionary) -> float:
+func reach(p: Dictionary, leg := false) -> float:
 	var o := solve(p)
+	if leg:
+		return foot_tip(o).x * size
 	return maxf(o.tip_j.origin.x, o.tip_b.origin.x if kind == "b" else 0.0) * size
 
 # ---------------------------------------------------------------- cloth and cables, one tick

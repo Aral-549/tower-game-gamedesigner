@@ -76,6 +76,28 @@ func run(game) -> void:
 		await snap("home")
 		get_tree().quit()
 		return
+	if g.args.has("moves"):                # every blow of the boy once: wind-up and contact
+		var seen_up := {}
+		for m in d.Rules.HERO:
+			var r = d.rules
+			r.hero.x = -d.Rules.HERO[m].stop * 0.5 - 0.15
+			r.foe.x = d.Rules.HERO[m].stop * 0.5 + 0.15
+			r._go(r.foe, "stunned")
+			r.foe.open = 999
+			r.hero.chain = 0
+			r.hero.power = "cold_cut" if m == "return" else ""
+			r._swing(m)
+			while r.hero.state == "attack" and r.hero.t < d.Rules.HERO[m].at:
+				await get_tree().physics_frame
+				if r.hero.t == d.Rules.HERO[m].at - 2 and not seen_up.has(m):
+					seen_up[m] = true
+					await snap(m + "_up")
+			await snap(m)
+			r.foe.hp = 100.0
+			r.foe.bal = 100.0
+			await wait(70)
+		get_tree().quit()
+		return
 	var seen := {}
 	var last := -1
 	d.rules.hero.hp = 400.0              # it must live long enough to show everything
