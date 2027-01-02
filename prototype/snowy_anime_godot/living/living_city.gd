@@ -22,6 +22,8 @@ const Ui := preload("res://living/ui.gd")
 const Shots := preload("res://living/shots.gd")
 const Story := preload("res://living/story.gd")
 const Still := preload("res://living/still.gd")
+const Controls := preload("res://living/controls.gd")
+const RoomKeys := preload("res://living/room_keys.gd")
 const Missions := preload("res://living/missions.gd")
 const Roam := preload("res://living/roam.gd")
 const Feel := preload("res://living/feel.gd")
@@ -48,6 +50,7 @@ var menu                             # start screen, settings, pause (contract s
 var ui                               # goal, prompts, lines, gifts (contract opening_v1)
 var shots                            # the painted moments
 var story                            # the first two minutes
+var keys                             # which key does what (contract controls_v1)
 var still                            # before them: the day they met
 var missions                         # the three jobs (contract missions_v1)
 var roam                             # shards, street moments, paints (contract roam_v1)
@@ -134,7 +137,11 @@ func _ready() -> void:
 	traffic.target_cars = int(args.get("cars", 46))
 	traffic.populate_initial()
 	_log({"stage": "cars", "count": traffic.cars.size()})
+	keys = Controls.new()
+	add_child(keys)
+	keys.setup(self)
 	player = Hero.new()
+	player.keys = keys
 	add_child(player)
 	player.setup(city, traffic, toon)
 	player.rig.mesh.set_instance_shader_parameter("star", 1.0)
@@ -532,7 +539,8 @@ func _ui() -> void:
 	var rl := CanvasLayer.new()
 	rl.layer = 5
 	add_child(rl)
-	room_view = RoomView.new(JSON.parse_string(FileAccess.get_file_as_string("res://city/rooms.json")))
+	room_view = RoomKeys.new(JSON.parse_string(FileAccess.get_file_as_string("res://city/rooms.json")))
+	room_view.g = self
 	room_view.visible = false
 	rl.add_child(room_view)
 	room_view.exited.connect(_leave)
@@ -847,50 +855,48 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	if ready_done and not in_room and not fly.flying and duel.key(ev):
 		return
-	if not ready_done or not (ev is InputEventKey and ev.pressed and not ev.echo):
+	if not ready_done or ev.is_echo():
 		return
-	match ev.keycode:
-		KEY_E:
-			if fly.busy or duel.active or duel.busy or heaters.busy:
-				return
-			if heaters.can():
-				get_viewport().set_input_as_handled()
-				heaters.begin()
-				return
-			if missions.can():
-				get_viewport().set_input_as_handled()
-				missions.use()
-				return
-			if roam.can():
-				get_viewport().set_input_as_handled()
-				roam.use()
-				return
-			if fly.flying:
-				get_viewport().set_input_as_handled()
-				fly.leave()
-			elif not in_room and near_car != null and player.act == "":
-				get_viewport().set_input_as_handled()
-				fly.enter(near_car)
-			elif not in_room and near_door != null and player.act == "":
-				get_viewport().set_input_as_handled()
-				_enter(near_door)
-		KEY_C:
-			if not story.has_key():
-				story.no_key()
-			elif not heaters.busy:
-				fly.call_car()
-		KEY_R:
-			if fly.flying and not fly.busy:
-				fly.reset_to_dock()
-		KEY_M:
+	if keys.hit(ev, "fly_out" if fly.flying else "use"):
+		if fly.busy or duel.active or duel.busy or heaters.busy:
+			return
+		if heaters.can():
+			get_viewport().set_input_as_handled()
+			heaters.begin()
+		elif missions.can():
+			get_viewport().set_input_as_handled()
+			missions.use()
+		elif roam.can():
+			get_viewport().set_input_as_handled()
+			roam.use()
+		elif fly.flying:
+			get_viewport().set_input_as_handled()
+			fly.leave()
+		elif not in_room and near_car != null and player.act == "":
+			get_viewport().set_input_as_handled()
+			fly.enter(near_car)
+		elif not in_room and near_door != null and player.act == "":
+			get_viewport().set_input_as_handled()
+			_enter(near_door)
+	elif not fly.flying and keys.hit(ev, "car"):
+		if not story.has_key():
+			story.no_key()
+		elif not heaters.busy:
+			fly.call_car()
+	elif fly.flying and keys.hit(ev, "fly_dock"):
+		if not fly.busy:
+			fly.reset_to_dock()
+	elif keys.menu_key(ev):
+		menu.pause()
+	else:
+		var at := "fly" if fly.flying else "foot"
+		if keys.plain(ev, KEY_M, at):
 			sound.toggle()
-		KEY_L:
+		elif keys.plain(ev, KEY_L, at):
 			light = 0.0 if light > 0.5 else 1.0
 			_log({"stage": "light", "on": light})
-		KEY_F:
+		elif keys.plain(ev, KEY_F, at):
 			menu.toggle_full()
-		KEY_ESCAPE:
-			menu.pause()
 
 func _exit_tree() -> void:
 	if paint != null:

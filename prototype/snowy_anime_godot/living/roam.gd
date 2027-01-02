@@ -359,16 +359,26 @@ func choose() -> void:
 	g._log({"stage": "paint", "paint": q[0]})
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if g == null or g.title or not ev.is_pressed() or ev.is_echo():
+	_key(ev)
+
+func _unhandled_input(ev: InputEvent) -> void:      # mouse and controller
+	if not ev is InputEventKey:
+		_key(ev)
+
+func _key(ev: InputEvent) -> void:
+	if g == null or g.title or ev.is_echo():
 		return
-	if ev.keycode == KEY_P and (card or own_car() and g.story.has_key()):
+	var way := 0
+	if card:
+		way = int(g.keys.hit(ev, "right") or ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_DPAD_RIGHT) - int(g.keys.hit(ev, "left") or ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_DPAD_LEFT)
+	if g.keys.hit(ev, "paint") and (card or own_car() and g.story.has_key()):
 		card = not card
 		pick = _index(g.play.data["paint"])
 		get_viewport().set_input_as_handled()
-	elif card and ev.keycode in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
-		pick = posmod(pick + (1 if ev.keycode in [KEY_D, KEY_RIGHT] else -1), PAINTS.size())
+	elif way != 0:
+		pick = posmod(pick + way, PAINTS.size())
 		get_viewport().set_input_as_handled()
-	elif card and ev.keycode == KEY_E:
+	elif card and g.keys.hit(ev, "use"):
 		choose()
 		get_viewport().set_input_as_handled()
 

@@ -108,7 +108,14 @@ func _spot() -> Array:
 	return []
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if not on or g.title or step() >= READY or not ev.is_pressed() or ev.is_echo() or ev.keycode != KEY_E or not _shop():
+	_key(ev)
+
+func _unhandled_input(ev: InputEvent) -> void:      # mouse and controller
+	if not ev is InputEventKey:
+		_key(ev)
+
+func _key(ev: InputEvent) -> void:
+	if not on or g.title or step() >= READY or not _shop() or not g.keys.hit(ev, "use"):
 		return
 	get_viewport().set_input_as_handled()       # the door does not open before the boy has what he needs
 	var s := _spot()

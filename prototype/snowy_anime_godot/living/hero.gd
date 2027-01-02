@@ -28,6 +28,7 @@ var arc := 0.0
 var slide_t := 0.0
 var step_acc := 0.0
 var left := false
+var keys = null                       # controls.gd
 var auto = null                      # scripted input for checks: {move: Vector2, run: bool, jump: bool}
 var jump_was := false
 var early := 0.0                     # a jump pressed just before the last one ended is kept this long
@@ -91,11 +92,9 @@ func _stand(lift: float, dt: float) -> void:
 func _input_state() -> Dictionary:
 	if auto != null:
 		return auto
-	var m := Vector2.ZERO
-	for k in [[KEY_A, -1, 0], [KEY_LEFT, -1, 0], [KEY_D, 1, 0], [KEY_RIGHT, 1, 0], [KEY_W, 0, -1], [KEY_UP, 0, -1], [KEY_S, 0, 1], [KEY_DOWN, 0, 1]]:
-		if Input.is_physical_key_pressed(k[0]):
-			m += Vector2(k[1], k[2])
-	return {"move": m.clamp(-Vector2.ONE, Vector2.ONE), "run": Input.is_physical_key_pressed(KEY_SHIFT), "jump": Input.is_physical_key_pressed(KEY_SPACE)}
+	if keys == null:
+		return {"move": Vector2.ZERO, "run": false, "jump": false}
+	return {"move": keys.move(), "run": keys.held("run"), "jump": keys.held("jump")}
 
 func _road_ice(p: Vector3) -> bool:
 	for r in CityWorld.roads:

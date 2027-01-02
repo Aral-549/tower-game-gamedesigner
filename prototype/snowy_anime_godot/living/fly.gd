@@ -1012,10 +1012,7 @@ func _keys() -> Dictionary:
 		return auto
 	if busy:
 		return {"fwd": 0.0, "turn": 0.0, "up": 0.0, "boost": false}
-	var on := func(k: int) -> float: return 1.0 if Input.is_physical_key_pressed(k) else 0.0
-	return {"fwd": clampf(on.call(KEY_W) + on.call(KEY_UP) - on.call(KEY_S) - on.call(KEY_DOWN), -1.0, 1.0),
-		"turn": clampf(on.call(KEY_D) + on.call(KEY_RIGHT) - on.call(KEY_A) - on.call(KEY_LEFT), -1.0, 1.0),
-		"up": on.call(KEY_SPACE) - on.call(KEY_CTRL), "boost": on.call(KEY_SHIFT) > 0.0}
+	return g.keys.fly()
 
 func _lane_s(p: Vector3) -> float:
 	return (Vector2(p.x, p.z) - lane_a).dot(lane_d)

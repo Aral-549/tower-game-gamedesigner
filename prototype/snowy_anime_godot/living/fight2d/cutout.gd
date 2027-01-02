@@ -9,8 +9,8 @@ const SPECS := {
 	"c": {th=140.0, sh=126.0, sole=Vector2(-32, 76), drop=34.0, arm_b=Vector2(20, -140), up_b=104.0, fo_b=92.0, tip_b=40.0, arm_j=Vector2(-18, -140), up_j=104.0, fo_j=92.0, tip_j=14.0, neck=Vector2(4, -158)},
 }
 const ORDER := {
-	"b": ["CABLES", "up_b", "fore_b", "hand_b", "TAIL", "thigh_b", "shin_b", "foot_b", "thigh_f", "shin_f", "foot_f", "panel", "torso", "head", "collar", "up_j", "hand_j", "fore_j", "heat"],
-	"c": ["HEM_b", "up_b", "fore_b", "hand_b", "thigh_b", "shin_b", "foot_b", "thigh_f", "shin_f", "foot_f", "HEM_f", "torso", "bag", "head", "up_j", "blade", "edge", "hand_j", "fore_j"],
+	"b": ["CABLES", "up_b", "fore_b", "hand_b", "TAIL", "thigh_b", "shin_b", "foot_b", "thigh_f", "shin_f", "foot_f", "panel", "torso", "head", "collar", "up_j", "BLADE", "hand_j", "fore_j", "heat", "PLATES", "FROST_u", "FROST_f"],
+	"c": ["HEM_b", "up_b", "fore_b", "hand_b", "thigh_b", "shin_b", "foot_b", "thigh_f", "shin_f", "foot_f", "HEM_f", "torso", "bag", "head", "up_j", "blade", "edge", "RIME", "hand_j", "fore_j", "FROST_u", "FROST_f"],
 }
 const TEX := {
 	"b": {up_b="b_up", fore_b="b_fore", hand_b="b_hand_open", thigh_b="b_thigh", shin_b="b_shin", foot_b="b_foot", thigh_f="b_thigh", shin_f="b_shin", foot_f="b_foot", panel="b_panel", torso="b_torso", head="b_head_calm", collar="b_collar", up_j="b_jup", hand_j="b_jhand1", fore_j="b_jfore", heat="b_jheat"},
@@ -32,6 +32,15 @@ var sway := 14.0
 var sway_v := 0.0
 var last_x := 0.0
 var cables: Array = []
+# what the arm and the blade carry (catch_return_v1); stage.gd sets these, all 0..1
+var numb := 0.0                      # frost left on the weapon arm; it melts from the shoulder to the fingers
+var rime := 0.0                      # frost on the cutter, from the grip to the tip
+var plates := [0.0, 0.0, 0.0]        # how far each plate stands open
+var cell := 0.0                      # cold light under them
+var vein := 0.0                      # the line of light up the arm
+var unfold := 0.0                    # the caught blade
+const ICE := Color("#dff4ff")
+const CYAN := Color("#54dcff")
 
 static func texture(n: String) -> Texture2D:
 	if _meta.is_empty():
@@ -61,6 +70,10 @@ func setup(k: String, sz: float) -> void:
 		var d: Node2D
 		match n:
 			"CABLES": d = Node2D.new(); d.draw.connect(_draw_cables.bind(d))
+			"BLADE": d = Node2D.new(); d.draw.connect(_draw_caught.bind(d))
+			"PLATES": d = Node2D.new(); d.draw.connect(_draw_plates.bind(d))
+			"RIME": d = Node2D.new(); d.draw.connect(_draw_rime.bind(d))
+			"FROST_u", "FROST_f": d = Node2D.new(); d.draw.connect(_draw_frost.bind(d, n == "FROST_u"))
 			"TAIL": d = Node2D.new(); d.draw.connect(_draw_tail.bind(d))
 			"HEM_b", "HEM_f": d = Node2D.new(); d.draw.connect(_draw_hem.bind(d, n.to_lower()))
 			_: d = Sprite2D.new(); dress(d, TEX[k][n])
@@ -102,6 +115,9 @@ func solve(p: Dictionary) -> Dictionary:
 	o.collar = _x(p.t * 0.6, neck)
 	o.panel = _x(p.t * 0.4 + p.ft.x * 0.25 + (sway - 14.0) * 0.12, Vector2.ZERO)
 	o.tail = _x(p.t * 0.4, Vector2.ZERO)
+	o.frost_u = o.up_j
+	o.frost_f = o.fore_j
+	o.plates = o.fore_j
 	o.cables = Transform2D.IDENTITY
 	o.heat = o.fore_j
 	o.core = o.fore_j * _x(0, Vector2(2, 45))
@@ -112,6 +128,11 @@ func solve(p: Dictionary) -> Dictionary:
 		o.blade = o.hand_j * Transform2D(deg_to_rad(p.w), Vector2(p.fl, 1.0), 0.0, Vector2(1, 12))
 		o.edge = o.blade
 		o.tip_j = o.blade * _x(0, Vector2(40, 132))
+		o.rime = o.blade
+	else:
+		if p.get("bl", 0.0) > 0.5:
+			o.tip_j = o.hand_j * _x(0, Vector2(20, 120))
+		o.caught_blade = o.hand_j
 	var hip := _x(0, Vector2(0, lerpf(-low, -(spec.th + spec.sh) * 0.9, p.air) + p.y))
 	for k in o:
 		o[k] = hip * o[k]
@@ -123,6 +144,9 @@ func set_pose(p: Dictionary) -> void:
 	var o := solve(p)
 	for n in parts:
 		if n == "cables":
+			continue
+		if n == "blade" and kind == "b":
+			parts[n].transform = o.caught_blade
 			continue
 		var half := 0.5 if parts[n] is Sprite2D else 1.0
 		parts[n].transform = o[n] * Transform2D(0.0, Vector2(half, half), 0.0, Vector2.ZERO)
@@ -150,6 +174,9 @@ func reach(p: Dictionary) -> float:
 # ---------------------------------------------------------------- cloth and cables, one tick
 func cloth() -> void:
 	clock += 1.0
+	for n in ["frost_u", "frost_f", "plates", "rime"] + (["blade"] if kind == "b" else []):
+		if parts.has(n):
+			parts[n].queue_redraw()
 	var v := (position.x - last_x) * facing / size
 	last_x = position.x
 	sway_v = (sway_v + (14.0 + clampf(v * 2.0, -30, 80) + absf(cur.t) * 0.4 - sway) * 0.14) * 0.76
@@ -239,3 +266,110 @@ func _draw_tail(n: Node2D) -> void:
 	var l := PackedVector2Array([g.call(-52.0, 142.0, 0.97), g.call(-28.0, 126.0, 0.87)])
 	n.draw_polyline(l, INK, 7.0, true)
 	n.draw_polyline(l, Color("#2af0c0"), 3.0, true)
+
+# ---------------------------------------------------------------- frost, plates and the caught blade (drawn, not painted)
+static func _rnd(k: int) -> float:
+	return fposmod(sin(k * 127.1 + 311.7) * 43758.5453, 1.0)
+
+static func _inked(n: Node2D, pts: PackedVector2Array, fill: Color, line := 3.0) -> void:
+	n.draw_colored_polygon(pts, fill)
+	var p := pts.duplicate()
+	p.append(p[0])
+	n.draw_polyline(p, Color(INK, fill.a), line, true)
+
+## ice on a sleeve: a crust with a wavy edge and a few needles; what is gone is gone from the shoulder down
+func _draw_frost(n: Node2D, upper: bool) -> void:
+	if numb <= 0.0:
+		return
+	var long: float = spec.up_j if upper else spec.fo_j + spec.tip_j
+	var wide := (30.0 if upper else 34.0) if kind == "b" else 24.0
+	var gone := clampf((1.0 - numb) * 2.0 - (0.0 if upper else 1.0), 0.0, 1.0) * long
+	if gone >= long - 4.0:
+		return
+	var l := PackedVector2Array()
+	var r := PackedVector2Array()
+	for k in 9:
+		var y := lerpf(gone, long, k / 8.0)
+		l.append(Vector2(-wide * (0.55 + 0.35 * _rnd(k + 3)), y))
+		r.append(Vector2(wide * (0.50 + 0.40 * _rnd(k + 23)), y + 3.0))
+	var shape := l.duplicate()
+	r.reverse()
+	shape.append_array(r)
+	n.draw_colored_polygon(shape, Color(ICE, 0.72))
+	for k in 7:
+		var y := lerpf(0.0, long, _rnd(k + 41))
+		if y < gone:
+			continue
+		var s := -1.0 if k % 2 == 0 else 1.0
+		var root := Vector2(s * wide * 0.7, y)
+		_inked(n, PackedVector2Array([root + Vector2(0, -7), root + Vector2(s * (14.0 + 12.0 * _rnd(k + 60)), 6), root + Vector2(0, 7)]), ICE, 2.5)
+	for k in 4:                          # cracks
+		var y := lerpf(gone, long, 0.15 + 0.22 * k)
+		n.draw_polyline(PackedVector2Array([Vector2(-wide * 0.5, y), Vector2(-4, y + 7), Vector2(6, y - 3), Vector2(wide * 0.5, y + 6)]), Color(0.42, 0.62, 0.80, 0.8), 2.0, true)
+
+static func _hook(u: float) -> Vector2:            # the middle of the cutter's blade, guard to tip
+	if u < 0.58:
+		return Vector2(5, lerpf(30.0, 96.0, u / 0.58))
+	return Vector2(5, 96).bezier_interpolate(Vector2(6, 118), Vector2(20, 130), Vector2(46, 131), (u - 0.58) / 0.42)
+
+func _draw_rime(n: Node2D) -> void:
+	if rime <= 0.0:
+		return
+	var pts := PackedVector2Array()
+	for k in 21:
+		pts.append(_hook(rime * k / 20.0))
+	n.draw_polyline(pts, Color(CYAN, 0.35), 34.0, true)
+	n.draw_polyline(pts, INK, 25.0, true)
+	n.draw_polyline(pts, ICE, 19.0, true)
+	n.draw_circle(pts[-1], 9.5, ICE, true, -1, true)
+	for k in 12:                         # needles stand up behind the growing edge
+		var u := (k + 0.5) / 12.0
+		if u > rime:
+			break
+		var at_ := _hook(u)
+		var out := (_hook(minf(u + 0.03, 1.0)) - _hook(maxf(u - 0.03, 0.0))).normalized().orthogonal() * (1.0 if k % 2 == 0 else -1.0)
+		var tall := (12.0 + 12.0 * _rnd(k)) * clampf((rime - u) * 8.0, 0.0, 1.0)
+		var side := out.orthogonal() * 6.0
+		_inked(n, PackedVector2Array([at_ + out * 8.0 - side, at_ + out * (8.0 + tall) + side * 0.8, at_ + out * 8.0 + side]), ICE, 2.5)
+
+## three plates over the cells of the forearm; they open away from the arm like shutters
+func _draw_plates(n: Node2D) -> void:
+	var any: float = maxf(plates[0], maxf(plates[1], plates[2]))
+	if vein > 0.0:                       # a line of cold light that runs up from the wrist
+		n.draw_line(Vector2(-22, 112), Vector2(-22, lerpf(112.0, 2.0, vein)), Color(CYAN, 0.4), 11.0, true)
+		n.draw_line(Vector2(-22, 112), Vector2(-22, lerpf(112.0, 2.0, vein)), ICE, 4.0, true)
+	if any <= 0.01 and cell <= 0.01:
+		return
+	n.draw_rect(Rect2(-16, 19, 34, 51), Color("#0b2a3a").lerp(CYAN, cell))
+	for k in 3:
+		var y := 21.0 + 17.0 * k
+		if cell > 0.0:
+			n.draw_rect(Rect2(-11, y + 2, 24, 10), Color(ICE, cell))
+	for k in 3:
+		var y := 18.0 + 17.0 * k
+		var o: float = plates[k]
+		var hinge := Vector2(20, y)
+		var far := Vector2(-39, 0).lerp(Vector2(30, -13), o)
+		_inked(n, PackedVector2Array([hinge, hinge + far, hinge + far + Vector2(0, 16), hinge + Vector2(0, 16)]), Color("#8fa0b8").lerp(Color("#d4e6f4"), o * 0.6), 3.0)
+
+## the villain's own cutter, in slices of flat cold light that slide out of the wrist one after another
+func _draw_caught(n: Node2D) -> void:
+	if unfold <= 0.0:
+		return
+	var c := 5
+	for k in c:
+		var on := clampf(unfold * c - k, 0.0, 1.0)
+		if on <= 0.0:
+			break
+		var a := PackedVector2Array()
+		var b := PackedVector2Array()
+		for j in 7:
+			var u := (k + j / 6.0 * 0.94 * on) / c
+			var p := _hook(u) * 1.12 + Vector2(-4, -8)
+			var d := (_hook(minf(u + 0.02, 1.0)) - _hook(maxf(u - 0.02, 0.0))).normalized().orthogonal() * lerpf(17.0, 9.0, u)
+			a.append(p + d)
+			b.append(p - d)
+		b.reverse()
+		a.append_array(b)
+		_inked(n, a, CYAN.lerp(ICE, 0.35 + 0.12 * k), 3.5)
+

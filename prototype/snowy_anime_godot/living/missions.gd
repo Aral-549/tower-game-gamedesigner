@@ -188,17 +188,24 @@ func _who_near() -> String:
 	return best
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if g == null or g.title or busy or not ev.is_pressed() or ev.is_echo():
+	_key(ev)
+
+func _unhandled_input(ev: InputEvent) -> void:      # mouse and controller
+	if not ev is InputEventKey:
+		_key(ev)
+
+func _key(ev: InputEvent) -> void:
+	if g == null or g.title or busy or ev.is_echo():
 		return
-	if ev.keycode == KEY_E and offer != "" and card_t > 0.25:
+	if offer != "" and card_t > 0.25 and g.keys.hit(ev, "use"):
 		get_viewport().set_input_as_handled()
 		_begin(offer)
-	elif ev.keycode == KEY_BACKSPACE and on != "" and not g.duel.active and not g.in_room:
+	elif on != "" and not g.duel.active and not g.in_room and not g.fly.flying and g.keys.hit(ev, "drop") or on != "" and g.fly.flying and g.keys.plain(ev, KEY_BACKSPACE, "fly"):
 		get_viewport().set_input_as_handled()
 		_log_end("left")
 		_clear()
 		g.play.hud.say("Left the job", "It can wait")
-	elif ev.keycode == KEY_ENTER and failed != "" and _can_retry():
+	elif failed != "" and _can_retry() and (ev is InputEventKey and ev.pressed and ev.keycode == KEY_ENTER or ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_A):
 		get_viewport().set_input_as_handled()
 		_retry()
 
@@ -561,7 +568,7 @@ func _card(hud) -> void:
 		_put(hud.text, said[k], Vector2(x, o.y + 136 + 40 * k), 32, Color(Hud.PAPER, a))
 	var y := o.y + h - 52.0
 	g.ui._key_on(c, "E", Vector2(x, y), a)
-	_put(hud.text, "Take it", Vector2(x + 48, y + 27), 30, Color(Hud.PAPER, a))
+	_put(hud.text, "Take it", Vector2(x + g.ui._key_w("E") + 14.0, y + 27), 30, Color(Hud.PAPER, a))
 	var best = g.play.data["times"].get(shown)
 	var pay: String = q["pay"] + ("    Best %.1f s" % best if best is float or best is int else "")
-	_put(hud.text, pay, Vector2(x + 170, y + 27), 30, Color(Hud.EMBER, a))
+	_put(hud.text, pay, Vector2(x + g.ui._key_w("E") + 136.0, y + 27), 30, Color(Hud.EMBER, a))

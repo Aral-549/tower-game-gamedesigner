@@ -39,7 +39,7 @@ func reach() -> void:
 	g._log({"stage": "reach", "faults": bad})
 
 func keys(more := {}) -> Dictionary:
-	var k := {"dir": 0, "attack": false, "guard": false, "attack_press": false, "guard_press": false, "step": false}
+	var k := {"dir": 0, "attack": false, "guard": false, "attack_press": false, "guard_press": false, "step": false, "power": false}
 	k.merge(more, true)
 	return k
 

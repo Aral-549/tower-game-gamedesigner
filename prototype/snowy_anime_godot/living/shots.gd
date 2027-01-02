@@ -82,7 +82,7 @@ func stop() -> void:
 func _input(ev: InputEvent) -> void:
 	if not on or g.title or g.menu.open or g.menu.busy:
 		return
-	if ev is InputEventKey and ev.keycode in [KEY_ESCAPE, KEY_M, KEY_F]:
+	if ev is InputEventKey and ev.keycode in [KEY_ESCAPE, KEY_M, KEY_F] or g.keys.menu_key(ev):
 		return
 	if ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()

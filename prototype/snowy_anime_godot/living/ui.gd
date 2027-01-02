@@ -8,9 +8,9 @@ const PAPER := Hud.PAPER
 const EMBER := Hud.EMBER
 const KEYS := ["W", "A", "S", "D", "E", "C", "F", "H", "J", "K", "L", "M", "P", "R", "WASD", "Shift", "Space", "Ctrl", "Esc", "Tab", "Enter", "Backspace"]
 const GIFTS := {
-	"striker": ["The striker", "Lights a dead heater. Kneel down with E."],
+	"striker": ["The striker", "Lights a dead heater. Kneel down next to one."],
 	"radio": ["Her radio", "Your mentor's. Only noise, so far."],
-	"key": ["The car key", "C calls your car, wherever you stand."],
+	"key": ["The car key", "Calls your car, wherever you stand."],
 }
 const GOAL_T := 6.0
 
@@ -49,7 +49,7 @@ func setup(game) -> void:
 	add_child(c)
 	for l in [g.prompt, g.hint, g.fly.finder, g.room_view.prompt]:
 		l.self_modulate.a = 0.0
-	for l in [g.fly.speed_label, g.duel.line, g.duel.tip]:
+	for l in [g.fly.speed_label, g.duel.line]:
 		l.add_theme_font_override("font", title if l == g.fly.speed_label else text)
 		l.add_theme_font_size_override("font_size", 64 if l == g.fly.speed_label else 48)
 
@@ -94,9 +94,16 @@ func clear() -> void:
 	spot = {}
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if g.title or not ev.is_pressed() or ev.is_echo():
+	_key(ev)
+
+func _unhandled_input(ev: InputEvent) -> void:      # mouse and controller
+	if not ev is InputEventKey:
+		_key(ev)
+
+func _key(ev: InputEvent) -> void:
+	if g.title or ev is InputEventMouse and not ev is InputEventMouseButton or ev is InputEventJoypadMotion or not ev.is_pressed() or ev.is_echo():
 		return
-	if ev.keycode == KEY_H:
+	if g.keys.hit(ev, "help"):
 		card_on = not card_on
 	elif card_on:
 		card_on = false
@@ -131,7 +138,7 @@ func frame(dt: float) -> void:
 		if now.has("gift"):
 			g.sound.play("run", -12.0, 0.0)
 	goal_t += dt
-	var want: bool = goal != "" and not g.duel.active and (goal_t < GOAL_T or g.missions.on != "" or Input.is_physical_key_pressed(KEY_TAB))
+	var want: bool = goal != "" and not g.duel.active and (goal_t < GOAL_T or g.missions.on != "" or g.keys.held("goal"))
 	goal_a = move_toward(goal_a, 1.0 if want else 0.0, dt * 4.0)
 	card = move_toward(card, 1.0 if card_on else 0.0, dt * 6.0)
 	_places(dt)
@@ -164,6 +171,7 @@ func _put(f: Font, s: String, p: Vector2, size: int, col: Color) -> void:
 	c.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 func _key_w(s: String) -> float:
+	s = g.keys.say(s)
 	return maxf(_w(text, s, 25) + 16.0, 34.0)
 
 func _key(s: String, p: Vector2, a: float) -> float:
@@ -171,6 +179,7 @@ func _key(s: String, p: Vector2, a: float) -> float:
 
 func _key_on(c: Control, s: String, p: Vector2, a := 1.0) -> float:      # the same key on somebody else's picture
 	var w := _key_w(s)
+	s = g.keys.say(s)
 	c.draw_rect(Rect2(p, Vector2(w, 34)), Color(PAPER, a))
 	c.draw_rect(Rect2(p + Vector2(0, 31), Vector2(w, 5)), Color(0.62, 0.56, 0.48, a))      # the key's lower edge
 	c.draw_string(text, p + Vector2((w - _w(text, s, 25)) * 0.5, 25.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(INK, a))

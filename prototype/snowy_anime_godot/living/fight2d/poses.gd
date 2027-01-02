@@ -5,7 +5,7 @@ extends RefCounted
 ## Key = [frame, ease, base pose, changes]. Eases: x snap, o fast start, i slow start, s smooth, l even.
 ## "hit" is the frame of contact; duel_rules.gd says when that is, the clip is stretched to fit.
 const NEUTRAL := {t=11.0, h=8.0, bt=Vector2(14, 6), ft=Vector2(-12, 14), bf=0.0, ff=0.0, ba=Vector2(44, -16), ja=Vector2(-12, -24),
-	y=0.0, air=0.0, heat=0.2, hs="open", fist=0, mood="calm", w=-14.0, fl=-1.0, red=0.0}
+	y=0.0, air=0.0, heat=0.2, hs="open", fist=0, mood="calm", w=-14.0, fl=-1.0, red=0.0, bl=0.0}
 
 const POSES := {
 	READY = {t=14.0, h=4.0, bt=Vector2(36, 2), ft=Vector2(-38, 44), bf=20.0, ba=Vector2(-50, -84), ja=Vector2(36, -62), hs="fist", fist=1, heat=0.45, mood="hard"},
@@ -29,6 +29,9 @@ const CLIPS := {
 	heavy = {hit=20, keys=[[13, "o", "COIL", {t=-10.0, h=14.0, bt=Vector2(34, 40), ft=Vector2(-56, 58), ja=Vector2(84, -98), ba=Vector2(-78, -8), hs="open", heat=1.0}], [16, "l", "COIL", {t=-13.0, h=16.0, bt=Vector2(36, 42), ft=Vector2(-56, 58), ja=Vector2(88, -102), ba=Vector2(-80, -6), hs="open", heat=1.0}],
 		[20, "x", "PUNCH", {heat=1.0}], [30, "l", "PUNCH", {t=37.0, heat=0.9}], [50, "s", "READY", {}]]},
 	answer = {hit=5, keys=[[3, "o", "READY", {t=24.0, ja=Vector2(40, -90)}], [5, "x", "PUNCH", {t=18.0, h=-2.0, ja=Vector2(-98, -6), ba=Vector2(70, -60)}], [13, "l", "PUNCH", {t=21.0, ja=Vector2(-102, -8), ba=Vector2(70, -60)}], [26, "s", "READY", {}]]},
+	return = {hit=10, keys=[[6, "o", "COIL", {t=-16.0, h=12.0, ja=Vector2(112, -62), ba=Vector2(-82, -10), bt=Vector2(34, 42), ft=Vector2(-54, 60), hs="open", fist=0}], [7.5, "l", "COIL", {t=-18.0, h=13.0, ja=Vector2(118, -64), ba=Vector2(-84, -8), bt=Vector2(34, 44), ft=Vector2(-54, 60), hs="open", fist=0}],
+		[10, "x", "PUNCH", {t=36.0, h=2.0, ja=Vector2(-84, 4), fist=0, bl=1.0}], [14, "o", "PUNCH", {t=46.0, h=-4.0, ja=Vector2(-40, 2), bt=Vector2(54, 8), fist=0}], [24, "l", "PUNCH", {t=47.0, h=-4.0, ja=Vector2(-34, 0), bt=Vector2(54, 8), fist=0}], [39, "s", "READY", {}]]},
+	caught = {keys=[[3, "x", "BLOCK", {t=10.0, h=8.0, ja=Vector2(-70, -84), ba=Vector2(40, -70), heat=0.3, fist=0}], [24, "l", "BLOCK", {t=6.0, h=10.0, ja=Vector2(-62, -92), ba=Vector2(38, -70), heat=0.3, fist=1}], [36, "s", "BLOCK", {}]]},
 	guard = {keys=[[5, "o", "BLOCK", {}]]},
 	guard_hit = {keys=[[2, "x", "BLOCK", {t=-9.0, h=18.0}], [12, "o", "BLOCK", {t=-3.0}], [22, "s", "BLOCK", {}]]},
 	deflect_a = {keys=[[3, "x", "BLOCK", {t=18.0, h=6.0, ja=Vector2(-104, -44), ba=Vector2(50, -60), heat=0.8}], [11, "l", "BLOCK", {t=20.0, ja=Vector2(-110, -40), ba=Vector2(52, -60), heat=0.8}], [22, "s", "BLOCK", {}]]},
@@ -43,6 +46,9 @@ const CLIPS := {
 		[12, "i", "C_LUNGE", {}], [14, "o", "C_LUNGE", {t=42.0, ja=Vector2(-28, -16), w=4.0}], [18, "l", "C_LUNGE", {t=43.0, ja=Vector2(-22, -18), w=4.0}], [30, "s", "C_FIGHT", {}]]},
 	back = {hit=10, keys=[[6, "s", "C_FIGHT", {t=36.0, h=-8.0, ja=Vector2(-16, -128), w=-20.0, ba=Vector2(-40, -70), fl=1.0}], [7.6, "l", "C_FIGHT", {t=38.0, h=-8.0, ja=Vector2(-14, -130), w=-20.0, ba=Vector2(-40, -70), fl=1.0}],
 		[10, "i", "C_LUNGE", {t=18.0, h=0.0, ja=Vector2(-88, -4), w=-4.0, fl=1.0}], [12, "o", "C_LUNGE", {t=4.0, h=4.0, ja=Vector2(-150, -10), w=-8.0, fl=1.0}], [16, "l", "C_LUNGE", {t=2.0, h=4.0, ja=Vector2(-156, -10), w=-8.0, fl=1.0}], [30, "s", "C_FIGHT", {}]]},
+	cold = {hit=30, keys=[[9, "s", "C_FIGHT", {t=10.0, h=0.0, ja=Vector2(-118, -58), w=-58.0, ba=Vector2(-84, -50), bt=Vector2(30, 24)}], [26, "l", "C_FIGHT", {t=-12.0, h=10.0, ja=Vector2(-98, -128), w=-40.0, ba=Vector2(-96, -12), bt=Vector2(24, 44), ft=Vector2(-40, 58)}],
+		[30, "i", "C_LUNGE", {}], [32, "o", "C_LUNGE", {t=42.0, ja=Vector2(-28, -16), w=4.0}], [40, "l", "C_LUNGE", {t=43.0, ja=Vector2(-22, -18), w=4.0}], [52, "s", "C_FIGHT", {}]]},
+	pulled = {keys=[[4, "x", "C_LUNGE", {t=48.0, h=14.0, ja=Vector2(-84, -4), ba=Vector2(70, -30), mood="hurt"}], [22, "l", "C_LUNGE", {t=52.0, h=18.0, ja=Vector2(-78, -6), ba=Vector2(74, -30), mood="scared"}], [34, "o", "C_SAG", {t=36.0, h=30.0}], [50, "l", "C_SAG", {t=33.0, h=30.0}], [60, "s", "C_FIGHT", {}]]},
 	tell = {keys=[[14, "s", "C_TELL", {}], [34, "l", "C_TELL", {t=-14.0, ja=Vector2(98, -46), ba=Vector2(-94, -12)}]]},
 	snatch = {hit=10, keys=[[5, "s", "C_TELL", {t=-16.0, ja=Vector2(102, -48)}], [10, "i", "C_LUNGE", {t=42.0, h=-10.0, ja=Vector2(-78, -4), w=-4.0, bt=Vector2(58, 8), ft=Vector2(-68, 62), red=1.0}], [13, "l", "C_LUNGE", {t=44.0, h=-10.0, ja=Vector2(-76, -4), w=-4.0, bt=Vector2(58, 8), ft=Vector2(-68, 62), red=0.5}],
 		[19, "s", "C_LUNGE", {t=24.0, h=2.0, ja=Vector2(-6, -100), w=-10.0}], [34, "s", "C_FIGHT", {}]]},

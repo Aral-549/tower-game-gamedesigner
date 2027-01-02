@@ -13,7 +13,7 @@ const NEAR := 7.0
 const FAR := 10.0
 const TOUCH := 2.6
 const LINE := "\"Warm coat. Take the battery out, or I cut it out.\""
-const KEYS := "A D  move      J  attack (hold: heavy)      K  guard      Shift  step"
+const KEYS := "A D Move    J Attack, hold: heavy    K Guard    Shift Step    Ctrl Caught power"
 
 var g                                 # living_city
 var rules
@@ -37,13 +37,12 @@ var late := 0                         # an attack pressed a little too early is 
 var after := 0
 var before := Vector2.ZERO
 var steps := {"h": 0.0, "f": 0.0}
-var taught := {}
+var later: Array = []                 # sounds that follow: [ticks, name, db, pitch]
 var auto = null                       # scripted keys for checks
 var door_home: Dictionary
 var ui: CanvasLayer
 var bars := {}
 var line: Label
-var tip: Label
 var hidden: Array = []                # living_city skips the shadows of these
 
 func setup(game) -> void:
@@ -81,8 +80,6 @@ func _ui() -> void:
 		fill.color = {"h": Color(0.78, 0.86, 0.95), "p": Color(0.95, 0.56, 0.20), "f": Color(0.74, 0.34, 0.24)}[k]
 		back.add_child(fill)
 		bars[k] = [back, fill, 1.0]
-	tip = g._label(30)
-	ui.add_child(tip)
 	line = g._label(28)
 	g.prompt.get_parent().add_child(line)
 
@@ -231,6 +228,8 @@ func _view_fight() -> void:
 	rules = Rules.new(randi() if not g.args.has("seed") else int(g.args["seed"]))
 	active = true
 	loud = true
+	rules.first["slash"] = not g.play.data["taught"].has("f_slash")
+	later.clear()
 	after = 0
 	hold = 0
 	late = 0
@@ -255,6 +254,7 @@ func moth_spot() -> Vector3:
 
 func _leave_fight() -> void:
 	active = false
+	g.sound.hush = 0.0
 	loud = false
 	ui.visible = false
 	get_viewport().disable_3d = false
@@ -291,10 +291,9 @@ func _lost() -> void:
 # ================================================================= keys
 func key(ev: InputEvent) -> bool:
 	var k := ""
-	if ev is InputEventKey and ev.pressed and not ev.echo:
-		k = {KEY_J: "attack_press", KEY_K: "guard_press", KEY_SHIFT: "step"}.get(ev.physical_keycode, "")
-	elif ev is InputEventMouseButton and ev.pressed:
-		k = {MOUSE_BUTTON_LEFT: "attack_press", MOUSE_BUTTON_RIGHT: "guard_press"}.get(ev.button_index, "")
+	for q in [["attack", "attack_press"], ["guard", "guard_press"], ["run", "step"], ["power", "power"]]:
+		if g.keys.hit(ev, q[0]):
+			k = q[1]
 	if k == "":
 		return false
 	press[k] = true
@@ -303,11 +302,9 @@ func key(ev: InputEvent) -> bool:
 func _input_state() -> Dictionary:
 	if auto != null:
 		return auto
-	var r := Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)
-	var l := Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)
-	return {"dir": int(r) - int(l), "attack": Input.is_physical_key_pressed(KEY_J) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
-		"guard": Input.is_physical_key_pressed(KEY_K) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT),
-		"attack_press": press.get("attack_press", false), "guard_press": press.get("guard_press", false), "step": press.get("step", false)}
+	var x: float = g.keys.move().x
+	return {"dir": int(signf(x)) if absf(x) > 0.2 else 0, "attack": g.keys.held("attack"), "guard": g.keys.held("guard"), "attack_press": press.get("attack_press", false),
+		"guard_press": press.get("guard_press", false), "step": press.get("step", false), "power": press.get("power", false)}
 
 # ================================================================= one tick of the fight
 func tick(dt: float) -> void:
@@ -318,8 +315,8 @@ func tick(dt: float) -> void:
 		return
 	var i := _input_state()
 	if rules.over != "":
-		i = {"dir": 0, "attack": false, "guard": false, "attack_press": false, "guard_press": false, "step": false}
-	elif i.attack_press and rules.hero.state in ["step", "hurt"]:
+		i = {"dir": 0, "attack": false, "guard": false, "attack_press": false, "guard_press": false, "step": false, "power": false}
+	elif i.attack_press and not i.get("power", false) and rules.hero.state in ["step", "hurt"]:
 		late = 9
 	elif late > 0:
 		late -= 1
@@ -346,11 +343,11 @@ func _event(e: Dictionary) -> void:
 			s.play("heavy" if e.move in ["heavy", "light3"] else "swing", -7.0)
 		"foe_swing":
 			if e.move != "snatch":
-				s.play("windup", -4.0)
-				_teach("deflect", "K just before the cut lands turns it away")
+				s.play("windup", -4.0 if e.move != "cold" else -8.0, 0.05, 1.0 if e.move != "cold" else 0.6)
+				_first(e.move)
 		"tell":
 			s.play("warning", -5.0, 0.02)
-			_teach("red", "Red blade: guarding will not help. Step back with Shift")
+			_first(e.move)
 		"step":
 			s.play("slide", -12.0)
 		"hit":
@@ -359,35 +356,43 @@ func _event(e: Dictionary) -> void:
 		"deflect":
 			s.play("deflect", -2.0, 0.03)
 			hold = 5
-			taught["deflect"] = 2
-			tip.text = ""
-			_teach("answer", "Now: J, while they are open")
 		"block":
 			s.play("block", -4.0)
 			hold = 2
 		"broken":
 			s.play("broken", -3.0)
-		"dodged":
-			taught[("red" if e.move == "snatch" else "x")] = 2
-			tip.text = ""
+		"caught":
+			hold = 8
+			for k in 3:
+				later.append([2 + 6 * k, "block", -9.0, 1.5 + 0.25 * k])
+		"return":
+			for k in 3:
+				later.append([2 + 3 * k, "block", -12.0, 2.0 - 0.25 * k])
+			later.append([8, "blade", -4.0, 1.25])
+		"return_hit":
+			hold = 7
+		"no_power":
+			s.play("block", -14.0, 0.0, 0.7)
+		"numb":
+			s.play("broken", -12.0, 0.0, 0.7)
 		"scramble":
 			s.play("slide", -12.0)
 		"won":
 			hold = 7
-			tip.text = ""
 			loud = false
 		"lost":
 			s.play("fall", -3.0)
-			tip.text = ""
 			loud = false
 
-## a lesson is shown until he has done it once
-func _teach(what: String, text: String) -> void:
-	if taught.get(what, 0) >= 2:
+## The first time he meets a blow his own body shows the answer (stage.gd); no words in a fight.
+func _first(move: String) -> void:
+	var id := "f_" + move
+	if g.play.data["taught"].has(id) or not move in ["slash", "snatch", "cold"]:
 		return
-	if what == "answer":
-		taught[what] = 2
-	tip.text = text
+	g.play.data["taught"].append(id)
+	g.play.touch()
+	stage.lesson = move
+	stage.lesson_t = 0.0
 
 func _ends() -> void:
 	if rules.over == "":
@@ -411,7 +416,14 @@ func _ends() -> void:
 func _sounds() -> void:
 	var h: Dictionary = rules.hero
 	var f: Dictionary = rules.foe
-	if f.state == "attack" and f.move != "snatch" and f.t == int(Rules.FOE[f.move].at) - 7:
+	for q in later:
+		q[0] -= 1
+		if q[0] == 0:
+			g.sound.play(q[1], q[2], 0.0, q[3])
+	later = later.filter(func(q): return q[0] > 0)
+	# all sound stops just before a Cold Cut falls
+	g.sound.hush = 1.0 if f.state == "attack" and f.move == "cold" and f.t > rules.foe_at() - 14 and f.t < rules.foe_at() - 3 else 0.0
+	if f.state == "attack" and f.move != "snatch" and f.t == rules.foe_at() - 7:
 		g.sound.play("blade", -6.0)
 	if f.state == "attack" and f.move == "snatch" and f.t == 14:
 		g.sound.play("heavy", -5.0)
@@ -438,5 +450,3 @@ func _bars(dt: float) -> void:
 		b[0].size = box[k].size
 		b[1].position = Vector2(2, 2)
 		b[1].size = Vector2((box[k].size.x - 4.0) * b[2], box[k].size.y - 4.0)
-	tip.reset_size()
-	tip.position = Vector2((vs.x - tip.size.x) * 0.5, vs.y - 150.0)

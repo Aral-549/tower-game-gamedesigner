@@ -12,14 +12,22 @@ const ROW := 66.0
 const PAGES := {
 	"start": {"lines": ["continue", "new", "settings", "quit"]},
 	"pause": {"lines": ["back", "settings", "title", "quit"]},
-	"settings": {"lines": ["music", "sounds", "full", "calm", "return"]},
+	"settings": {"lines": ["music", "sounds", "full", "calm", "controls", "return"]},
+	"controls": {"lines": ["keyboard", "pad", "swap", "dead", "normal", "return"]},
+	"keyboard": {"lines": []},
+	"pad": {"lines": []},
+	"normal": {"lines": ["keepkeys", "reset"]},
 	"sure": {"lines": ["keep", "over"]},
 	"skip": {"lines": ["stay", "leave"]},
 }
 const WORDS := {"continue": "Continue", "new": "New game", "settings": "Settings", "quit": "Quit", "back": "Back to the game",
 	"title": "Start screen", "music": "Music", "sounds": "Sounds", "full": "Full screen", "calm": "Calm camera", "return": "Back",
 	"keep": "Keep my game", "over": "Start over",
-	"skip": "Skip this scene", "stay": "Stay here", "leave": "Skip it"}
+	"skip": "Skip this scene", "stay": "Stay here", "leave": "Skip it",
+	"controls": "Controls", "keyboard": "Keyboard and mouse", "pad": "Controller", "swap": "Swap A and B", "dead": "Stick dead zone", "normal": "Back to normal",
+	"keepkeys": "Keep my keys", "reset": "Back to normal"}
+const HEADS := {"pause": "Paused", "settings": "Settings", "sure": "Start over?", "skip": "Skip it?", "controls": "Controls", "keyboard": "Keyboard and mouse", "pad": "Controller", "normal": "Change all back?"}
+const SEEN := 7                     # lines of a long list on the screen at once
 const PICTURE := "res://living/title/tower.jpg"
 const FLOOR := 1                   # the floor the player has reached
 const FLOORS := 10
@@ -31,6 +39,7 @@ const LEAN := {"continue": [Vector2(0.5, -0.5), 1.035], "new": [Vector2(0.5, -0.
 const SHAFT := 24.0                # where the shaft of light runs
 const SHOW := 1.6                  # the opening
 const KEYS_OK := [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]
+const ASK := 8.0                   # seconds a new key is waited for
 
 var g                              # living_city
 var c: Control
@@ -51,6 +60,11 @@ var want_pause := false            # Esc came at a moment that cannot stop; the 
 var hot := 0.0                     # the tower lights up: a game starts
 var sparks: Array = []
 var stick := 0
+var top := 0                       # first line shown of a long list
+var asking := ""                   # the action that gets a new key
+var ask_t := 0.0
+var note := ""
+var note_t := 99.0
 var drag := -1
 var lift := -1.0                   # height of the sign on its shaft; it rides from line to line
 var lean := Vector2.ZERO
@@ -85,6 +99,13 @@ static func read(path: String) -> Dictionary:
 			d[k] = int(round(v))
 	return d
 
+## the part of the settings that belongs to controls.gd; it checks every word of it itself
+static func read_keys(path: String) -> Variant:
+	var js := JSON.new()
+	if not FileAccess.file_exists(path) or js.parse(FileAccess.get_file_as_string(path)) != OK or not js.data is Dictionary:
+		return null
+	return js.data.get("controls")
+
 func setup(game) -> void:
 	g = game
 	layer = 16
@@ -94,6 +115,7 @@ func setup(game) -> void:
 	keep = g.play.keep
 	if keep:
 		set_ = read(FILE)
+		g.keys.unpack(read_keys(FILE))
 	pic = picture()
 	pic.visible = false
 	add_child(pic)
@@ -195,7 +217,9 @@ func _save_settings() -> void:
 	if f == null:
 		_log({"settings_failed": FileAccess.get_open_error()})
 		return
-	f.store_string(JSON.stringify(set_))
+	var all := set_.duplicate()
+	all["controls"] = g.keys.pack()
+	f.store_string(JSON.stringify(all))
 	f.close()
 	DirAccess.rename_absolute(FILE + ".new", FILE)
 
@@ -206,6 +230,8 @@ func _exit_tree() -> void:
 # ================================================================= opening and closing
 func _lines() -> Array:
 	var l: Array = PAGES[page]["lines"]
+	if page == "keyboard" or page == "pad":
+		return g.keys.TABLE.keys().filter(func(a): return page == "keyboard" or g.keys.TABLE[a][4] != "") + ["return"]
 	if page == "pause" and g.still.on:
 		return ["back", "skip"] + l.slice(1)
 	return l.slice(1) if page == "start" and not saved else l
@@ -215,6 +241,8 @@ func _go(p: String, line := "") -> void:
 	t = 0.0
 	at = maxi(_lines().find(line), 0)
 	heat.clear()
+	top = 0
+	lift = -1.0
 
 ## the tower, with nobody in the city to steer
 func start_screen() -> void:
@@ -263,6 +291,8 @@ func _keys_up() -> void:
 		var ok := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		for k in KEYS_OK:
 			ok = ok or Input.is_physical_key_pressed(k)
+		for d in Input.get_connected_joypads():
+			ok = ok or Input.is_joy_button_pressed(d, JOY_BUTTON_A)
 		var way := false
 		for k in [KEY_W, KEY_S, KEY_A, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
 			way = way or Input.is_physical_key_pressed(k)
@@ -373,6 +403,12 @@ func _input(ev: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if busy:
 		return
+	if asking != "":
+		_answer(ev)
+		return
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and _lines().size() > SEEN + 1:
+		_move(-1 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		return
 	if ev is InputEventMouseButton:
 		if ev.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -393,7 +429,11 @@ func _input(ev: InputEvent) -> void:
 		return
 	if not ev.is_pressed():
 		return
-	var key: int = ev.physical_keycode if ev is InputEventKey else 0
+	var key: int = g.keys.code(ev) if ev is InputEventKey else 0
+	if ev is InputEventJoypadButton:      # the pad speaks the menu's keys
+		var yes := JOY_BUTTON_B if g.keys.swap else JOY_BUTTON_A
+		key = {JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN, JOY_BUTTON_DPAD_LEFT: KEY_LEFT, JOY_BUTTON_DPAD_RIGHT: KEY_RIGHT, yes: KEY_ENTER,
+			(JOY_BUTTON_A + JOY_BUTTON_B - yes): KEY_ESCAPE, JOY_BUTTON_START: KEY_ESCAPE}.get(ev.button_index, 0)
 	if key == KEY_UP or key == KEY_W or ev.is_action_pressed("ui_up", true):
 		_move(-1)
 	elif key == KEY_DOWN or key == KEY_S or ev.is_action_pressed("ui_down", true):
@@ -428,6 +468,7 @@ func _move(way: int) -> void:
 	if _skip():
 		return
 	at = posmod(at + way, _lines().size())
+	_scroll()
 	_play("pass", -20.0, 1.0 + 0.04 * at)
 
 func _change(way: int) -> void:
@@ -435,12 +476,35 @@ func _change(way: int) -> void:
 	if k == "music" or k == "sounds":
 		set_value(k, clampi(set_[k] + way, 0, 10))
 		_play("fire0", -16.0)
-	elif k == "full" or k == "calm":
+	elif k == "dead":
+		g.keys.dead = clampi(g.keys.dead + way, 1, 5)
+		dirty = 0.6
+		_play("fire0", -16.0)
+	elif k in ["full", "calm", "swap"]:
 		_pick()
 
 func _pick() -> void:
 	var k: String = _lines()[at]
+	if (page == "keyboard" or page == "pad") and k != "return":
+		asking = k
+		ask_t = 0.0
+		note_t = 99.0
+		_play("fire0", -14.0)
+		return
 	match k:
+		"controls", "keyboard", "pad", "normal":
+			_go(k)
+		"swap":
+			g.keys.swap = not g.keys.swap
+			dirty = 0.6
+			_log({"set": "swap", "to": g.keys.swap})
+		"keepkeys":
+			_back()
+		"reset":
+			g.keys.back_to_normal()
+			dirty = 0.6
+			_log({"set": "controls", "to": "normal"})
+			_back()
 		"continue":
 			begin(false)
 		"new":
@@ -460,7 +524,7 @@ func _pick() -> void:
 			_log({"pick": "skip"})
 			g.still.skip()
 		"settings":
-			from_page = page
+			from_page = page if page != "controls" else from_page
 			_go("settings")
 		"return":
 			_back()
@@ -482,12 +546,41 @@ func _back() -> void:
 			if dirty >= 0.0:
 				_save_settings()
 			_go(from_page, "settings")
+		"controls":
+			_go("settings", "controls")
+		"keyboard", "pad", "normal":
+			_go("controls", page)
 		"sure":
 			_go("start", "new")
 		"skip":
 			_go("pause", "skip")
 		"pause":
 			_resume()
+
+## a new key for one action; Esc or waiting changes nothing
+func _answer(ev: InputEvent) -> void:
+	if g.keys.menu_key(ev):
+		asking = ""
+		_play("pass", -18.0)
+		return
+	var s: String = g.keys.read_event(ev, page == "pad")
+	if s == "":
+		if ev is InputEventKey and ev.pressed and not ev.echo and page == "keyboard":
+			note = "The menu needs that key"
+			note_t = 0.0
+		return
+	var other: String = g.keys.give(asking, s, page == "pad")
+	note = "Traded with: " + g.keys.TABLE[other][0] if other != "" else ""
+	note_t = 0.0
+	asking = ""
+	dirty = 0.6
+	_play("fire1", -12.0)
+
+func _scroll() -> void:
+	if _lines().size() > SEEN + 1:
+		top = clampi(top, maxi(at - SEEN + 1, 0), at)
+	else:
+		top = 0
 
 ## the line under the mouse becomes the chosen one; on a volume line the place tells how loud
 func _mouse(p: Vector2, held: bool) -> bool:
@@ -496,6 +589,8 @@ func _mouse(p: Vector2, held: bool) -> bool:
 		_slide_to(q.x)
 		return true
 	for k in _lines().size():
+		if not _shown(k):
+			continue
 		var y := _row_y(k)
 		if q.y > y - 50.0 and q.y < y + 22.0 and q.x > 10.0 and q.x < 670.0:
 			if k != at:
@@ -528,6 +623,11 @@ func _process(dt: float) -> void:
 	c.size = c.get_viewport_rect().size / Hud.BIG
 	t += dt
 	show_t += dt
+	note_t += dt
+	if asking != "":
+		ask_t += dt
+		if ask_t > ASK:
+			asking = ""
 	alpha = move_toward(alpha, 1.0 if open else 0.0, dt / (0.25 if open else 0.16))
 	var l := _lines()
 	for k in l:
@@ -570,7 +670,13 @@ func _lay() -> Transform2D:
 	return Transform2D(SLANT, Vector2(s, s), 0.0, Vector2(70.0 * s, 52.0 * s))
 
 func _row_y(k: int) -> float:
-	return (470.0 if page == "start" else 262.0) + ROW * k
+	return (470.0 if page == "start" else 262.0) + ROW * (k - top)
+
+func _shown(k: int) -> bool:
+	return _lines().size() <= SEEN + 1 or k >= top and k < top + SEEN
+
+func _word(id: String) -> String:
+	return g.keys.TABLE[id][0] if (page == "keyboard" or page == "pad") and id != "return" else WORDS[id]
 
 func _sign_at(k: int) -> Vector2:
 	return Vector2(SHAFT, _row_y(k) - 20.0)
@@ -591,7 +697,7 @@ func _draw() -> void:
 	c.draw_polygon(PackedVector2Array([Vector2(far * 0.45, 0), Vector2(far, 0), Vector2(far, c.size.y), Vector2(far * 0.45, c.size.y)]), PackedColorArray([Color(dark, dark.a * 0.72), Color(INK, 0), Color(INK, 0), Color(dark, dark.a * 0.72)]))
 	c.draw_set_transform_matrix(_lay())
 	var l := _lines()
-	var end := _row_y(l.size() - 1) + 20.0
+	var end := _row_y(top + mini(l.size(), SEEN if l.size() > SEEN + 1 else l.size()) - 1) + 20.0
 	# the shaft: it opens from the top down, the sign rides on it
 	var fall := _out((now - 0.15) / 0.9) if first else _out(t / 0.3)
 	if fall > 0.0:
@@ -613,11 +719,17 @@ func _draw() -> void:
 			y += size * 0.07
 	else:
 		var u := _out(t / 0.25)
-		_words(title_font, {"pause": "Paused", "settings": "Settings", "sure": "Start over?", "skip": "Skip it?"}[page], Vector2(60.0 + 30.0 * (1.0 - u), 112), 122, Color(PAPER, u * a))
+		_words(title_font, HEADS[page], Vector2(60.0 + 30.0 * (1.0 - u), 112), 88 if page in ["keyboard", "normal"] else 122, Color(PAPER, u * a))
 		if page == "sure":
 			_words(text_font, "Your saved game is put aside.", Vector2(62, 166), 34, Color(PAPER, 0.85 * u * a))
 	# lines
+	if page == "pause" and g.keys.lost:
+		_words(text_font, "The controller is gone. Plug it in, or go on with the keyboard.", Vector2(62, 166), 34, Color(PAPER, 0.85 * a))
+	elif note_t < 4.0 and note != "":
+		_words(text_font, note, Vector2(62, 166), 34, Color(LIGHT, 0.9 * a))
 	for k in l.size():
+		if not _shown(k):
+			continue
 		var u := _out((now - 0.85 - 0.07 * k) / 0.3) if first and now < SHOW else _out((t - 0.04 * k) / 0.2)
 		if u > 0.0:
 			_line(k, l[k], u, a)
@@ -625,7 +737,11 @@ func _draw() -> void:
 	# small print along the lower edge
 	var foot := clampf((now - 1.3) / 0.3, 0.0, 1.0) * a
 	var tell := "Up  Down  choose      Enter  pick"
-	if l[at] in ["music", "sounds", "full", "calm"]:
+	if g.keys.pad:
+		tell = "Stick  choose      %s  pick" % g.keys.name_of("j:1" if g.keys.swap else "j:0")
+	if asking != "":
+		tell = "Press the new %s" % ("button" if page == "pad" else "key or mouse button")
+	elif l[at] in ["music", "sounds", "full", "calm", "swap", "dead"]:
 		tell = "Up  Down  choose      Left  Right  change"
 	if page != "start":
 		tell += "      Esc  back"
@@ -652,17 +768,25 @@ func _line(k: int, id: String, u: float, a: float) -> void:
 	var x := 62.0 + 18.0 * h + 30.0 * (1.0 - u)
 	var col := Color(PAPER.lerp(Color(0.70, 0.98, 1.0), h), (0.72 + 0.28 * h) * u * a)
 	if h > 0.01:                       # a dry brush of light under the chosen one
-		var w := title_font.get_string_size(WORDS[id], HORIZONTAL_ALIGNMENT_LEFT, -1, 60).x
+		var w := title_font.get_string_size(_word(id), HORIZONTAL_ALIGNMENT_LEFT, -1, 60).x
 		var n := 24
 		for j in n:
 			var f := float(j) / n
 			c.draw_line(Vector2(SHAFT + (w + 90.0) * h * f, y + 12), Vector2(SHAFT + (w + 90.0) * h * (f + 1.0 / n), y + 12), Color(LIGHT, 0.75 * (1.0 - f) * h * a), 3.0)
-	_words(title_font, WORDS[id], Vector2(x, y), 60, col)
+	_words(title_font, _word(id), Vector2(x, y), 60, col)
+	if (page == "keyboard" or page == "pad") and id != "return":
+		var s: String = "..." if asking == id else g.keys.name_of((g.keys.pads if page == "pad" else g.keys.keys)[id])
+		_words(title_font, s, Vector2(470, y), 52, Color(LIGHT if asking == id or h > 0.5 else Color(0.72, 0.77, 0.86), u * a))
+	elif id == "swap":
+		_words(title_font, "On" if g.keys.swap else "Off", Vector2(470, y), 52, Color(LIGHT if g.keys.swap else Color(0.72, 0.77, 0.86), u * a))
+	elif id == "dead":
+		for j in 5:
+			c.draw_line(Vector2(474 + 19 * j, y - 4), Vector2(474 + 19 * j, y - 18 - 4.0 * j), Color(LIGHT if j < g.keys.dead else DIM, (1.0 if j < g.keys.dead else 0.6) * u * a), 9.0)
 	if id == "music" or id == "sounds":
 		for j in 10:
 			var on: bool = j < set_[id]
 			c.draw_line(Vector2(440 + 19 * j, y - 4), Vector2(440 + 19 * j, y - 18 - 2.6 * j), Color(LIGHT if on else DIM, (1.0 if on else 0.6) * u * a), 9.0)
-	elif set_.has(id):
+	elif set_.has(id) and page == "settings":
 		_words(title_font, "On" if set_[id] else "Off", Vector2(436, y), 52, Color(LIGHT if set_[id] else Color(0.72, 0.77, 0.86), u * a))
 
 ## the sign over the tower's door: a diamond with a slit of light through it

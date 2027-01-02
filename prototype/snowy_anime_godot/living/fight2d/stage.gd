@@ -35,6 +35,10 @@ var bits: Array = []
 var snow: Array = []
 var bat_v := Vector2.ZERO
 var n := 0
+var caught_t := 999.0                # since a blow was caught
+var click_t := 999.0                 # since the empty plates were tried
+var lesson := ""                     # a blow he sees for the first time: his body gives the answer away
+var lesson_t := 0.0
 
 signal fell                           # the battery lies in the snow
 
@@ -98,6 +102,16 @@ func begin(rules) -> void:
 	nudge = Vector2.ZERO
 	battery.visible = false
 	hero.cables = []
+	caught_t = 999.0
+	click_t = 999.0
+	lesson = ""
+	for w in [hero, foe]:
+		w.numb = 0.0
+		w.rime = 0.0
+		w.cell = 0.0
+		w.vein = 0.0
+		w.unfold = 0.0
+		w.plates = [0.0, 0.0, 0.0]
 	hero.set_pose(Poses.pose("READY"))
 	foe.set_pose(Poses.pose("C_FIGHT"))
 	was = {"b": rules.hero.x, "c": rules.foe.x}
@@ -139,6 +153,19 @@ func event(e: Dictionary, rules) -> void:
 			token.b = ""
 			_sparks(5)
 			nudge = Vector2(-toward * 7.0, 0)
+		"caught":
+			turned = "caught"
+			caught_t = 0.0
+			lesson = ""
+			_chips(hero.at("fore_j", Vector2(0, 50)), 16)
+			nudge = Vector2(toward * 5.0, 4.0)
+		"return_hit":
+			_chips(foe.at("fore_j", Vector2(0, 30)), 18)
+			nudge = Vector2(toward * 16.0, 0)
+		"numb":
+			_chips((hero if e.who == "hero" else foe).at("fore_j", Vector2(0, 40)), 10)
+		"no_power":
+			click_t = 0.0
 		"step":
 			_dust(rules.hero.x, 0.9)
 		"swing":
@@ -211,10 +238,10 @@ func tick(rules, after: int) -> void:
 	match h.state:
 		"attack":
 			var m: Dictionary = Rules.HERO[h.move]
-			_clip("b", hero, h.move, "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
+			_clip("b", hero, "light1" if h.numb > 0 and h.move.begins_with("light") else h.move, "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
 			turned = ""
 		"guard":
-			if turned != "" and age.b > 22.0 and token.b == turned:
+			if turned != "" and age.b > (22.0 if turned != "caught" else 36.0) and token.b == turned:
 				turned = ""
 			if turned != "":
 				_clip("b", hero, turned, turned, age.b + 1.0 if token.b == turned else 1.0)
@@ -240,13 +267,13 @@ func tick(rules, after: int) -> void:
 	match f.state:
 		"attack":
 			var m: Dictionary = Rules.FOE[f.move]
-			_clip("c", foe, f.move, "%s%d_%d" % [f.move, rules.turns, f.queue.size()], f.t, m.at, m.at + m.on + m.rest)
+			_clip("c", foe, f.move, "%s%d_%d" % [f.move, rules.turns, f.queue.size()], f.t, rules.foe_at(), rules.foe_at() + m.on + m.rest)
 		"tell":
-			_clip("c", foe, "tell", "tell%d" % rules.turns, f.t)
+			_clip("c", foe, "tell", "tell%d" % rules.turns, f.t / f.slow)
 		"hurt":
 			_clip("c", foe, "c_hurt" if blows % 2 == 0 else "c_hurt2", "hurt%d" % blows, f.t)
 		"stunned", "scramble":
-			_clip("c", foe, f.state, f.state, f.t)
+			_clip("c", foe, "pulled" if f.state == "stunned" and f.open == Rules.CAUGHT else f.state, f.state, f.t)
 		"yield":
 			if after <= 92:
 				_clip("c", foe, "give_up", "give_up", after)
@@ -259,6 +286,7 @@ func tick(rules, after: int) -> void:
 				_loop("c", foe, "walk", _walk("c", p), 12.0)
 			else:
 				_loop("c", foe, "stand", p, 12.0)
+	_arm(h, f, rules)
 	hero.cloth()
 	foe.cloth()
 	for b in bits:
@@ -276,6 +304,81 @@ func tick(rules, after: int) -> void:
 			bat_v = Vector2.ZERO
 			_dust(battery.position.x / PPM, 0.5)
 			fell.emit()
+
+## frost, plates, the caught blade, and what a body does by itself
+func _arm(h: Dictionary, f: Dictionary, rules) -> void:
+	caught_t += 1.0
+	click_t += 1.0
+	lesson_t += 1.0
+	if lesson_t > 90.0:
+		lesson = ""
+	# frost: how much there is tells how much time is left
+	hero.numb = h.numb / float(Rules.NUMB)
+	foe.numb = f.numb / float(Rules.NUMB)
+	if f.state == "attack" and f.move == "cold" and not f.spent:
+		foe.rime = clampf(f.t / (rules.foe_at() * 26.0 / 30.0), 0.0, 1.0)
+		if n % 5 == 0 and foe.rime < 1.0:
+			_chips(foe.at("blade", foe._hook(foe.rime)), 1)
+	else:
+		foe.rime = move_toward(foe.rime, 0.0, 0.07)
+	# the plates
+	var holds: bool = h.power != ""
+	for k in 3:
+		var want := 0.0
+		if caught_t < 40.0:
+			want = 0.0 if caught_t >= 2.0 + 6.0 * k else 1.0      # they close on it one by one
+		elif holds:
+			want = 0.72 + 0.16 * sin(n * 0.055 - k * 0.7)         # open, breathing
+		elif click_t < 16.0:
+			want = 0.6 if click_t < 7.0 else 0.0
+		elif lesson == "cold":
+			want = 0.38
+		hero.plates[k] = move_toward(hero.plates[k], want, 0.34 if caught_t < 40.0 or click_t < 16.0 else 0.05)
+	hero.cell = move_toward(hero.cell, 1.0 if holds or caught_t < 40.0 else 0.0, 0.12)
+	hero.vein = clampf((caught_t - 12.0) / 16.0, 0.0, 1.0) if caught_t < 44.0 else move_toward(hero.vein, 0.0, 0.08) if not holds else 0.55
+	var r: Dictionary = Rules.HERO["return"]
+	if h.state == "attack" and h.move == "return":
+		hero.unfold = smoothstep(2.0, r.at - 1.0, h.t) * (1.0 - smoothstep(r.at + 14.0, r.at + 26.0, h.t))
+	else:
+		hero.unfold = move_toward(hero.unfold, 0.0, 0.2)
+	# the boy
+	var p: Dictionary = hero.cur.duplicate()
+	var s := sin(n * 0.09)
+	var calm: bool = h.state == "idle" and rules.over == ""
+	if h.numb > 0:
+		var w := smoothstep(0.0, 0.10, hero.numb)
+		p.ja = p.ja.lerp(Vector2(14.0 + 4.0 * s, -8.0), w)
+		p.fist = 0
+		p.heat = 0.0
+		if h.state == "guard":
+			p.ba = p.ba.lerp(Vector2(-66, -112), w)
+			p.hs = "open"
+	elif calm and holds:
+		if f.state in ["stunned", "hurt"] and f.t > 6:
+			p.ja = p.ja.lerp(Vector2(-52, -46), smoothstep(6.0, 18.0, f.t))      # it wants to go there
+		else:
+			p.ja = p.ja.lerp(Vector2(20.0 + 2.0 * s, -34.0), 0.8)
+			p.t += 2.0
+		p.fist = 0 if n % 64 < 40 else 1
+	elif calm and lesson != "":
+		var w := smoothstep(4.0, 22.0, lesson_t) * 0.55
+		if lesson == "snatch":
+			p.bt = p.bt + Vector2(16, 6) * w
+			p.t -= 14.0 * w
+		else:
+			p.ja = p.ja.lerp(Vector2(-48, -120), w)
+	hero.set_pose(p)
+	if f.numb > 0 and f.state == "ready":
+		var q: Dictionary = foe.cur.duplicate()
+		var w := smoothstep(0.0, 0.10, foe.numb)
+		q.ja = q.ja.lerp(Vector2(8.0 + 3.0 * s, -12.0), w)
+		q.w = lerpf(q.w, 4.0, w)
+		foe.set_pose(q)
+
+## ice chips: they fall, they do not fly about
+func _chips(at: Vector2, count: int) -> void:
+	for i in count:
+		bits.append({"p": at + Vector2(randf_range(-22, 22), randf_range(-16, 16)), "v": Vector2(randf_range(-3.0, 3.0), randf_range(-3.5, 1.0)), "life": randf_range(18.0, 34.0), "full": 34.0, "drag": 0.95, "fall": 0.32, "r": randf_range(2.0, 5.0)})
 
 func drop_battery() -> void:
 	battery.visible = true
@@ -341,6 +444,9 @@ func frame(dt: float, rules) -> void:
 			q[0].x += 3000.0
 	var t := n * 0.05
 	var spot: Vector2 = Vector2(hx - 170.0 * hero.facing + 18.0 * sin(t), -560.0 + 16.0 * sin(t * 1.9))
+	if lesson == "cold" or rules.hero.power != "":      # Moth shows where it will happen, and stays with what the arm holds
+		spot = hero.at("fore_j", Vector2(0, 30)) + Vector2(-70.0 * hero.facing, -95.0 + 8.0 * sin(t * 1.9))
+	moth.modulate.v = 1.0 if caught_t > 14.0 else lerpf(0.35, 1.0, absf(caught_t - 7.0) / 7.0)      # one slow blink
 	moth.position = moth.position.lerp(spot, 1.0 - exp(-dt * 5.0))
 	moth.scale.x = hero.facing
 	var flap := sin(n * 0.55) * 22.0

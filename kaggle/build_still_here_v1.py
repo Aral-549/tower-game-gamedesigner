@@ -27,6 +27,35 @@ import torch
 from PIL import Image
 from diffusers import Flux2KleinPipeline
 assert torch.cuda.is_available()
+# A T4 has no lean attention for bfloat16 and falls back to one that needs 6.6 GB for a single picture (run 1 died of it).
+# So: half precision for the attention alone; if that is refused or gives broken numbers, full numbers in slices.
+import torch.nn.functional as F
+from torch.nn.attention import sdpa_kernel, SDPBackend
+_sdpa = F.scaled_dot_product_attention
+SEEN = {"lean": 0, "sliced": 0}
+def lean_attention(query, key, value, attn_mask=None, dropout_p=0.0, is_causal=False, **kw):
+    if query.shape[-2] < 2000 or is_causal:
+        return _sdpa(query, key, value, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kw)
+    if query.is_cuda:
+        try:
+            m = attn_mask if attn_mask is None or attn_mask.dtype == torch.bool else attn_mask.half()
+            with sdpa_kernel(SDPBackend.EFFICIENT_ATTENTION):
+                out = _sdpa(query.half(), key.half(), value.half(), attn_mask=m, dropout_p=dropout_p, **kw)
+            if torch.isfinite(out).all():
+                SEEN["lean"] += 1
+                return out.to(query.dtype)
+        except RuntimeError as e:
+            if SEEN["sliced"] == 0:
+                print("stage=attention lean refused:", str(e)[:200], flush=True)
+    SEEN["sliced"] += 1
+    parts = []
+    for i in range(0, query.shape[-2], 768):
+        m = attn_mask
+        if m is not None and m.shape[-2] == query.shape[-2]:
+            m = m[..., i:i + 768, :]
+        parts.append(_sdpa(query[..., i:i + 768, :], key, value, attn_mask=m, dropout_p=dropout_p, **kw))
+    return torch.cat(parts, dim=-2)
+F.scaled_dot_product_attention = lean_attention
 T0 = time.time()
 OUT = Path("/kaggle/working/still"); OUT.mkdir(parents=True, exist_ok=True)
 SETS, LOOK = json.loads(__SETS__), __LOOK__
@@ -44,7 +73,7 @@ for i, (n, (refs, text)) in enumerate(SETS.items()):
         sheet.paste(im.resize((538, 307), Image.LANCZOS), (k * 538, i * 307))
         if n == "wide" and k == 0:
             REF["wide"] = im
-        print(f"stage=paint {n} {k} t={round(time.time() - T0)}", flush=True)
+        print(f"stage=paint {n} {k} t={round(time.time() - T0)} attention={SEEN}", flush=True)
         gc.collect(); torch.cuda.empty_cache()
     sheet.save(OUT / "contact.jpg", quality=90)
 print("stage=done", round(time.time() - T0), flush=True)
