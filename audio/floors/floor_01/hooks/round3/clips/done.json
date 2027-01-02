@@ -1,0 +1,65 @@
+[
+ {
+  "name": "fresh_1",
+  "caption": "Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental",
+  "bpm": 116,
+  "seed": 41,
+  "strength": null
+ },
+ {
+  "name": "fresh_2",
+  "caption": "Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental",
+  "bpm": 116,
+  "seed": 42,
+  "strength": null
+ },
+ {
+  "name": "fresh_5",
+  "caption": "Dreamy psychedelic rock, big crunchy drums with flanger, huge warm synth wall, melancholic melody, deep round bass, floating, heartbroken but hopeful, modern stereo mix, instrumental",
+  "bpm": 96,
+  "seed": 45,
+  "strength": null
+ },
+ {
+  "name": "fresh_6",
+  "caption": "Dreamy psychedelic rock, big crunchy drums with flanger, huge warm synth wall, melancholic melody, deep round bass, floating, heartbroken but hopeful, modern stereo mix, instrumental",
+  "bpm": 96,
+  "seed": 46,
+  "strength": null
+ },
+ {
+  "name": "tune_1",
+  "caption": "Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental",
+  "bpm": 114,
+  "seed": 51,
+  "strength": 0.5
+ },
+ {
+  "name": "tune_2",
+  "caption": "Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental",
+  "bpm": 114,
+  "seed": 52,
+  "strength": 0.35
+ },
+ {
+  "name": "tune_3",
+  "caption": "Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental",
+  "bpm": 114,
+  "seed": 53,
+  "strength": 0.25
+ },
+ {
+  "name": "fresh_3",
+  "caption": "Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental",
+  "bpm": 120,
+  "seed": 43,
+  "strength": null
+ },
+ {
+  "name": "fresh_4",
+  "caption": "Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental",
+  "bpm": 120,
+  "seed": 44,
+  "strength": null
+ }
+]

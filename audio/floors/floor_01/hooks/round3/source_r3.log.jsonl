@@ -1,0 +1,7 @@
+{"stage": "notes", "tune": "src_psych", "bpm": 114, "counts": {"drums": 197, "bass": 90, "pad": 59, "comp": 120, "lead": 62}}
+{"stage": "instrument", "tune": "src_psych", "part": "drums", "raw_rms": 0.03771321102976799, "peak": 0.8371254801750183}
+{"stage": "instrument", "tune": "src_psych", "part": "bass", "raw_rms": 0.0302931796759367, "peak": 0.2825080156326294}
+{"stage": "instrument", "tune": "src_psych", "part": "pad", "raw_rms": 0.041048407554626465, "peak": 0.3128066956996918}
+{"stage": "instrument", "tune": "src_psych", "part": "comp", "raw_rms": 0.017086047679185867, "peak": 0.3888128697872162}
+{"stage": "instrument", "tune": "src_psych", "part": "lead", "raw_rms": 0.008590871468186378, "peak": 0.6321187615394592}
+{"stage": "output", "tune": "src_psych", "lufs": -16.0, "peak": -2.9, "seconds": 43.552630385487525}

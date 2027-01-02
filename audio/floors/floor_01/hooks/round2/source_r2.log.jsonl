@@ -1,0 +1,8 @@
+{"stage": "notes", "tune": "src_still_here", "bpm": 150, "counts": {"drums": 253, "bass": 120, "chug": 176, "pad": 59, "lead": 72, "double": 48}}
+{"stage": "instrument", "tune": "src_still_here", "part": "drums", "raw_rms": 0.05257412791252136, "peak": 0.6404992341995239}
+{"stage": "instrument", "tune": "src_still_here", "part": "bass", "raw_rms": 0.015780480578541756, "peak": 0.2011031061410904}
+{"stage": "instrument", "tune": "src_still_here", "part": "chug", "raw_rms": 0.01835031993687153, "peak": 0.16971637308597565}
+{"stage": "instrument", "tune": "src_still_here", "part": "pad", "raw_rms": 0.030339062213897705, "peak": 0.1799028515815735}
+{"stage": "instrument", "tune": "src_still_here", "part": "lead", "raw_rms": 0.008182651363313198, "peak": 0.751167893409729}
+{"stage": "instrument", "tune": "src_still_here", "part": "double", "raw_rms": 0.011129125952720642, "peak": 0.25742921233177185}
+{"stage": "output", "tune": "src_still_here", "lufs": -16.0, "peak": -3.5, "seconds": 36.9}

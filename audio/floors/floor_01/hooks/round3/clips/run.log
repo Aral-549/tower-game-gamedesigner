@@ -1,0 +1,1186 @@
+2027-01-01 14:16:01.154 | DEBUG    | acestep.core.generation.handler.init_service_memory_basic:_apply_malloc_mmap_threshold:50 - [memory] Set M_MMAP_THRESHOLD=131072 for immediate OS reclaim of large frees
+2027-01-01 14:16:09.425 | WARNING  | acestep.training.trainer:<module>:40 - bitsandbytes not installed. Using standard AdamW.
+2027-01-01 14:16:09.498 | INFO     | acestep.gpu_config:get_gpu_memory_gb:578 - CUDA GPU detected: NVIDIA GeForce RTX 2050 (3.7 GB)
+2027-01-01 14:16:09.676 | INFO     | acestep.core.generation.handler.init_service_loader:_load_main_model_from_checkpoint:174 - [initialize_service] Attempting to load model with attention implementation: sdpa
+model size 4.46 -> about 2.43 GiB
+('[OK] Model initialized successfully on cuda\nMain model: /home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/checkpoints/acestep-v15-turbo\nVAE: /home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/checkpoints/vae\nText encoder: /home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/checkpoints/Qwen3-Embedding-0.6B\nDtype: torch.bfloat16\nAttention: sdpa\nCompiled: False\nQuantization: int8_weight_only\nOffload to CPU: True\nOffload DiT to CPU: True\nMLX DiT: Disabled\nMLX VAE: Disabled', True)
+2027-01-01 14:17:34.965 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:17:34.978 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:17:34.978 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:17:34.978 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:17:36.172 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:17:36.339 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 4126 MB)
+2027-01-01 14:17:37.654 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 1.1030s (RSS: 4126 -> 3868 MB, delta: -258 MB)
+2027-01-01 14:17:37.749 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 3903 MB)
+2027-01-01 14:17:38.371 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.4259s (RSS: 3903 -> 4376 MB, delta: +473 MB)
+2027-01-01 14:17:38.439 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:119 - 
+======================================================================
+2027-01-01 14:17:38.439 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:120 - 🔍 [DEBUG] DiT TEXT ENCODER INPUT (Inference)
+2027-01-01 14:17:38.439 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:121 - ======================================================================
+2027-01-01 14:17:38.439 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:122 - text_prompt:
+# Instruction
+Fill the audio semantic mask based on the given conditions:
+
+# Caption
+Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental
+
+# Metas
+- bpm: 116
+- timesignature: 4
+- keyscale: A minor
+- duration: 60 seconds
+<|endoftext|>
+
+2027-01-01 14:17:38.439 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:123 - ======================================================================
+2027-01-01 14:17:38.440 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:124 - lyrics_text:
+# Languages
+unknown
+
+# Lyric
+[Instrumental]<|endoftext|>
+2027-01-01 14:17:38.440 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:125 - ======================================================================
+
+2027-01-01 14:17:38.478 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 4367 MB)
+2027-01-01 14:17:38.911 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.2469s (RSS: 4367 -> 3725 MB, delta: -643 MB)
+2027-01-01 14:17:38.951 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 3748 MB)
+2027-01-01 14:17:39.522 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.3831s (RSS: 3748 -> 4391 MB, delta: +644 MB)
+2027-01-01 14:17:39.529 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:110 - [preprocess_batch] Inferring prompt embeddings...
+2027-01-01 14:17:39.529 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading text_encoder to cuda (RSS: 4392 MB)
+2027-01-01 14:17:40.782 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded text_encoder to cuda in 1.0668s (RSS: 4392 -> 2173 MB, delta: -2219 MB)
+2027-01-01 14:17:41.689 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:113 - [preprocess_batch] Inferring lyric embeddings...
+2027-01-01 14:17:41.793 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading text_encoder to CPU (RSS: 2715 MB)
+2027-01-01 14:17:42.866 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded text_encoder to CPU in 0.8619s (RSS: 2715 -> 3852 MB, delta: +1137 MB)
+2027-01-01 14:17:42.866 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:173 - [service_generate] Generating audio... (DiT backend: PyTorch (cuda))
+2027-01-01 14:17:42.866 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading model to cuda (RSS: 3852 MB)
+2027-01-01 14:17:42.907 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:17:50.216 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded model to cuda in 7.1211s (RSS: 3852 -> 2906 MB, delta: -946 MB)
+2027-01-01 14:17:50.634 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:276 - [service_generate] DiT diffusion via PyTorch (cuda)...
+2027-01-01 14:17:50.886 | INFO     | acestep.models.common.dcw_correction:__init__:98 - [DCW] Active — mode=double, scaler=0.0500, high_scaler=0.0200, wavelet='haar'
+2027-01-01 14:17:51.814 | INFO     | acestep.models.common.dcw_loader:get:84 - [DCW] Built DWT1D for wavelet='haar' (low-pass filter taps=2, device=cuda:0, dtype=torch.bfloat16).
+2027-01-01 14:17:54.891 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading model to CPU (RSS: 3244 MB)
+2027-01-01 14:17:55.054 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:17:57.860 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded model to CPU in 2.5177s (RSS: 3244 -> 5738 MB, delta: +2493 MB)
+2027-01-01 14:17:57.864 | INFO     | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:42 - [generate_music] Model generation completed. Decoding latents...
+2027-01-01 14:17:57.866 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:64 - [generate_music] pred_latents: torch.Size([1, 1500, 64]), dtype=torch.bfloat16
+2027-01-01 14:17:57.867 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:65 - [generate_music] time_costs: {'encoder_time_cost': 0.13996052742004395, 'diffusion_time_cost': 4.116022348403931, 'diffusion_per_step_time_cost': 0.5145027935504913, 'total_time_cost': 4.255982875823975, 'offload_time_cost': 13.726341009140015}
+2027-01-01 14:17:57.889 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:127 - [generate_music] Decoding latents with VAE...
+2027-01-01 14:17:57.890 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 5738 MB)
+2027-01-01 14:17:58.529 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.3944s (RSS: 5738 -> 5095 MB, delta: -643 MB)
+2027-01-01 14:17:58.531 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:136 - [generate_music] Before VAE decode: allocated=0.33GB, max=2.56GB
+2027-01-01 14:17:58.536 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:154 - [generate_music] Effective free VRAM before VAE decode: 2.73 GB
+2027-01-01 14:17:58.536 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:172 - [generate_music] Using tiled VAE decode to reduce VRAM usage...
+2027-01-01 14:17:58.537 | DEBUG    | acestep.core.generation.handler.memory_utils:_get_auto_decode_chunk_size:108 - [_get_auto_decode_chunk_size] Effective free VRAM: 2.73 GB
+2027-01-01 14:17:58.538 | DEBUG    | acestep.core.generation.handler.memory_utils:_should_offload_wav_to_cpu:131 - [_should_offload_wav_to_cpu] Effective free VRAM: 2.73 GB
+2027-01-01 14:17:58.538 | INFO     | acestep.core.generation.handler.vae_decode:tiled_decode:56 - [tiled_decode] chunk_size=128, offload_wav_to_cpu=True, latents_shape=torch.Size([1, 64, 1500])
+2027-01-01 14:17:58.538 | WARNING  | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:39 - [tiled_decode] Reduced overlap from 64 to 32 for chunk_size=128
+2027-01-01 14:18:05.026 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:193 - [generate_music] After VAE decode: allocated=0.49GB, max=2.56GB
+2027-01-01 14:18:05.051 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 5189 MB)
+2027-01-01 14:18:06.963 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 1.4512s (RSS: 5189 -> 5734 MB, delta: +545 MB)
+2027-01-01 14:18:07.252 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:38 - [generate_music] VAE decode completed. Preparing audio tensors...
+2027-01-01 14:18:07.261 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:50 - [generate_music] Done! Generated 1 audio tensors.
+2027-01-01 14:18:07.585 | INFO     | acestep.inference:generate_music:1002 - [Normalization] Audio 0 BEFORE: Peak=1.0000, Target=-1.0dB
+2027-01-01 14:18:07.676 | INFO     | acestep.inference:generate_music:1007 - [Normalization] Audio 0 AFTER: Peak=0.8913
+2027-01-01 14:18:08.293 | DEBUG    | acestep.audio_utils:save_audio:339 - [AudioSaver] Fallback soundfile Saved audio to /home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips/raw_fresh_1/b67e4878-315b-3371-086b-e264e40fc4e1.wav (wav, 48000Hz)
+fresh_1 True None 33s
+2027-01-01 14:18:08.305 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:18:08.306 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:18:08.306 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:18:08.306 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:18:08.737 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:18:08.769 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 5774 MB)
+2027-01-01 14:18:09.577 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.4991s (RSS: 5774 -> 5130 MB, delta: -643 MB)
+2027-01-01 14:18:09.596 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 5131 MB)
+2027-01-01 14:18:10.638 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.7054s (RSS: 5131 -> 5774 MB, delta: +644 MB)
+2027-01-01 14:18:10.675 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:119 - 
+======================================================================
+2027-01-01 14:18:10.675 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:120 - 🔍 [DEBUG] DiT TEXT ENCODER INPUT (Inference)
+2027-01-01 14:18:10.675 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:121 - ======================================================================
+2027-01-01 14:18:10.675 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:122 - text_prompt:
+# Instruction
+Fill the audio semantic mask based on the given conditions:
+
+# Caption
+Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental
+
+# Metas
+- bpm: 116
+- timesignature: 4
+- keyscale: A minor
+- duration: 60 seconds
+<|endoftext|>
+
+2027-01-01 14:18:10.675 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:123 - ======================================================================
+2027-01-01 14:18:10.676 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:124 - lyrics_text:
+# Languages
+unknown
+
+# Lyric
+[Instrumental]<|endoftext|>
+2027-01-01 14:18:10.676 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:125 - ======================================================================
+
+2027-01-01 14:18:10.704 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 5743 MB)
+2027-01-01 14:18:11.412 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.4322s (RSS: 5743 -> 5099 MB, delta: -644 MB)
+2027-01-01 14:18:11.414 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 5099 MB)
+2027-01-01 14:18:12.841 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.7483s (RSS: 5099 -> 5681 MB, delta: +582 MB)
+2027-01-01 14:18:12.924 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:110 - [preprocess_batch] Inferring prompt embeddings...
+2027-01-01 14:18:12.925 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading text_encoder to cuda (RSS: 5682 MB)
+2027-01-01 14:18:14.551 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded text_encoder to cuda in 1.0447s (RSS: 5682 -> 4544 MB, delta: -1138 MB)
+2027-01-01 14:18:14.973 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:113 - [preprocess_batch] Inferring lyric embeddings...
+2027-01-01 14:18:15.003 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading text_encoder to CPU (RSS: 4554 MB)
+2027-01-01 14:18:20.880 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded text_encoder to CPU in 5.0496s (RSS: 4554 -> 5581 MB, delta: +1027 MB)
+2027-01-01 14:18:20.892 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:173 - [service_generate] Generating audio... (DiT backend: PyTorch (cuda))
+2027-01-01 14:18:20.894 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading model to cuda (RSS: 5581 MB)
+2027-01-01 14:18:21.044 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:18:25.803 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded model to cuda in 4.5449s (RSS: 5581 -> 3152 MB, delta: -2428 MB)
+2027-01-01 14:18:26.247 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:276 - [service_generate] DiT diffusion via PyTorch (cuda)...
+2027-01-01 14:18:26.520 | INFO     | acestep.models.common.dcw_correction:__init__:98 - [DCW] Active — mode=double, scaler=0.0500, high_scaler=0.0200, wavelet='haar'
+2027-01-01 14:18:30.259 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading model to CPU (RSS: 3192 MB)
+2027-01-01 14:18:30.423 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:18:32.681 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded model to CPU in 2.1534s (RSS: 3192 -> 5687 MB, delta: +2494 MB)
+2027-01-01 14:18:32.681 | INFO     | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:42 - [generate_music] Model generation completed. Decoding latents...
+2027-01-01 14:18:32.684 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:64 - [generate_music] pred_latents: torch.Size([1, 1500, 64]), dtype=torch.bfloat16
+2027-01-01 14:18:32.685 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_prepare_generate_music_decode_state:65 - [generate_music] time_costs: {'encoder_time_cost': 0.1724240779876709, 'diffusion_time_cost': 3.839017868041992, 'diffusion_per_step_time_cost': 0.479877233505249, 'total_time_cost': 4.011441946029663, 'offload_time_cost': 15.177525997161865}
+2027-01-01 14:18:32.711 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:127 - [generate_music] Decoding latents with VAE...
+2027-01-01 14:18:32.712 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 5685 MB)
+2027-01-01 14:18:33.550 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.5702s (RSS: 5685 -> 4997 MB, delta: -688 MB)
+2027-01-01 14:18:33.559 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:136 - [generate_music] Before VAE decode: allocated=0.49GB, max=2.72GB
+2027-01-01 14:18:33.561 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:154 - [generate_music] Effective free VRAM before VAE decode: 2.46 GB
+2027-01-01 14:18:33.562 | INFO     | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:172 - [generate_music] Using tiled VAE decode to reduce VRAM usage...
+2027-01-01 14:18:33.563 | DEBUG    | acestep.core.generation.handler.memory_utils:_get_auto_decode_chunk_size:108 - [_get_auto_decode_chunk_size] Effective free VRAM: 2.46 GB
+2027-01-01 14:18:33.564 | DEBUG    | acestep.core.generation.handler.memory_utils:_should_offload_wav_to_cpu:131 - [_should_offload_wav_to_cpu] Effective free VRAM: 2.46 GB
+2027-01-01 14:18:33.565 | INFO     | acestep.core.generation.handler.vae_decode:tiled_decode:56 - [tiled_decode] chunk_size=128, offload_wav_to_cpu=True, latents_shape=torch.Size([1, 64, 1500])
+2027-01-01 14:18:33.565 | WARNING  | acestep.core.generation.handler.vae_decode_chunks:_tiled_decode_inner:39 - [tiled_decode] Reduced overlap from 64 to 32 for chunk_size=128
+2027-01-01 14:18:39.375 | DEBUG    | acestep.core.generation.handler.generate_music_decode:_decode_generate_music_pred_latents:193 - [generate_music] After VAE decode: allocated=0.49GB, max=2.72GB
+2027-01-01 14:18:39.401 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 4953 MB)
+2027-01-01 14:18:40.155 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.4975s (RSS: 4953 -> 5549 MB, delta: +595 MB)
+2027-01-01 14:18:40.496 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:38 - [generate_music] VAE decode completed. Preparing audio tensors...
+2027-01-01 14:18:40.497 | INFO     | acestep.core.generation.handler.generate_music_payload:_build_generate_music_success_payload:50 - [generate_music] Done! Generated 1 audio tensors.
+2027-01-01 14:18:41.006 | INFO     | acestep.inference:generate_music:1002 - [Normalization] Audio 0 BEFORE: Peak=1.0000, Target=-1.0dB
+2027-01-01 14:18:41.142 | INFO     | acestep.inference:generate_music:1007 - [Normalization] Audio 0 AFTER: Peak=0.8913
+2027-01-01 14:18:41.354 | DEBUG    | acestep.audio_utils:save_audio:339 - [AudioSaver] Fallback soundfile Saved audio to /home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips/raw_fresh_2/676a8678-9b69-83d3-badd-8a419820008a.wav (wav, 48000Hz)
+fresh_2 True None 33s
+2027-01-01 14:18:41.363 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:18:41.363 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:18:41.363 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:18:41.363 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:18:41.593 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:18:41.660 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 5496 MB)
+2027-01-01 14:18:42.463 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.5458s (RSS: 5496 -> 4815 MB, delta: -681 MB)
+2027-01-01 14:18:42.469 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 4815 MB)
+2027-01-01 14:18:43.259 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.5601s (RSS: 4815 -> 5384 MB, delta: +569 MB)
+2027-01-01 14:18:43.282 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:119 - 
+======================================================================
+2027-01-01 14:18:43.282 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:120 - 🔍 [DEBUG] DiT TEXT ENCODER INPUT (Inference)
+2027-01-01 14:18:43.282 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:121 - ======================================================================
+2027-01-01 14:18:43.282 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:122 - text_prompt:
+# Instruction
+Fill the audio semantic mask based on the given conditions:
+
+# Caption
+Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental
+
+# Metas
+- bpm: 120
+- timesignature: 4
+- keyscale: A minor
+- duration: 60 seconds
+<|endoftext|>
+
+2027-01-01 14:18:43.283 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:123 - ======================================================================
+2027-01-01 14:18:43.283 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:124 - lyrics_text:
+# Languages
+unknown
+
+# Lyric
+[Instrumental]<|endoftext|>
+2027-01-01 14:18:43.283 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:125 - ======================================================================
+
+2027-01-01 14:18:43.313 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 5352 MB)
+2027-01-01 14:18:44.016 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.4310s (RSS: 5352 -> 4668 MB, delta: -684 MB)
+2027-01-01 14:18:44.017 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 4668 MB)
+2027-01-01 14:18:44.869 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.5727s (RSS: 4668 -> 5248 MB, delta: +580 MB)
+2027-01-01 14:18:44.871 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:110 - [preprocess_batch] Inferring prompt embeddings...
+2027-01-01 14:18:44.873 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading text_encoder to cuda (RSS: 5245 MB)
+2027-01-01 14:18:46.612 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded text_encoder to cuda in 1.4627s (RSS: 5245 -> 4014 MB, delta: -1231 MB)
+2027-01-01 14:18:46.716 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:113 - [preprocess_batch] Inferring lyric embeddings...
+2027-01-01 14:18:46.718 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading text_encoder to CPU (RSS: 4017 MB)
+2027-01-01 14:18:47.940 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded text_encoder to CPU in 0.9724s (RSS: 4017 -> 5111 MB, delta: +1094 MB)
+2027-01-01 14:18:47.940 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:173 - [service_generate] Generating audio... (DiT backend: PyTorch (cuda))
+2027-01-01 14:18:47.941 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading model to cuda (RSS: 5111 MB)
+2027-01-01 14:18:47.943 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:18:49.085 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded model to cuda in 0.9004s (RSS: 5111 -> 2490 MB, delta: -2621 MB)
+2027-01-01 14:18:49.270 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading model to CPU (RSS: 2479 MB)
+2027-01-01 14:18:49.276 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:18:56.610 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded model to CPU in 4.6240s (RSS: 2479 -> 4590 MB, delta: +2111 MB)
+2027-01-01 14:18:56.671 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'fresh_3'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 43
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='text2music', instruction='Fill the audio semantic mask based on the given conditions:', reference...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soa...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 23...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, so...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 170, in service_generate
+    self._execute_service_generate_diffusion(
+    │    └ <function ServiceGenerateExecuteMixin._execute_service_generate_diffusion at 0x7f7371542b60>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate_execute.py", line 176, in _execute_service_generate_diffusion
+    encoder_hidden_states, encoder_attention_mask, context_latents = self.model.prepare_condition(
+                                                                     │    │     └ <function AceStepConditionGenerationModel.prepare_condition at 0x7f7366d39ee0>
+                                                                     │    └ AceStepConditionGenerationModel(
+                                                                     │        (decoder): AceStepDiTModel(
+                                                                     │          (rotary_emb): Qwen3RotaryEmbedding()
+                                                                     │          (layers): ModuleL...
+                                                                     └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'text_hidden_states': tensor([[[  3.7031,  -2.7656,   0.2188,  ...,  -8.5000, -10.3750,   0.1865],
+           │     │                  [  5.4062,  -8.0...
+           │     └ (AceStepConditionGenerationModel(
+           │         (decoder): AceStepDiTModel(
+           │           (rotary_emb): Qwen3RotaryEmbedding()
+           │           (layers): Module...
+           └ <function AceStepConditionGenerationModel.prepare_condition at 0x7f7366d39e40>
+
+  File "/home/h3r0-k1ll3r/.cache/huggingface/modules/transformers_modules/acestep_hyphen_v15_hyphen_turbo/modeling_acestep_v15_turbo.py", line 1692, in prepare_condition
+    lm_hints_5Hz, indices, llm_mask = self.tokenize(hidden_states, silence_latent, attention_mask)
+                                      │    │        │              │               └ tensor([[1., 1., 1.,  ..., 1., 1., 1.]], device='cuda:0', dtype=torch.bfloat16)
+                                      │    │        │              └ tensor([[[ 0.5703,  0.0981,  0.6914,  ..., -0.0688,  1.0312,  0.4199],
+                                      │    │        │                         [ 0.3047, -0.1367,  0.6211,  ..., -0.0625,  0...
+                                      │    │        └ tensor([[[ 0.5703,  0.0981,  0.6914,  ..., -0.0688,  1.0312,  0.4199],
+                                      │    │                   [ 0.3047, -0.1367,  0.6211,  ..., -0.0625,  0...
+                                      │    └ <function AceStepConditionGenerationModel.tokenize at 0x7f7366d39d00>
+                                      └ AceStepConditionGenerationModel(
+                                          (decoder): AceStepDiTModel(
+                                            (rotary_emb): Qwen3RotaryEmbedding()
+                                            (layers): ModuleL...
+
+  File "/home/h3r0-k1ll3r/.cache/huggingface/modules/transformers_modules/acestep_hyphen_v15_hyphen_turbo/modeling_acestep_v15_turbo.py", line 1637, in tokenize
+    quantized, indices = self.tokenizer(x)
+                         │              └ tensor([[[[ 0.5703,  0.0981,  0.6914,  ..., -0.0688,  1.0312,  0.4199],
+                         │                          [ 0.3047, -0.1367,  0.6211,  ..., -0.0625, ...
+                         └ AceStepConditionGenerationModel(
+                             (decoder): AceStepDiTModel(
+                               (rotary_emb): Qwen3RotaryEmbedding()
+                               (layers): ModuleL...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           │    │           │       └ {}
+           │    │           └ (tensor([[[[ 0.5703,  0.0981,  0.6914,  ..., -0.0688,  1.0312,  0.4199],
+           │    │                       [ 0.3047, -0.1367,  0.6211,  ..., -0.0625,...
+           │    └ <function Module._call_impl at 0x7f744d5a3100>
+           └ AceStepAudioTokenizer(
+               (audio_acoustic_proj): Linear(in_features=64, out_features=2048, bias=True)
+               (attention_pooler): At...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           │             │       └ {}
+           │             └ (tensor([[[[ 0.5703,  0.0981,  0.6914,  ..., -0.0688,  1.0312,  0.4199],
+           │                         [ 0.3047, -0.1367,  0.6211,  ..., -0.0625,...
+           └ <bound method AceStepAudioTokenizer.forward of AceStepAudioTokenizer(
+               (audio_acoustic_proj): Linear(in_features=64, out_fea...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+             │    │      │       └ {}
+             │    │      └ (tensor([[[[ 0.5703,  0.0981,  0.6914,  ..., -0.0688,  1.0312,  0.4199],
+             │    │                  [ 0.3047, -0.1367,  0.6211,  ..., -0.0625,...
+             │    └ AceStepAudioTokenizer(
+             │        (audio_acoustic_proj): Linear(in_features=64, out_features=2048, bias=True)
+             │        (attention_pooler): At...
+             └ <function AceStepAudioTokenizer.forward at 0x7f7366d39620>
+
+  File "/home/h3r0-k1ll3r/.cache/huggingface/modules/transformers_modules/acestep_hyphen_v15_hyphen_turbo/modeling_acestep_v15_turbo.py", line 1218, in forward
+    hidden_states = self.attention_pooler(hidden_states)
+                    │                     └ tensor([[[[ 0.7617, -0.0420,  0.5352,  ...,  0.6797, -0.6523, -0.0266],
+                    │                                 [ 0.4199, -0.0420,  0.4180,  ...,  0.7344, ...
+                    └ AceStepAudioTokenizer(
+                        (audio_acoustic_proj): Linear(in_features=64, out_features=2048, bias=True)
+                        (attention_pooler): At...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           │    │           │       └ {}
+           │    │           └ (tensor([[[[ 0.7617, -0.0420,  0.5352,  ...,  0.6797, -0.6523, -0.0266],
+           │    │                       [ 0.4199, -0.0420,  0.4180,  ...,  0.7344,...
+           │    └ <function Module._call_impl at 0x7f744d5a3100>
+           └ AttentionPooler(
+               (embed_tokens): Linear(in_features=2048, out_features=2048, bias=True)
+               (norm): Qwen3RMSNorm((2048,), eps...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           │             │       └ {}
+           │             └ (tensor([[[[ 0.7617, -0.0420,  0.5352,  ...,  0.6797, -0.6523, -0.0266],
+           │                         [ 0.4199, -0.0420,  0.4180,  ...,  0.7344,...
+           └ <bound method AttentionPooler.forward of AttentionPooler(
+               (embed_tokens): Linear(in_features=2048, out_features=2048, bias=...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+             │    │      │       └ {}
+             │    │      └ (tensor([[[[ 0.7617, -0.0420,  0.5352,  ...,  0.6797, -0.6523, -0.0266],
+             │    │                  [ 0.4199, -0.0420,  0.4180,  ...,  0.7344,...
+             │    └ AttentionPooler(
+             │        (embed_tokens): Linear(in_features=2048, out_features=2048, bias=True)
+             │        (norm): Qwen3RMSNorm((2048,), eps...
+             └ <function AttentionPooler.forward at 0x7f7366d38fe0>
+
+  File "/home/h3r0-k1ll3r/.cache/huggingface/modules/transformers_modules/acestep_hyphen_v15_hyphen_turbo/modeling_acestep_v15_turbo.py", line 848, in forward
+    layer_outputs = layer_module(
+                    └ AceStepEncoderLayer(
+                        (self_attn): AceStepAttention(
+                          (q_proj): Linear(in_features=2048, out_features=2048, bias=False)
+                       ...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+                             │       └ {'attention_mask': tensor([[[[0., 0., 0., 0., 0., 0.],
+                             │                   [0., 0., 0., 0., 0., 0.],
+                             │                   [0., 0., 0., 0., 0., 0.]...
+                             └ (tensor([[[   9.0625,  -17.2500,   24.2500,  ...,   25.2500,  -38.7500,
+                                           13.8750],
+                                        [ -47.0000,    8.1250,...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           │    │           │       └ {'attention_mask': tensor([[[[0., 0., 0., 0., 0., 0.],
+           │    │           │                   [0., 0., 0., 0., 0., 0.],
+           │    │           │                   [0., 0., 0., 0., 0., 0.]...
+           │    │           └ (tensor([[[   9.0625,  -17.2500,   24.2500,  ...,   25.2500,  -38.7500,
+           │    │                         13.8750],
+           │    │                      [ -47.0000,    8.1250,...
+           │    └ <function Module._call_impl at 0x7f744d5a3100>
+           └ AceStepEncoderLayer(
+               (self_attn): AceStepAttention(
+                 (q_proj): Linear(in_features=2048, out_features=2048, bias=False)
+              ...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           │             │       └ {'attention_mask': tensor([[[[0., 0., 0., 0., 0., 0.],
+           │             │                   [0., 0., 0., 0., 0., 0.],
+           │             │                   [0., 0., 0., 0., 0., 0.]...
+           │             └ (tensor([[[   9.0625,  -17.2500,   24.2500,  ...,   25.2500,  -38.7500,
+           │                           13.8750],
+           │                        [ -47.0000,    8.1250,...
+           └ <bound method AceStepEncoderLayer.forward of AceStepEncoderLayer(
+               (self_attn): AceStepAttention(
+                 (q_proj): Linear(in_fe...
+
+  File "/home/h3r0-k1ll3r/.cache/huggingface/modules/transformers_modules/acestep_hyphen_v15_hyphen_turbo/modeling_acestep_v15_turbo.py", line 435, in forward
+    hidden_states = self.mlp(hidden_states)
+                    │        └ tensor([[[ 0.6797,  0.5234, -1.8047,  ..., -1.2969, -1.6250,  0.3242],
+                    │                   [-0.4531,  0.5859,  1.4297,  ..., -0.4062, -1...
+                    └ AceStepEncoderLayer(
+                        (self_attn): AceStepAttention(
+                          (q_proj): Linear(in_features=2048, out_features=2048, bias=False)
+                       ...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           │    │           │       └ {}
+           │    │           └ (tensor([[[ 0.6797,  0.5234, -1.8047,  ..., -1.2969, -1.6250,  0.3242],
+           │    │                      [-0.4531,  0.5859,  1.4297,  ..., -0.4062, -...
+           │    └ <function Module._call_impl at 0x7f744d5a3100>
+           └ Qwen3MLP(
+               (gate_proj): Linear(in_features=2048, out_features=6144, bias=False)
+               (up_proj): Linear(in_features=2048, out_fe...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           │             │       └ {}
+           │             └ (tensor([[[ 0.6797,  0.5234, -1.8047,  ..., -1.2969, -1.6250,  0.3242],
+           │                        [-0.4531,  0.5859,  1.4297,  ..., -0.4062, -...
+           └ <bound method Qwen3MLP.forward of Qwen3MLP(
+               (gate_proj): Linear(in_features=2048, out_features=6144, bias=False)
+               (up_proj...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 82, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+                │              │           │              │     │            └ tensor([[[ 0.6797,  0.5234, -1.8047,  ..., -1.2969, -1.6250,  0.3242],
+                │              │           │              │     │                       [-0.4531,  0.5859,  1.4297,  ..., -0.4062, -1...
+                │              │           │              │     └ Qwen3MLP(
+                │              │           │              │         (gate_proj): Linear(in_features=2048, out_features=6144, bias=False)
+                │              │           │              │         (up_proj): Linear(in_features=2048, out_fe...
+                │              │           │              └ tensor([[[ 0.6797,  0.5234, -1.8047,  ..., -1.2969, -1.6250,  0.3242],
+                │              │           │                         [-0.4531,  0.5859,  1.4297,  ..., -0.4062, -1...
+                │              │           └ Qwen3MLP(
+                │              │               (gate_proj): Linear(in_features=2048, out_features=6144, bias=False)
+                │              │               (up_proj): Linear(in_features=2048, out_fe...
+                │              └ Qwen3MLP(
+                │                  (gate_proj): Linear(in_features=2048, out_features=6144, bias=False)
+                │                  (up_proj): Linear(in_features=2048, out_fe...
+                └ Qwen3MLP(
+                    (gate_proj): Linear(in_features=2048, out_features=6144, bias=False)
+                    (up_proj): Linear(in_features=2048, out_fe...
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 23.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.84 GiB memory in use. Process 75534 has 423.79 MiB memory in use. Of the allocated memory 2.70 GiB is allocated by PyTorch, and 43.81 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+fresh_3 False CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 23.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.84 GiB memory in use. Process 75534 has 423.79 MiB memory in use. Of the allocated memory 2.70 GiB is allocated by PyTorch, and 43.81 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 17s
+2027-01-01 14:18:57.975 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:18:57.976 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:18:57.976 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:18:57.976 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:18:58.487 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:18:58.541 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 4413 MB)
+2027-01-01 14:19:00.450 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 1.3817s (RSS: 4413 -> 4072 MB, delta: -341 MB)
+2027-01-01 14:19:00.461 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 4072 MB)
+2027-01-01 14:19:01.532 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.7943s (RSS: 4072 -> 4716 MB, delta: +644 MB)
+2027-01-01 14:19:01.555 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:119 - 
+======================================================================
+2027-01-01 14:19:01.555 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:120 - 🔍 [DEBUG] DiT TEXT ENCODER INPUT (Inference)
+2027-01-01 14:19:01.555 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:121 - ======================================================================
+2027-01-01 14:19:01.555 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:122 - text_prompt:
+# Instruction
+Fill the audio semantic mask based on the given conditions:
+
+# Caption
+Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental
+
+# Metas
+- bpm: 120
+- timesignature: 4
+- keyscale: A minor
+- duration: 60 seconds
+<|endoftext|>
+
+2027-01-01 14:19:01.556 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:123 - ======================================================================
+2027-01-01 14:19:01.556 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:124 - lyrics_text:
+# Languages
+unknown
+
+# Lyric
+[Instrumental]<|endoftext|>
+2027-01-01 14:19:01.556 | INFO     | acestep.core.generation.handler.conditioning_text:_prepare_text_conditioning_inputs:125 - ======================================================================
+
+2027-01-01 14:19:01.584 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 4684 MB)
+2027-01-01 14:19:02.678 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded vae to cuda in 0.6350s (RSS: 4684 -> 4025 MB, delta: -660 MB)
+2027-01-01 14:19:02.700 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading vae to CPU (RSS: 4025 MB)
+2027-01-01 14:19:03.727 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded vae to CPU in 0.7708s (RSS: 4025 -> 4667 MB, delta: +643 MB)
+2027-01-01 14:19:03.742 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:110 - [preprocess_batch] Inferring prompt embeddings...
+2027-01-01 14:19:03.742 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading text_encoder to cuda (RSS: 4668 MB)
+2027-01-01 14:19:05.397 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:58 - [_load_model_context] Loaded text_encoder to cuda in 1.2455s (RSS: 4668 -> 3462 MB, delta: -1206 MB)
+2027-01-01 14:19:05.583 | INFO     | acestep.core.generation.handler.conditioning_embed:preprocess_batch:113 - [preprocess_batch] Inferring lyric embeddings...
+2027-01-01 14:19:05.583 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:67 - [_load_model_context] Offloading text_encoder to CPU (RSS: 3469 MB)
+2027-01-01 14:19:10.325 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:83 - [_load_model_context] Offloaded text_encoder to CPU in 4.2937s (RSS: 3469 -> 3775 MB, delta: +306 MB)
+2027-01-01 14:19:10.325 | INFO     | acestep.core.generation.handler.service_generate_execute:_execute_service_generate_diffusion:173 - [service_generate] Generating audio... (DiT backend: PyTorch (cuda))
+2027-01-01 14:19:10.326 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading model to cuda (RSS: 3775 MB)
+2027-01-01 14:19:10.363 | INFO     | acestep.core.generation.handler.init_service_memory_transfer:_recursive_to_device:90 - [_recursive_to_device] model.to() raised NotImplementedError (AffineQuantizedTensor on older torch). Moving parameters individually.
+2027-01-01 14:19:14.238 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'fresh_4'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 44
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='text2music', instruction='Fill the audio semantic mask based on the given conditions:', reference...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soa...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, so...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 170, in service_generate
+    self._execute_service_generate_diffusion(
+    │    └ <function ServiceGenerateExecuteMixin._execute_service_generate_diffusion at 0x7f7371542b60>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate_execute.py", line 175, in _execute_service_generate_diffusion
+    with self._load_model_context("model"):
+         │    └ <function InitServiceOffloadContextMixin._load_model_context at 0x7f73c446fa60>
+         └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+                │    └ <generator object InitServiceOffloadContextMixin._load_model_context at 0x7f7327384040>
+                └ <contextlib._GeneratorContextManager object at 0x7f7366e3d0a0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_offload_context.py", line 47, in _load_model_context
+    self._recursive_to_device(model, self.device, self.dtype)
+    │    │                    │      │    │       │    └ torch.bfloat16
+    │    │                    │      │    │       └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    │    │                    │      │    └ 'cuda'
+    │    │                    │      └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    │    │                    └ AceStepConditionGenerationModel(
+    │    │                        (decoder): AceStepDiTModel(
+    │    │                          (rotary_emb): Qwen3RotaryEmbedding()
+    │    │                          (layers): ModuleL...
+    │    └ <function InitServiceMemoryTransferMixin._recursive_to_device at 0x7f73c446f920>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 101, in _recursive_to_device
+    self._move_module_recursive(model, target_device, dtype)
+    │    │                      │      │              └ torch.bfloat16
+    │    │                      │      └ device(type='cuda')
+    │    │                      └ AceStepConditionGenerationModel(
+    │    │                          (decoder): AceStepDiTModel(
+    │    │                            (rotary_emb): Qwen3RotaryEmbedding()
+    │    │                            (layers): ModuleL...
+    │    └ <function InitServiceMemoryTransferMixin._move_module_recursive at 0x7f73c446f7e0>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 47, in _move_module_recursive
+    self._move_module_recursive(child, target_device, dtype, visited)
+    │    │                      │      │              │      └ {140133623062528, 140133808900096, 140133623068672, 140133623760896, 140133623767040, 140133625595904, 140133625602048, 14013...
+    │    │                      │      │              └ torch.bfloat16
+    │    │                      │      └ device(type='cuda')
+    │    │                      └ AudioTokenDetokenizer(
+    │    │                          (embed_tokens): Linear(in_features=2048, out_features=2048, bias=True)
+    │    │                          (norm): Qwen3RMSNorm((2048,...
+    │    └ <function InitServiceMemoryTransferMixin._move_module_recursive at 0x7f73c446f7e0>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 47, in _move_module_recursive
+    self._move_module_recursive(child, target_device, dtype, visited)
+    │    │                      │      │              │      └ {140133623062528, 140133808900096, 140133623068672, 140133623760896, 140133623767040, 140133625595904, 140133625602048, 14013...
+    │    │                      │      │              └ torch.bfloat16
+    │    │                      │      └ device(type='cuda')
+    │    │                      └ ModuleList(
+    │    │                          (0-1): 2 x AceStepEncoderLayer(
+    │    │                            (self_attn): AceStepAttention(
+    │    │                              (q_proj): Linear(in_features=2048, out...
+    │    └ <function InitServiceMemoryTransferMixin._move_module_recursive at 0x7f73c446f7e0>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 47, in _move_module_recursive
+    self._move_module_recursive(child, target_device, dtype, visited)
+    │    │                      │      │              │      └ {140133623062528, 140133808900096, 140133623068672, 140133623760896, 140133623767040, 140133625595904, 140133625602048, 14013...
+    │    │                      │      │              └ torch.bfloat16
+    │    │                      │      └ device(type='cuda')
+    │    │                      └ AceStepEncoderLayer(
+    │    │                          (self_attn): AceStepAttention(
+    │    │                            (q_proj): Linear(in_features=2048, out_features=2048, bias=False)
+    │    │                         ...
+    │    └ <function InitServiceMemoryTransferMixin._move_module_recursive at 0x7f73c446f7e0>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+  [Previous line repeated 2 more times]
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 34, in _move_module_recursive
+    new_data = param.data.to(target_device)
+               │     │       └ device(type='cuda')
+               │     └ <attribute 'data' of 'torch._C.TensorBase' objects>
+               └ Parameter containing:
+                 tensor([[-0.0198,  0.0145,  0.0291,  ...,  0.0162, -0.0228,  0.0143],
+                         [ 0.0199, -0.0002, -0.006...
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.58 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.46 GiB is allocated by PyTorch, and 26.72 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+fresh_4 False CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.58 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.46 GiB is allocated by PyTorch, and 26.72 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 16s
+2027-01-01 14:19:14.315 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:19:14.315 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:19:14.316 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:19:14.316 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:19:14.565 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:19:14.590 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'fresh_5'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 45
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='text2music', instruction='Fill the audio semantic mask based on the given conditions:', reference...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Dreamy psychedelic rock, big crunchy drums with flanger, huge warm synth wall, melancholic melody, deep round b...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Dreamy psychedelic rock, big crunchy drums with flanger, huge warm synth wall, melancholic melody, deep round ...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 102, in service_generate
+    batch = self._prepare_batch(
+            │    └ <function ConditioningBatchMixin._prepare_batch at 0x7f73c4626520>
+            └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_batch.py", line 83, in _prepare_batch
+    self._prepare_target_latents_and_wavs(
+    │    └ <function ConditioningTargetMixin._prepare_target_latents_and_wavs at 0x7f73c4626c00>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_target.py", line 54, in _prepare_target_latents_and_wavs
+    target_wavs = target_wavs.to(self.device)
+                  │           │  │    └ 'cuda'
+                  │           │  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+                  │           └ <method 'to' of 'torch._C.TensorBase' objects>
+                  └ tensor([[[0., 0., 0.,  ..., 0., 0., 0.],
+                             [0., 0., 0.,  ..., 0., 0., 0.]]])
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.58 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.44 GiB is allocated by PyTorch, and 38.51 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+fresh_5 False CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.58 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.44 GiB is allocated by PyTorch, and 38.51 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 0s
+2027-01-01 14:19:14.596 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:19:14.597 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:19:14.597 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:19:14.597 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:19:14.833 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:19:14.847 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'fresh_6'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 46
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='text2music', instruction='Fill the audio semantic mask based on the given conditions:', reference...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Dreamy psychedelic rock, big crunchy drums with flanger, huge warm synth wall, melancholic melody, deep round b...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Dreamy psychedelic rock, big crunchy drums with flanger, huge warm synth wall, melancholic melody, deep round ...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 102, in service_generate
+    batch = self._prepare_batch(
+            │    └ <function ConditioningBatchMixin._prepare_batch at 0x7f73c4626520>
+            └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_batch.py", line 83, in _prepare_batch
+    self._prepare_target_latents_and_wavs(
+    │    └ <function ConditioningTargetMixin._prepare_target_latents_and_wavs at 0x7f73c4626c00>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_target.py", line 54, in _prepare_target_latents_and_wavs
+    target_wavs = target_wavs.to(self.device)
+                  │           │  │    └ 'cuda'
+                  │           │  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+                  │           └ <method 'to' of 'torch._C.TensorBase' objects>
+                  └ tensor([[[0., 0., 0.,  ..., 0., 0., 0.],
+                             [0., 0., 0.,  ..., 0., 0., 0.]]])
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.58 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.44 GiB is allocated by PyTorch, and 38.51 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+fresh_6 False CUDA out of memory. Tried to allocate 22.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 27.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.58 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.44 GiB is allocated by PyTorch, and 38.51 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 0s
+2027-01-01 14:19:14.851 | INFO     | acestep.inference:generate_music:660 - Skipping LM for task_type='cover' - using DiT directly
+2027-01-01 14:19:14.851 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:19:14.851 | INFO     | acestep.inference:generate_music:834 - [generate_music] cover task: using params.caption='Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental', params.lyrics='[Instrumental]'
+2027-01-01 14:19:14.851 | INFO     | acestep.inference:generate_music:835 - [generate_music] Final inputs: dit_input_caption='Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental', dit_input_lyrics='[Instrumental]'
+2027-01-01 14:19:14.851 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:19:14.852 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:19:14.852 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:19:14.853 | INFO     | acestep.core.generation.handler.generate_music_request:_prepare_reference_and_source_audio:188 - [generate_music] Processing source audio...
+2027-01-01 14:19:15.357 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:19:15.367 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 2508 MB)
+2027-01-01 14:19:15.398 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'tune_1'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 51
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='cover', instruction='Fill the audio semantic mask based on the given conditions:', reference_audi...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analo...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 102, in service_generate
+    batch = self._prepare_batch(
+            │    └ <function ConditioningBatchMixin._prepare_batch at 0x7f73c4626520>
+            └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_batch.py", line 83, in _prepare_batch
+    self._prepare_target_latents_and_wavs(
+    │    └ <function ConditioningTargetMixin._prepare_target_latents_and_wavs at 0x7f73c4626c00>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_target.py", line 56, in _prepare_target_latents_and_wavs
+    with self._load_model_context("vae"):
+         │    └ <function InitServiceOffloadContextMixin._load_model_context at 0x7f73c446fa60>
+         └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+                │    └ <generator object InitServiceOffloadContextMixin._load_model_context at 0x7f7327384490>
+                └ <contextlib._GeneratorContextManager object at 0x7f72a71f7d40>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_offload_context.py", line 45, in _load_model_context
+    self._recursive_to_device(model, self.device, vae_dtype)
+    │    │                    │      │    │       └ torch.bfloat16
+    │    │                    │      │    └ 'cuda'
+    │    │                    │      └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    │    │                    └ AutoencoderOobleck(
+    │    │                        (encoder): OobleckEncoder(
+    │    │                          (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+    │    │                         ...
+    │    └ <function InitServiceMemoryTransferMixin._recursive_to_device at 0x7f73c446f920>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 85, in _recursive_to_device
+    model.to(device=target_device, dtype=dtype)
+    │     │         │                    └ torch.bfloat16
+    │     │         └ device(type='cuda')
+    │     └ <function Module.to at 0x7f73565a1940>
+    └ AutoencoderOobleck(
+        (encoder): OobleckEncoder(
+          (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+         ...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/diffusers/models/modeling_utils.py", line 1451, in to
+    return super().to(*args, **kwargs)
+                       │       └ {'device': device(type='cuda'), 'dtype': torch.bfloat16}
+                       └ ()
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1381, in to
+    return self._apply(convert)
+           │    │      └ <function Module.to.<locals>.convert at 0x7f73c45b4ea0>
+           │    └ <function Module._apply at 0x7f744d5a1f80>
+           └ AutoencoderOobleck(
+               (encoder): OobleckEncoder(
+                 (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+                ...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f73c45b4ea0>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ OobleckEncoder(
+        (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+        (block): ModuleList(
+          (0): Ooblec...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f73c45b4ea0>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ ModuleList(
+        (0): OobleckEncoderBlock(
+          (res_unit1): OobleckResidualUnit(
+            (snake1): Snake1d()
+            (conv1): Conv1d...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f73c45b4ea0>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ OobleckEncoderBlock(
+        (res_unit1): OobleckResidualUnit(
+          (snake1): Snake1d()
+          (conv1): Conv1d(512, 512, kernel_size=(7...
+  [Previous line repeated 2 more times]
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 964, in _apply
+    param_applied = fn(param)
+                    │  └ Parameter containing:
+                    │    tensor([[[ 1.0303e-01, -6.1768e-02,  1.6357e-02,  ...,  2.6489e-02,
+                    │              -2.6611e-02, -3.6377e-02]...
+                    └ <function Module.to.<locals>.convert at 0x7f73c45b4ea0>
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1367, in convert
+    return t.to(
+           │ └ <method 'to' of 'torch._C.TensorBase' objects>
+           └ Parameter containing:
+             tensor([[[ 1.0303e-01, -6.1768e-02,  1.6357e-02,  ...,  2.6489e-02,
+                       -2.6611e-02, -3.6377e-02]...
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.59 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.48 GiB is allocated by PyTorch, and 13.37 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+tune_1 False CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.59 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.48 GiB is allocated by PyTorch, and 13.37 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 1s
+2027-01-01 14:19:15.474 | INFO     | acestep.inference:generate_music:660 - Skipping LM for task_type='cover' - using DiT directly
+2027-01-01 14:19:15.475 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:19:15.475 | INFO     | acestep.inference:generate_music:834 - [generate_music] cover task: using params.caption='Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental', params.lyrics='[Instrumental]'
+2027-01-01 14:19:15.475 | INFO     | acestep.inference:generate_music:835 - [generate_music] Final inputs: dit_input_caption='Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soaring synth lead hook, bittersweet and euphoric, lonely in a neon city, polished modern production, instrumental', dit_input_lyrics='[Instrumental]'
+2027-01-01 14:19:15.475 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:19:15.475 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:19:15.475 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:19:15.477 | INFO     | acestep.core.generation.handler.generate_music_request:_prepare_reference_and_source_audio:188 - [generate_music] Processing source audio...
+2027-01-01 14:19:15.819 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:19:15.829 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 2470 MB)
+2027-01-01 14:19:15.834 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'tune_2'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 52
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='cover', instruction='Fill the audio semantic mask based on the given conditions:', reference_audi...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, soa...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Psychedelic synth pop at night, driving disco drum groove, rubbery bass line, shimmering wide synth chords, so...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 102, in service_generate
+    batch = self._prepare_batch(
+            │    └ <function ConditioningBatchMixin._prepare_batch at 0x7f73c4626520>
+            └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_batch.py", line 83, in _prepare_batch
+    self._prepare_target_latents_and_wavs(
+    │    └ <function ConditioningTargetMixin._prepare_target_latents_and_wavs at 0x7f73c4626c00>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_target.py", line 56, in _prepare_target_latents_and_wavs
+    with self._load_model_context("vae"):
+         │    └ <function InitServiceOffloadContextMixin._load_model_context at 0x7f73c446fa60>
+         └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+                │    └ <generator object InitServiceOffloadContextMixin._load_model_context at 0x7f7327384040>
+                └ <contextlib._GeneratorContextManager object at 0x7f7292b98590>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_offload_context.py", line 45, in _load_model_context
+    self._recursive_to_device(model, self.device, vae_dtype)
+    │    │                    │      │    │       └ torch.bfloat16
+    │    │                    │      │    └ 'cuda'
+    │    │                    │      └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    │    │                    └ AutoencoderOobleck(
+    │    │                        (encoder): OobleckEncoder(
+    │    │                          (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+    │    │                         ...
+    │    └ <function InitServiceMemoryTransferMixin._recursive_to_device at 0x7f73c446f920>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 85, in _recursive_to_device
+    model.to(device=target_device, dtype=dtype)
+    │     │         │                    └ torch.bfloat16
+    │     │         └ device(type='cuda')
+    │     └ <function Module.to at 0x7f73565a1940>
+    └ AutoencoderOobleck(
+        (encoder): OobleckEncoder(
+          (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+         ...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/diffusers/models/modeling_utils.py", line 1451, in to
+    return super().to(*args, **kwargs)
+                       │       └ {'device': device(type='cuda'), 'dtype': torch.bfloat16}
+                       └ ()
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1381, in to
+    return self._apply(convert)
+           │    │      └ <function Module.to.<locals>.convert at 0x7f71cfc0cc20>
+           │    └ <function Module._apply at 0x7f744d5a1f80>
+           └ AutoencoderOobleck(
+               (encoder): OobleckEncoder(
+                 (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+                ...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f71cfc0cc20>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ OobleckEncoder(
+        (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+        (block): ModuleList(
+          (0): Ooblec...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f71cfc0cc20>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ ModuleList(
+        (0): OobleckEncoderBlock(
+          (res_unit1): OobleckResidualUnit(
+            (snake1): Snake1d()
+            (conv1): Conv1d...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f71cfc0cc20>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ OobleckEncoderBlock(
+        (res_unit1): OobleckResidualUnit(
+          (snake1): Snake1d()
+          (conv1): Conv1d(512, 512, kernel_size=(7...
+  [Previous line repeated 2 more times]
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 964, in _apply
+    param_applied = fn(param)
+                    │  └ Parameter containing:
+                    │    tensor([[[ 1.0303e-01, -6.1768e-02,  1.6357e-02,  ...,  2.6489e-02,
+                    │              -2.6611e-02, -3.6377e-02]...
+                    └ <function Module.to.<locals>.convert at 0x7f71cfc0cc20>
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1367, in convert
+    return t.to(
+           │ └ <method 'to' of 'torch._C.TensorBase' objects>
+           └ Parameter containing:
+             tensor([[[ 1.0303e-01, -6.1768e-02,  1.6357e-02,  ...,  2.6489e-02,
+                       -2.6611e-02, -3.6377e-02]...
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.59 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.48 GiB is allocated by PyTorch, and 13.37 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+tune_2 False CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.59 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.48 GiB is allocated by PyTorch, and 13.37 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 0s
+2027-01-01 14:19:15.876 | INFO     | acestep.inference:generate_music:660 - Skipping LM for task_type='cover' - using DiT directly
+2027-01-01 14:19:15.876 | INFO     | acestep.inference:generate_music:662 - [generate_music] LLM usage decision: thinking=False, use_cot_caption=True, use_cot_language=True, use_cot_metas=True, need_lm_for_cot=True, llm_initialized=False, use_lm=False
+2027-01-01 14:19:15.876 | INFO     | acestep.inference:generate_music:834 - [generate_music] cover task: using params.caption='Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental', params.lyrics='[Instrumental]'
+2027-01-01 14:19:15.876 | INFO     | acestep.inference:generate_music:835 - [generate_music] Final inputs: dit_input_caption='Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog synths, phaser guitar, dreamy, hypnotic groove, warm, crisp modern production, instrumental', dit_input_lyrics='[Instrumental]'
+2027-01-01 14:19:15.876 | INFO     | acestep.core.generation.handler.generate_music:generate_music:313 - [generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).
+2027-01-01 14:19:15.876 | INFO     | acestep.core.generation.handler.generate_music:generate_music:329 - [generate_music] Starting generation...
+2027-01-01 14:19:15.876 | INFO     | acestep.core.generation.handler.generate_music:generate_music:332 - [generate_music] Preparing inputs...
+2027-01-01 14:19:15.878 | INFO     | acestep.core.generation.handler.generate_music_request:_prepare_reference_and_source_audio:188 - [generate_music] Processing source audio...
+2027-01-01 14:19:16.212 | DEBUG    | acestep.core.generation.handler.generate_music:_vram_preflight_check:133 - [generate_music] VRAM pre-flight: skipping check (offload_to_cpu=True, models loaded one-at-a-time)
+2027-01-01 14:19:16.227 | INFO     | acestep.core.generation.handler.init_service_offload_context:_load_model_context:41 - [_load_model_context] Loading vae to cuda (RSS: 2436 MB)
+2027-01-01 14:19:16.233 | ERROR    | acestep.core.generation.handler.generate_music:generate_music:522 - [generate_music] Generation failed
+Traceback (most recent call last):
+
+  File "/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/local_psych.py", line 37, in <module>
+    r = generate_music(h, None, p, GenerationConfig(batch_size=1, use_random_seed=False, seeds=[seed], audio_format="wav"), save_dir=f"{OUT}/raw_{name}")
+        │              │        │  │                                                            │                                       │         └ 'tune_3'
+        │              │        │  │                                                            │                                       └ '/home/h3r0-k1ll3r/Downloads/tower-game-gamedesigner/audio/floors/floor_01/hooks/round3/clips'
+        │              │        │  │                                                            └ 53
+        │              │        │  └ <class 'acestep.inference.GenerationConfig'>
+        │              │        └ GenerationParams(task_type='cover', instruction='Fill the audio semantic mask based on the given conditions:', reference_audi...
+        │              └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+        └ <function generate_music at 0x7f73715637e0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/inference.py", line 916, in generate_music
+    result = dit_handler.generate_music(**filtered_generate_kwargs)
+             │           │                └ {'captions': 'Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analog...
+             │           └ <function GenerateMusicMixin.generate_music at 0x7f73c4627e20>
+             └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+> File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music.py", line 424, in generate_music
+    service_run = self._run_generate_music_service_with_progress(
+                  │    └ <function GenerateMusicExecuteMixin._run_generate_music_service_with_progress at 0x7f73c446c220>
+                  └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 160, in _run_generate_music_service_with_progress
+    raise _error["exc"]
+          └ {'exc': OutOfMemoryError('CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/generate_music_execute.py", line 79, in _service_target
+    _result["outputs"] = self.service_generate(
+    │                    │    └ <function ServiceGenerateMixin.service_generate at 0x7f7371543060>
+    │                    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    └ {}
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {'captions': ['Modern psychedelic pop, tight dry punchy compressed drums, fat melodic fuzz bass up front, lush swirling analo...
+           │     └ (<acestep.handler.AceStepHandler object at 0x7f7371d42150>,)
+           └ <function ServiceGenerateMixin.service_generate at 0x7f7371542fc0>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/service_generate.py", line 102, in service_generate
+    batch = self._prepare_batch(
+            │    └ <function ConditioningBatchMixin._prepare_batch at 0x7f73c4626520>
+            └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_batch.py", line 83, in _prepare_batch
+    self._prepare_target_latents_and_wavs(
+    │    └ <function ConditioningTargetMixin._prepare_target_latents_and_wavs at 0x7f73c4626c00>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/conditioning_target.py", line 56, in _prepare_target_latents_and_wavs
+    with self._load_model_context("vae"):
+         │    └ <function InitServiceOffloadContextMixin._load_model_context at 0x7f73c446fa60>
+         └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+                │    └ <generator object InitServiceOffloadContextMixin._load_model_context at 0x7f7327384490>
+                └ <contextlib._GeneratorContextManager object at 0x7f7327363320>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_offload_context.py", line 45, in _load_model_context
+    self._recursive_to_device(model, self.device, vae_dtype)
+    │    │                    │      │    │       └ torch.bfloat16
+    │    │                    │      │    └ 'cuda'
+    │    │                    │      └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+    │    │                    └ AutoencoderOobleck(
+    │    │                        (encoder): OobleckEncoder(
+    │    │                          (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+    │    │                         ...
+    │    └ <function InitServiceMemoryTransferMixin._recursive_to_device at 0x7f73c446f920>
+    └ <acestep.handler.AceStepHandler object at 0x7f7371d42150>
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/acestep/core/generation/handler/init_service_memory_transfer.py", line 85, in _recursive_to_device
+    model.to(device=target_device, dtype=dtype)
+    │     │         │                    └ torch.bfloat16
+    │     │         └ device(type='cuda')
+    │     └ <function Module.to at 0x7f73565a1940>
+    └ AutoencoderOobleck(
+        (encoder): OobleckEncoder(
+          (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+         ...
+
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/diffusers/models/modeling_utils.py", line 1451, in to
+    return super().to(*args, **kwargs)
+                       │       └ {'device': device(type='cuda'), 'dtype': torch.bfloat16}
+                       └ ()
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1381, in to
+    return self._apply(convert)
+           │    │      └ <function Module.to.<locals>.convert at 0x7f71cfc0c7c0>
+           │    └ <function Module._apply at 0x7f744d5a1f80>
+           └ AutoencoderOobleck(
+               (encoder): OobleckEncoder(
+                 (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+                ...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f71cfc0c7c0>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ OobleckEncoder(
+        (conv1): Conv1d(2, 128, kernel_size=(7,), stride=(1,), padding=(3,))
+        (block): ModuleList(
+          (0): Ooblec...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f71cfc0c7c0>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ ModuleList(
+        (0): OobleckEncoderBlock(
+          (res_unit1): OobleckResidualUnit(
+            (snake1): Snake1d()
+            (conv1): Conv1d...
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    │      │      └ <function Module.to.<locals>.convert at 0x7f71cfc0c7c0>
+    │      └ <function Module._apply at 0x7f744d5a1f80>
+    └ OobleckEncoderBlock(
+        (res_unit1): OobleckResidualUnit(
+          (snake1): Snake1d()
+          (conv1): Conv1d(512, 512, kernel_size=(7...
+  [Previous line repeated 2 more times]
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 964, in _apply
+    param_applied = fn(param)
+                    │  └ Parameter containing:
+                    │    tensor([[[ 1.0303e-01, -6.1768e-02,  1.6357e-02,  ...,  2.6489e-02,
+                    │              -2.6611e-02, -3.6377e-02]...
+                    └ <function Module.to.<locals>.convert at 0x7f71cfc0c7c0>
+  File "/home/h3r0-k1ll3r/ai-music/ACE-Step-1.5/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1367, in convert
+    return t.to(
+           │ └ <method 'to' of 'torch._C.TensorBase' objects>
+           └ Parameter containing:
+             tensor([[[ 1.0303e-01, -6.1768e-02,  1.6357e-02,  ...,  2.6489e-02,
+                       -2.6611e-02, -3.6377e-02]...
+
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.59 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.48 GiB is allocated by PyTorch, and 13.37 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+tune_3 False CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 3.70 GiB of which 21.38 MiB is free. Process 1739 has 315.72 MiB memory in use. Process 3202 has 73.68 MiB memory in use. Including non-PyTorch memory, this process has 2.59 GiB memory in use. Process 75534 has 679.04 MiB memory in use. Of the allocated memory 2.48 GiB is allocated by PyTorch, and 13.37 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables) 0s
