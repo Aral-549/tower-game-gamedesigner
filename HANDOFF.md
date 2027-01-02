@@ -50,11 +50,34 @@ Play it at once: `godot --path . -- --fight --save=test_fight` from `prototype/s
 - Golden tests: `tests/golden/catch_return_v1.gd`, `controls_v1.gd`.
 - Look at frames one by one before saying a move feels right; that is how the worst faults were found.
 
-Open:
-1. The user has not yet said how the newest version (more patterns, clean blocks) feels. Ask first.
-2. The fight sounds were never judged by ear.
-3. Cases 15 to 17 of `fight_patterns_v1` (weapons meet) are checked by eye only.
-4. Next villain: the Repo Unit with its clamp, then the Eldest who learns the player's habits. Contract first. The arm keeps what it catches; each villain has one blow that can be caught.
+Still open about the fight: cases 15 to 17 of `fight_patterns_v1` (weapons meet) are checked by eye only, and the sounds were never judged by ear.
+
+## What was planned next, in this order
+Each new part needs a contract and the user's yes before code. Nothing below is built.
+
+1. **Attacking first must feel worth it.** The user's last logged fight (2027-01-02, lost after 23 s): 35 swings, 25 on his guard, 7 knocked back,
+   none on his body; 4 guards, 1 deflect. His balance does drop, but the player does not notice. Ideas to offer the user:
+   - his guard gives way sooner, or a dash, kick or uppercut opens it for a moment;
+   - the loss of balance is much clearer on his body: guard sinks, feet slide, blade shakes, the sound of each block gets duller;
+   - he leaves a readable gap after his strings, so that waiting a moment pays.
+   Ask first how the newest version felt. One-button play must still lose (`duel_sim.gd`).
+2. **Sound of the fight** by ear with the user: deflects that climb, frost, catch, finishing blow. Needs a machine with speakers.
+3. **Repo Unit** with the power *Clamp*. Body and place in the story: `city_villains_v1`. Plan: its grip closes on the arm; caught in time, the arm keeps the clamp
+   and can hold a villain in place for a moment.
+4. **Meter**, the small flying one, with the power *Mark*: its light marks him, caught it marks the villain instead.
+5. **The Eldest**, mini boss with the long coat hook, power *Hook*. Learns the player's habits: too many early guards bring late cuts, too much
+   stepping back brings thrusts. At the end kneels; the player presses the attack or walks away, and the Eldest remembers.
+6. **The Matron**, power *Ward*. Her fight is separate for now (`prototype/fight_godot`) and has to move to the new fight system.
+7. **Keep:** after a boss the arm keeps one caught power for good, and each floor's upgrade costs him a memory (story notebook).
+8. **Bigger exaggeration** for elves, dragons and the like on later floors. Not on Floor 1.
+9. Then the story again: Floor 1 main line (`floor1_main_v1`), the two taps in the whole game, paintings for "Still here".
+
+The idea behind all powers: the arm catches a villain's own blow, gives it back once, and only bosses leave something behind. No auras, no shouting.
+
+Questions only the user can answer: is the order of chapters in `floor1_main_v1` right; who is the Matron; what does the mentor say at the door.
+
+Older bugs still open in `BUGLOG.md`: the separate Matron fight (five entries), people and hero skating, empty streets after the barriers, flight rings of another
+lane, stripes in the see-through roof, lines across painted streets, dotted walls from the air, white blobs on long flames, rare hang after quitting.
 
 ## The first scene, "Still here"
 Grey rough version on purpose: `living/still.gd`, `contracts/still_here_v1.md`. Her line at the door is not decided.
