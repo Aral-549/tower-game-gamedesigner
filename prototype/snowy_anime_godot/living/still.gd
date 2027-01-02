@@ -180,7 +180,7 @@ func _process(dt: float) -> void:
 			pos = SPOT
 			if reach < 0.0 and bt > 2.0 and want_e:
 				reach = 0.0
-				key_used = "E"
+				key_used = "use"
 			if reach >= 0.0:
 				reach += dt
 			if reach > 0.8 or (reach < 0.0 and bt > 8.0):
@@ -260,7 +260,7 @@ func _tap() -> void:
 	tap_n = 0
 	tap_near = b == TAP and pos.distance_to(HER) < REACH
 	if b != WALK and b != CREEP:
-		key_used = "T"
+		key_used = "tap"
 	want_e = tap_near and clock - e_at < 0.15
 
 func _act(k: String) -> void:
@@ -271,36 +271,38 @@ func _act(k: String) -> void:
 		key_used = k
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	if not on or over or g.menu.busy or g.menu.open or not ev.is_pressed() or ev.is_echo():
+	_key(ev)
+
+func _unhandled_input(ev: InputEvent) -> void:      # mouse and controller
+	if not ev is InputEventKey:
+		_key(ev)
+
+func _key(ev: InputEvent) -> void:
+	if not on or over or g.menu.busy or g.menu.open or ev.is_echo():
 		return
-	get_viewport().set_input_as_handled()
-	var k: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
-	match k:
-		KEY_ESCAPE:
-			g.menu.pause()
-			return
-		KEY_F:
-			g.menu.toggle_full()
-			return
-		KEY_M:
-			g.sound.toggle()
-			return
-	if b == NAME and bt > 0.5:
-		key_used = OS.get_keycode_string(k)
+	if g.keys.menu_key(ev):
+		get_viewport().set_input_as_handled()
+		g.menu.pause()
+	elif b == NAME and bt > 0.5 and (ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventJoypadButton) and ev.is_pressed():
+		key_used = "any"
 		bt = maxf(bt, 3.8)
-	elif k == KEY_T:
+	elif g.keys.hit(ev, "tap"):
 		if b in [WALK, CREEP, TAP]:
 			_tap()
 		elif b == YEARS and moment > 0 and did < 0.0 and mt > 2.4:
-			_act("T")
+			_act("tap")
 		elif b == GOODBYE and bt > _asked():
 			_tap()
-	elif k == KEY_E:
+	elif g.keys.hit(ev, "use"):
 		e_at = clock
 		if b == QUIET or (b == TAP and tap_near and tap_t < TAP_LONG):
 			want_e = true
 		elif b == YEARS and moment == 0 and did < 0.0 and mt > 2.4:
-			_act("E")
+			_act("use")
+	elif g.keys.plain(ev, KEY_F):
+		g.menu.toggle_full()
+	elif g.keys.plain(ev, KEY_M):
+		g.sound.toggle()
 
 # ================================================================= walking in the snow
 func _walk(dt: float) -> void:
@@ -309,10 +311,7 @@ func _walk(dt: float) -> void:
 		if tap_near:
 			pos = pos.lerp(SPOT, 1.0 - exp(-dt * 11.0))
 		return
-	var to := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_down", "ui_up"))
-	for k in [[KEY_A, Vector2.LEFT], [KEY_D, Vector2.RIGHT], [KEY_W, Vector2.DOWN], [KEY_S, Vector2.UP]]:
-		if Input.is_physical_key_pressed(k[0]):
-			to += k[1]
+	var to: Vector2 = g.keys.move() * Vector2(1, -1)
 	to = to.limit_length(1.0)
 	moved = moved or to != Vector2.ZERO
 	var near := smoothstep(CREEP_AT + 2.0, CREEP_AT - 3.0, pos.distance_to(HER))
