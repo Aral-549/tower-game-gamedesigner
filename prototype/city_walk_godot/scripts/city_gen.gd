@@ -125,6 +125,13 @@ var _win := {}                         # node id -> {node, xf: [], cd: []}
 var _prev_paint := Vector2(-1, -1)
 var _zone_now: int = Z.PINK_NEON
 var _unit_box := BoxMesh.new()
+# v4 object bundles (contracts/object_bundle.md): world/objects/index.csv rows by
+# build index, and one texture layer per painted street face.
+const OBJ_DIR := "res://world/objects/"
+const FACE_PX := 512
+var objects := {}                      # build index (int) -> row Dictionary
+var face_arr: Texture2DArray
+var _face_layer := {}                  # "b_004/z" -> layer
 var _unit_cyl := CylinderMesh.new()
 
 
@@ -135,6 +142,7 @@ func build() -> void:
 	_unit_cyl.bottom_radius = 0.5
 	_unit_cyl.height = 1.0
 	_unit_cyl.radial_segments = 12
+	_load_objects()
 	_make_materials()
 	_body = StaticBody3D.new()
 	_body.name = "Collision"
@@ -240,7 +248,81 @@ func _toon(c: Color, grime := 0.35, mat_type := 1.0, fade := false) -> ShaderMat
 	m.set_shader_parameter("small_fade", fade)
 	if facade_tex:
 		m.set_shader_parameter("facade_tex", facade_tex)
+	if face_arr:
+		m.set_shader_parameter("face_tex", face_arr)
 	return m
+
+
+func _load_objects() -> void:
+	var f := FileAccess.open(OBJ_DIR + "index.csv", FileAccess.READ)
+	if f == null:
+		push_warning("objects: no " + OBJ_DIR + "index.csv, flat 3D colors used")
+		return
+	var head := f.get_csv_line()
+	var imgs: Array[Image] = []
+	var missing := {}
+	var defaults := {"collider": "box", "cutaway": "yes", "paint_z": "no", "paint_x": "no",
+		"lit_windows_night": "0.35", "lit_windows_dusk": "0.2", "neon_broken": "0.25", "neon_saved": "1.0",
+		"rain_sheen": "0.5", "build_index": ""}
+	var n := 1
+	while not f.eof_reached():
+		var line := f.get_csv_line()
+		n += 1
+		if line.size() == 1 and line[0].strip_edges() == "":
+			continue
+		if line.size() != head.size():
+			push_warning("objects: index.csv line %d has %d cells, header has %d; skipped" % [n, line.size(), head.size()])
+			continue
+		var row := defaults.duplicate()
+		for k in head.size():
+			row[head[k]] = line[k].strip_edges().to_lower() if head[k] in ["collider", "cutaway", "paint_z", "paint_x"] else line[k]
+		if row["build_index"] == "":
+			continue
+		if objects.has(int(row["build_index"])):
+			push_warning("objects: build_index %s used twice (%s and %s); last one kept" % [row["build_index"], objects[int(row["build_index"])]["id"], row["id"]])
+		objects[int(row["build_index"])] = row
+		for face in ["z", "x"]:
+			if row["paint_" + face] != "yes":
+				continue
+			var path: String = OBJ_DIR + row["id"] + "/views/front_" + face + ".png"
+			var img: Image = null
+			if FileAccess.file_exists(path):
+				img = Image.load_from_file(ProjectSettings.globalize_path(path))
+			if img == null or img.is_empty():
+				missing[row["id"]] = missing.get(row["id"], "") + face
+				continue
+			img.convert(Image.FORMAT_RGB8)
+			img.resize(FACE_PX, FACE_PX, Image.INTERPOLATE_LANCZOS)
+			img.generate_mipmaps()
+			_face_layer[row["id"] + "/" + face] = imgs.size()
+			imgs.append(img)
+	for id in missing:
+		push_warning("objects: %s has no painted face %s, flat 3D colors used" % [id, missing[id]])
+	if imgs.size() > 0:
+		face_arr = Texture2DArray.new()
+		face_arr.create_from_images(imgs)
+	print("objects: %d rows, %d painted faces" % [objects.size(), imgs.size()])
+
+
+func _obj(idx: int) -> Dictionary:
+	return objects.get(idx, {})
+
+
+func _obj_collide(idx: int) -> bool:
+	return _obj(idx).get("collider", "box") != "none"
+
+
+func _obj_paint(p: Dictionary, idx: int, x0: float, z0: float, w: float, d: float, h: float) -> void:
+	# Bundle data for _paint: which face layers, where the faces are, light and cut rules.
+	var o := _obj(idx)
+	if o.is_empty():
+		return
+	var lz: float = _face_layer.get(o["id"] + "/z", -1)
+	var lx: float = _face_layer.get(o["id"] + "/x", -1)
+	p["face"] = Vector4(lz, lx, h + 0.6, 0.92 if (lz >= 0 or lx >= 0) else 0.0)
+	p["frect"] = Vector4(x0, z0, w, d)
+	p["light"] = Vector4(float(o["lit_windows_night"]), float(o["lit_windows_dusk"]), float(o["neon_broken"]), float(o["neon_saved"]))
+	p["flags"] = Vector4(1.0 if o["cutaway"] == "yes" else 0.0, float(o["rain_sheen"]), 0.0, 0.0)
 
 
 func _neon_mat(c: Color, energy := 2.6) -> ShaderMaterial:
@@ -364,6 +446,11 @@ func _paint(mi: MeshInstance3D, size: Vector3, p: Dictionary, stage := false) ->
 	mi.set_instance_shader_parameter("i_color", Vector4(l.r, l.g, l.b, p["mat"]))
 	mi.set_instance_shader_parameter("i_stroke", Vector4(p["angle"], p["scale"], p["grime"], p["streaks"]))
 	mi.set_instance_shader_parameter("i_size", Vector4(size.x * 0.5, size.y * 0.5, size.z * 0.5, -floor_height if stage else floor_height))
+	if p.has("face"):
+		mi.set_instance_shader_parameter("i_face", p["face"])
+		mi.set_instance_shader_parameter("i_frect", p["frect"])
+		mi.set_instance_shader_parameter("i_light", p["light"])
+		mi.set_instance_shader_parameter("i_flags", p["flags"])
 	if facade_tex:
 		mi.set_instance_shader_parameter("i_sheet", Vector4(p.get("sheet", -1.0), p.get("sheet_amt", 0.78), p.get("sheet_tile", 9.0), p.get("roof", 6.0)))
 
@@ -567,7 +654,9 @@ func _stage_building(cx: float, cz: float, w: float, d: float) -> void:
 	stats["stage"] += 1
 	var p := _new_paint()
 	var h := rng.randf_range(3.4, 4.4)
-	var b := _box(Vector3(w, h, d), Vector3(cx, h * 0.5, cz), _wall_mat, true)
+	var oi := buildings.size()
+	_obj_paint(p, oi, cx - w * 0.5, cz - d * 0.5, w, d, h)
+	var b := _box(Vector3(w, h, d), Vector3(cx, h * 0.5, cz), _wall_mat, _obj_collide(oi))
 	_paint(b, Vector3(w, h, d), p, true)
 	# Broken wall stubs along the cut edge (stage-set teeth).
 	for k in rng.randi_range(2, 5):
@@ -625,7 +714,9 @@ func _building(cx: float, cz: float, w: float, d: float, floors: int, place := "
 		low = rng.randi_range(1, floors - 1)
 	var h_total := ground_height + (floors - 1) * floor_height + 0.6
 	var h1 := ground_height + (low - 1) * floor_height + (0.6 if low == floors else 0.0)
-	var b := _box(Vector3(w, h1, d), Vector3(cx, h1 * 0.5, cz), _wall_mat, true)
+	var oi := buildings.size()
+	_obj_paint(p, oi, cx - w * 0.5, cz - d * 0.5, w, d, h_total)
+	var b := _box(Vector3(w, h1, d), Vector3(cx, h1 * 0.5, cz), _wall_mat, _obj_collide(oi))
 	_paint(b, Vector3(w, h1, d), p)
 	buildings.append({"rect": Rect2(cx - w * 0.5, cz - d * 0.5, w, d), "h": h_total, "place": place, "stage": false})
 	for nx in [true, false]:
@@ -643,7 +734,7 @@ func _building(cx: float, cz: float, w: float, d: float, floors: int, place := "
 		var h2 := h_total - h1
 		var p2 := p.duplicate()
 		p2["color"] = (p["color"] as Color).lightened(0.05)
-		var b2 := _box(Vector3(tw, h2, td), Vector3(top_c.x, h1 + h2 * 0.5, top_c.z), _wall_mat, true)
+		var b2 := _box(Vector3(tw, h2, td), Vector3(top_c.x, h1 + h2 * 0.5, top_c.z), _wall_mat, _obj_collide(oi))
 		_paint(b2, Vector3(tw, h2, td), p2)
 		_cornice(cx, cz, w, d, h1, 0.25)
 		# Terrace railing + clutter on the setback.
@@ -1029,7 +1120,9 @@ func _places(c: Vector3) -> void:
 	var p := _new_paint()
 	p["mat"] = 2.0
 	p["color"] = Color("#43272b")
-	var nb := _box(Vector3(6.0, 3.6, 5.6), Vector3(ncx, 1.8, ncz), _wall_mat, true)
+	var oi := buildings.size()
+	_obj_paint(p, oi, ncx - 3.0, ncz - 2.8, 6.0, 5.6, 3.6)
+	var nb := _box(Vector3(6.0, 3.6, 5.6), Vector3(ncx, 1.8, ncz), _wall_mat, _obj_collide(oi))
 	_paint(nb, Vector3(6.0, 3.6, 5.6), p)
 	buildings.append({"rect": Rect2(ncx - 3.0, ncz - 2.8, 6.0, 5.6), "h": 3.6, "place": "noodle", "stage": false})
 	_ground_floor(ncx, ncz, 6.0, 5.6, true, p, {"nx": true, "u": 0.0}, 3.6)

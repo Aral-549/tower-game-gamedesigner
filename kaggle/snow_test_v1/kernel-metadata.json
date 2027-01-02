@@ -1,0 +1,16 @@
+{
+  "id": "sreebhatia/snowy-snow-test-v1",
+  "title": "snowy-snow-test-v1",
+  "code_file": "snowy_snow_test_v1.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sreebhatia/snowy-city-tiles-v1",
+    "sreebhatia/snowy-iso-ref-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "sreebhatia/snowy-rust-paint-v1",
+  "title": "snowy-rust-paint-v1",
+  "code_file": "snowy_rust_paint_v1.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sreebhatia/snowy-city-tiles-x2-v1",
+    "sreebhatia/snowy-iso-ref-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

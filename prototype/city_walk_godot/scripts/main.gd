@@ -62,6 +62,13 @@ var _frames := 0
 const SIDE_VIEW_SCENE := "res://sideview/main.tscn"
 const SIDE_SIZE := 13.0               # m of view height in the side view
 const SIDE_BACK := 4.8                # camera stands this far into the street, near side
+const SIDE_FOV := 36.0                # v4: perspective, so the street has depth
+const SIDE_DIST := 21.0               # m from the camera to the aim point
+const SIDE_YAW := 17.0                # deg, turned so side walls show
+const SIDE_PITCH := -7.0
+const SIDE_CLIP := 2.6                # m past the street centre that stays visible
+const SIDE_LAMP_STEP := 7.0
+var _side_lamps: Array[OmniLight3D] = []
 var side_cam: Camera3D
 var side_on := false
 var _side_along_x := true
@@ -129,11 +136,20 @@ func _ready() -> void:
 
 	side_cam = Camera3D.new()
 	side_cam.name = "SideCamera"
-	side_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	side_cam.size = SIDE_SIZE
+	side_cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	side_cam.fov = SIDE_FOV
 	side_cam.near = 0.3
 	side_cam.far = 160.0
 	add_child(side_cam)
+	for i in 5:
+		var lamp := OmniLight3D.new()
+		lamp.name = "SideLamp_%d" % i
+		lamp.omni_range = 8.0
+		lamp.omni_attenuation = 1.2
+		lamp.light_energy = 1.5
+		lamp.visible = false
+		add_child(lamp)
+		_side_lamps.append(lamp)
 
 	_setup_zones()
 	_setup_layers()
@@ -457,6 +473,8 @@ func _apply() -> void:
 		var alive := 1.0 if _hash(float(l.get_meta("seed")) * 3.3 + 1.0) < alive_ratio else 0.0
 		l.light_energy = float(l.get_meta("base")) * neon * alive
 
+	if side_on:
+		env.ambient_light_energy *= 2.2
 	post_mat.set_shader_parameter("dusk", dusk_v * 0.6)
 	post_mat.set_shader_parameter("black_out", blk)
 	rain_mat.set_shader_parameter("amount", 0.0 if inside != "" else RAIN_AMOUNT[rain_mode])
@@ -751,6 +769,10 @@ func _set_side(on: bool) -> void:
 		# side view; it blends back in only in iso view inside a tall zone.
 		see_v = 0.0
 		_apply()
+	if not on:
+		RenderingServer.global_shader_parameter_set("side_clip", Vector4.ZERO)
+		for lamp in _side_lamps:
+			lamp.visible = false
 	if _side_scene:
 		_side_scene.queue_free()
 		_side_scene = null
@@ -768,8 +790,8 @@ func _set_side(on: bool) -> void:
 		var st := _street_at(player.global_position)
 		_side_along_x = st[0]
 		_side_s = st[1]
-		var pitch := deg_to_rad(-14.0)
-		side_cam.basis = Basis.from_euler(Vector3(pitch, 0.0 if _side_along_x else PI * 0.5, 0.0))
+		var yaw := deg_to_rad(SIDE_YAW) + (0.0 if _side_along_x else PI * 0.5)
+		side_cam.basis = Basis.from_euler(Vector3(deg_to_rad(SIDE_PITCH), yaw, 0.0))
 		_update_side_cam(true)
 		side_cam.current = true
 		player.cam_basis = side_cam.global_transform.basis
@@ -780,12 +802,20 @@ func _set_side(on: bool) -> void:
 
 func _update_side_cam(instant := false) -> void:
 	var p := player.global_position
-	var want: Vector3
-	if _side_along_x:
-		want = Vector3(p.x, SIDE_SIZE * 0.5 - 0.4, maxf(_side_s + SIDE_BACK, p.z + 3.0))
-	else:
-		want = Vector3(maxf(_side_s + SIDE_BACK, p.x + 3.0), SIDE_SIZE * 0.5 - 0.4, p.z)
+	var aim := Vector3(p.x, 3.6, _side_s - 1.5) if _side_along_x else Vector3(_side_s - 1.5, 3.6, p.z)
+	var want := aim + side_cam.basis.z * SIDE_DIST
 	side_cam.position = want if instant else side_cam.position.lerp(want, 1.0 - exp(-5.0 * get_process_delta_time()))
+	var axis := Vector2(0, 1) if _side_along_x else Vector2(1, 0)
+	RenderingServer.global_shader_parameter_set("side_clip", Vector4(axis.x, axis.y, _side_s + SIDE_CLIP, 1.0))
+	# Street lamps sit on a fixed world grid and are reused as the player walks.
+	var first := int(round((p.x if _side_along_x else p.z) / SIDE_LAMP_STEP)) - 2
+	for n in _side_lamps.size():
+		var idx := first + n
+		var s := idx * SIDE_LAMP_STEP
+		var lamp := _side_lamps[n]
+		lamp.position = Vector3(s, 2.8, _side_s - 0.8) if _side_along_x else Vector3(_side_s - 0.8, 2.8, s)
+		lamp.light_color = [Color("#FF2E9A"), Color("#2EE6F0"), Color("#FFB45C")][posmod(idx, 3)]
+		lamp.visible = true
 
 
 func _process(delta: float) -> void:

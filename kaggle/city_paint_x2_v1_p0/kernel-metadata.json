@@ -1,0 +1,16 @@
+{
+  "id": "sreebhatia/snowy-city-paint-x2-v1-p0",
+  "title": "snowy-city-paint-x2-v1-p0",
+  "code_file": "snowy_city_paint_x2_v1_p0.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sreebhatia/snowy-city-tiles-x2-v1",
+    "sreebhatia/snowy-iso-ref-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

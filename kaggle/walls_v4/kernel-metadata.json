@@ -1,0 +1,13 @@
+{
+  "id": "sreebhatia/city-walls-v4",
+  "title": "city-walls-v4",
+  "code_file": "city_walls_v4.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

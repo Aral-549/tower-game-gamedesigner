@@ -1,0 +1,16 @@
+{
+  "id": "sreebhatia/snowy-style-sets-v1",
+  "title": "snowy-style-sets-v1",
+  "code_file": "snowy_style_sets_v1.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "sreebhatia/snowy-src-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

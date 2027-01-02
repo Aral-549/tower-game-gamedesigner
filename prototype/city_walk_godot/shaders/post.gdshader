@@ -13,6 +13,7 @@ uniform float vignette = 0.38;
 uniform float dusk = 0.0;
 uniform float paint = 0.23;          // Kuwahara mix (v3b: a third of before, shapes stay crisp)
 uniform int radius = 2;
+uniform float ink = 0.7;             // v4: dark ink lines on edges, like the refs
 uniform float black_out = 0.0;       // 1 = inside a small room (outside pure black)
 uniform vec4 focus_rect = vec4(0.0, 0.0, 1.0, 1.0);   // room on screen (uv min, max)
 uniform float focus_amt = 0.0;                         // 0 street .. 1 inside
@@ -65,6 +66,14 @@ void fragment() {
 	float src_l = max(src.r, max(src.g, src.b));
 	float paint_m = paint * (1.0 - smoothstep(0.32, 0.6, src_l));
 	vec3 c = paint_m > 0.001 ? mix(src, kuwahara(SCREEN_UV, SCREEN_PIXEL_SIZE), paint_m) : src;
+	if (ink > 0.0) {
+		vec3 w = vec3(0.299, 0.587, 0.114);
+		vec2 px = SCREEN_PIXEL_SIZE * 1.3;
+		float gx = dot(texture(screen_tex, SCREEN_UV + vec2(px.x, 0.0)).rgb - texture(screen_tex, SCREEN_UV - vec2(px.x, 0.0)).rgb, w);
+		float gy = dot(texture(screen_tex, SCREEN_UV + vec2(0.0, px.y)).rgb - texture(screen_tex, SCREEN_UV - vec2(0.0, px.y)).rgb, w);
+		float e = smoothstep(0.035, 0.14, length(vec2(gx, gy))) * (1.0 - smoothstep(0.4, 0.7, src_l));
+		c = mix(c, vec3(0.02, 0.025, 0.07), e * ink);
+	}
 	if (focus_amt > 0.0) {
 		// Soft blur of the world outside the room (mip blur, cheap).
 		vec2 o = max(focus_rect.xy - SCREEN_UV, SCREEN_UV - focus_rect.zw);

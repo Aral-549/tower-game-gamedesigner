@@ -1,0 +1,16 @@
+{
+  "id": "sreebhatia/snowy-city-paint-v3",
+  "title": "snowy-city-paint-v3",
+  "code_file": "snowy_city_paint_v3.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sreebhatia/snowy-city-tiles-v1",
+    "sreebhatia/snowy-iso-ref-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

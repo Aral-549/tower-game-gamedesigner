@@ -1,0 +1,15 @@
+{
+  "id": "sreebhatia/snowy-window-views-v1",
+  "title": "snowy-window-views-v1",
+  "code_file": "snowy_window_views_v1.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sreebhatia/snowy-rooms-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

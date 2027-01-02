@@ -29,6 +29,14 @@ instance uniform vec4 i_color = vec4(0.0);   // rgb base, a = material (0 = use 
 instance uniform vec4 i_stroke = vec4(0.0);  // angle (rad), size mult, grime, streaks
 instance uniform vec4 i_size = vec4(0.0);    // half size xyz, w = floor height (< 0: stage-set cut top)
 instance uniform vec4 i_sheet = vec4(-1.0, 0.0, 9.0, 0.0);  // v3: facade cell (-1 none), amount, tile m, roof cell
+// v4 object bundle (world/objects/<id>): own painted street faces + rules.
+instance uniform vec4 i_face = vec4(-1.0, -1.0, 1.0, 0.0);   // layer +Z face, layer +X face, height m, amount
+instance uniform vec4 i_frect = vec4(0.0, 0.0, 1.0, 1.0);    // building x0, z0, width, depth
+instance uniform vec4 i_light = vec4(0.35, 0.2, 0.25, 1.0);  // lit windows night, dusk, neon broken, neon saved
+instance uniform vec4 i_flags = vec4(1.0, 0.5, 0.0, 0.0);    // cutaway allowed, rain sheen
+uniform sampler2DArray face_tex : source_color, filter_linear_mipmap, repeat_disable;
+global uniform float neon_level;
+global uniform float rain_amount;
 
 // v3: painted facade atlas (3 x 3 cells, SDXL img2img from the approved refs,
 // seamless). Cells: 0 market, 1 stacks, 2 shack, 3 brick, 4 tower, 5 alley,
@@ -76,10 +84,11 @@ float line(float v, float w) {
 
 void fragment() {
 	float rim_cut = 0.0;
-	if (see_through && view_cut(VERTEX, wpos, rim_cut)) {
+	bool can_cut = i_flags.x > 0.5;
+	if (see_through && can_cut && view_cut(VERTEX, wpos, rim_cut)) {
 		discard;
 	}
-	if (focus_cut(wpos) || (small_fade && small_cut(VERTEX, wpos, FRAGCOORD.xy))) {
+	if (focus_cut(wpos) || (small_fade && can_cut && small_cut(VERTEX, wpos, FRAGCOORD.xy))) {
 		discard;
 	}
 	bool painted = i_color.a > 0.0;
@@ -154,6 +163,26 @@ void fragment() {
 		sheet_emit = fac * (facade_base + smoothstep(0.22, 0.7, fl) * facade_glow) * i_sheet.y;
 	}
 
+	// v4: this building's own painting on its street faces (painted over a
+	// Godot render of the same faces, so windows and signs line up).
+	if (painted && i_face.w > 0.0 && !top) {
+		bool fx = an.x > an.z;
+		float layer = fx ? i_face.y : i_face.x;
+		// Only the street faces (+X, +Z) carry the painting; back walls keep the procedural paint.
+		bool street_face = fx ? wnrm.x > 0.0 : wnrm.z > 0.0;
+		if (layer >= 0.0 && street_face) {
+			float uu = fx ? (i_frect.y + i_frect.w - wpos.z) / i_frect.w : (wpos.x - i_frect.x) / i_frect.z;
+			vec2 fuv = clamp(vec2(uu, 1.0 - wpos.y / i_face.z), 0.0, 1.0);
+			vec3 fac = texture(face_tex, vec3(fuv, layer)).rgb;
+			float fl = max(fac.r, max(fac.g, fac.b));
+			float dusk = clamp((1.0 - neon_level) / 0.45, 0.0, 1.0);
+			float lit = mix(i_light.x, i_light.y, dusk) / 0.35;
+			float neon = mix(i_light.z, i_light.w, mood);
+			col = mix(col, fac * 1.1, i_face.w);
+			sheet_emit = fac * (facade_base + smoothstep(0.22, 0.7, fl) * facade_glow * clamp(lit * neon, 0.0, 2.0)) * i_face.w;
+		}
+	}
+
 	// Painted gradient: dark base to lighter top of each building.
 	if (painted && i_size.y > 0.0) {
 		float h = clamp((lpos.y + i_size.y) / (2.0 * i_size.y), 0.0, 1.0);
@@ -195,7 +224,7 @@ void fragment() {
 	float fd = focus_dim(wpos);
 	col = focus_grade(col, fd);
 	ALBEDO = col;
-	ROUGHNESS = 1.0;
+	ROUGHNESS = 1.0 - rain_amount * i_flags.y * 0.5;
 	AO = z.a;
 	AO_LIGHT_AFFECT = 0.0;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);

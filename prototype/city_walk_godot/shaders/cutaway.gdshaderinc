@@ -5,6 +5,7 @@
 //     (camera side only) are cut above roof_cut_h, like a dollhouse.
 //  3. Light-pocket zones: a small world-space texture gives each block its own
 //     ambient level (a) and bounce / haze tint (rgb).
+global uniform vec4 side_clip;       // side view: xy = axis, z = limit, w = on
 global uniform vec3 player_vpos;     // player chest, camera view space
 global uniform vec4 roof_cut_box;    // xz center, xz half size (half 0 = off)
 global uniform float roof_cut_h;
@@ -27,6 +28,10 @@ float vh_noise(vec2 p) {
 // Returns true when the fragment must go. rim = 0..1 close to a cut edge.
 bool view_cut(vec3 vtx, vec3 wp, out float rim) {
 	rim = 0.0;
+	// 0. side view: hide everything on the camera's side of the street.
+	if (side_clip.w > 0.5 && wp.y > 0.35 && dot(wp.xz, side_clip.xy) > side_clip.z) {
+		return true;
+	}
 	// 1. circle
 	if (cut_radius > 0.0 && wp.y > 0.3 && vtx.z > player_vpos.z + 0.6) {
 		vec2 d = (vtx.xy - player_vpos.xy) * vec2(1.0, 0.85);
