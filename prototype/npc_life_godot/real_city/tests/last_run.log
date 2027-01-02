@@ -1,0 +1,143 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+ERROR: Invalid navigation index or connection pointers. Check preceding navmesh geometry or placement errors.
+   at: _query_task_build_path_corridor (modules/navigation_3d/3d/nav_mesh_queries_3d.cpp:404)
+   GDScript backtrace (most recent call first):
+       [0] reachable (res://real_city/rc_city.gd:379)
+       [1] setup_data (res://real_city/rc_city.gd:416)
+       [2] _ready (res://real_city/rc_main.gd:39)
+       [3] wait_sync (res://real_city/rc_city.gd:369)
+== source of the city
+  ok   city_src/city_world.gd matches the live city source (else run real_city/tools/sync_city.sh)
+== street graph
+  ok   graph has 91 nodes, 98 edges
+  ok   one connected street network reaches all 6 boroughs (6)
+  ok   all 11 bridges are street edges of the main network (11)
+  ok   signalled junctions: 14
+  ok   crossings: 50
+== walk navmesh
+  ok   main walkable network holds 2918 of 2948 polygons
+  ok   Tower Plaza has walkable ground (172 polygons)
+  ok   Amber Midtown has walkable ground (465 polygons)
+  ok   Upper Terraces has walkable ground (432 polygons)
+  ok   The Steam Seam has walkable ground (239 polygons)
+  ok   Rust Brooklyn has walkable ground (540 polygons)
+  ok   Dead Queens & Frozen Bay has walkable ground (1070 polygons)
+  ok   people can walk across all 11 bridges (11)
+  ok   crossing a street 12 m from a crossing needs a detour via the crossing (12 of 12)
+  ok   crossing centres are walkable (49 of 50)
+== places
+  ok   96 doors, none inside a wall
+  ok   seats: 93
+  ok   talk_spots: 39
+  ok   stops: 8
+  ok   work_spots: 49
+  ok   every seat is on walkable ground, outside walls (0 bad)
+  ok   Tower Plaza has doors (1), people 6
+  ok   Amber Midtown has doors (23), people 51
+  ok   Upper Terraces has doors (8), people 19
+  ok   The Steam Seam has doors (9), people 29
+  ok   Rust Brooklyn has doors (31), people 60
+  ok   Dead Queens & Frozen Bay has doors (24), people 37
+== air
+  ok   12 dock-tower landing slots on the city's 6 sky docks
+  ok   open-snow pads: 9
+  ok   roof / megastructure pads: 8 + 0
+  ok   ground pads are clear of buildings
+  ok   9 sky lanes of the city have gate points
+== simulation (fast-forward)
+  ok   cars stayed on the streets (worst -0.95 m past the edge, 0 off-street frames)
+  ok   cars never ran a red light (red runs 0)
+  ok   cars parked at the kerb (172)
+  FAIL no gridlock (cars removed by the breaker: 8)
+  ok   traffic keeps going (60 cars)
+  ok   cars are moving (32 of 60)
+  ok   walkers never inside walls (0)
+  ok   walkers only on a street surface at crossings or bridges (0 violations)
+  ok   no walker jumped (teleports 0)
+   people: sitting 0 talking 0 visible 0
+  ok   people out in the city: 103 of 202
+  ok   flyers took off 43 and landed 33 times
+  FAIL cruising flyers never touch (closest 0.4 m; opposite lanes pass 3.4 m apart)
+  ok   banking within limit (0.50 rad)
+  FAIL smooth speed changes (max 39.2 m/s2)
+   cars waiting at a red line right now: 10
+  ok   a gunshot made people flinch or run (1 of 1 nearby)
+RESULT: FAILED  (48 checks, 3 failures)

@@ -1,0 +1,131 @@
+id,type,parent,kind,floors,width_m,depth_m,height_m,material,shop,upper_1,upper_2,neon,notes,district,light_response,interactive,layer,lit_windows_night,lit_windows_dusk,neon_broken,neon_saved,rain_sheen,collider,walkable_roof,blocks_view,cutaway,paint_z,paint_x,paint_roof,build_index
+b_000,building,,stage,1,9.7,15.7,3.4,concrete,butcher,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,0
+b_002,building,,stage,1,9.7,15.4,4.2,concrete block,fortune teller booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,2
+b_003,building,,stage,1,9.7,16.5,4.0,wood,laundromat,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,3
+b_004,building,,tall,2,11.7,16.5,7.6,soot brick,fish stall,bay windows,neon ring sign,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,4
+b_005,building,,tall,5,13.7,15.7,17.2,concrete block,bakery,billboard frame,neon ring sign,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,5
+b_006,building,,stage,1,7.7,15.1,4.3,concrete,vending machine wall,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,6
+b_008,building,,stage,1,7.7,16.9,4.2,plaster,barber shop,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,8
+b_009,building,,stage,1,9.7,16.2,4.0,steel panel,butcher,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,9
+b_010,building,,stage,1,11.7,15.2,4.3,soot brick,coin arcade,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,10
+b_011,building,,tall,2,9.7,15.6,7.6,metal,vending machine wall,bay windows,plant pots,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,11
+b_012,building,,tall,4,13.7,15.5,14.0,metal,used book stall,boarded windows,plant pots,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,12
+b_013,building,,stage,1,7.7,15.7,3.5,steel panel,cyber limb repair shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,13
+b_015,building,,stage,1,16.7,15.1,3.8,tile,e-bike repair garage,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,15
+b_016,building,,stage,1,9.7,15.6,3.5,brick,laundromat,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,16
+b_017,building,,tall,2,7.7,15.4,7.6,tile,spare parts shop,drying fish lines,pipe runs,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,17
+b_018,building,,tall,5,14.7,15.7,17.2,tile,phone repair booth,air conditioners,plant pots,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,18
+b_020,building,,stage,1,7.7,16.0,3.6,concrete,tiny tea house,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,20
+b_021,building,,stage,1,14.7,15.5,4.4,green tile,noodle factory loading door,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,21
+b_022,building,,stage,1,9.7,15.5,3.8,plaster,pawn shop behind wire mesh,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,22
+b_023,building,,tall,3,15.7,15.8,10.8,concrete block,herb shop,boarded windows,pipe runs,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,23
+b_024,building,,tall,4,6.7,15.5,14.0,steel panel,game cafe,roof water tanks,window cages,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,24
+b_026,building,,stage,1,9.7,15.5,3.7,green tile,phone repair booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,26
+b_029,building,,stage,1,15.7,15.7,3.5,steel panel,herb shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,29
+b_030,building,,tall,4,13.7,16.9,14.0,green tile,e-bike repair garage,fire stair,roof water tanks,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,30
+b_031,building,,tall,4,5.7,16.3,14.0,concrete,butcher,air conditioners,laundry balconies,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,31
+b_033,building,,stage,1,13.7,16.2,4.1,concrete,tailor shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,33
+b_034,building,,stage,1,13.7,15.1,3.8,steel panel,battery swap station,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,34
+b_035,building,,stage,1,9.7,15.2,4.1,plaster,battery swap station,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,35
+b_036,building,,tall,2,7.7,16.4,7.6,steel panel,used book stall,drying fish lines,roof shack,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,36
+b_037,building,,tall,4,7.7,15.7,14.0,concrete block,cyber limb repair shop,billboard frame,drying fish lines,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,37
+b_038,building,,tall,5,6.7,16.9,17.2,concrete,barber shop,neon ring sign,roof water tanks,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,38
+b_039,building,,stage,1,7.7,17.0,3.7,metal,pawn shop behind wire mesh,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,39
+b_041,building,,stage,1,15.7,16.6,3.6,brick,noodle factory loading door,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,41
+b_042,building,,stage,1,11.7,15.5,4.3,green tile,cyber limb repair shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,42
+b_043,building,,tall,2,9.7,16.6,7.6,concrete,coin arcade,blade sign,neon ring sign,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,43
+b_044,building,,tall,4,10.7,15.4,14.0,tile,vending machine wall,blade sign,roof shack,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,44
+b_045,building,,stage,1,13.7,15.4,3.6,concrete block,tiny tea house,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,45
+b_046,building,,stage,1,9.7,15.5,4.2,brick,herb shop,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,46
+b_047,building,,stage,1,8.7,16.8,4.3,tile,laundromat,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,47
+b_048,building,,stage,1,15.7,16.8,3.4,steel panel,lantern shop,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,48
+b_049,building,,tall,3,19.7,15.4,10.8,soot brick,fish stall,fire stair,plant pots,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,49
+b_050,building,,stage,1,7.7,15.7,4.1,brick,vending machine wall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,50
+b_052,building,,stage,1,10.7,16.4,4.2,concrete block,pachinko hall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,52
+b_053,building,,stage,1,11.7,15.1,3.8,soot brick,flower stall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,53
+b_054,building,,tall,2,9.7,15.1,7.6,concrete,phone repair booth,fire stair,sagging cables,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,54
+b_055,building,,tall,4,13.7,15.7,14.0,tile,shoe repair booth,billboard frame,roof shack,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,55
+b_056,building,,stage,1,9.7,16.0,3.4,tile,rice shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,56
+b_057,building,,stage,1,9.7,15.6,3.6,steel panel,shoe repair booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,57
+b_059,building,,stage,1,7.7,15.9,4.2,soot brick,spare parts shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,59
+b_060,building,,stage,1,7.7,15.5,4.4,concrete,spare parts shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,60
+b_061,building,,tall,4,11.7,16.0,14.0,concrete,vending machine wall,roof water tanks,satellite dishes,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,61
+b_062,building,,tall,5,4.7,15.7,17.2,concrete,pawn shop behind wire mesh,air conditioners,fire stair,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,62
+b_063,building,,stage,1,13.7,16.2,3.7,tile,ramen counter,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,63
+b_066,building,,stage,1,13.7,15.2,3.7,plaster,key cutting booth,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,66
+b_067,building,,tall,3,13.7,16.0,10.8,plaster,barber shop,air conditioners,roof water tanks,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,67
+b_068,building,,tall,4,7.7,15.9,14.0,tile,butcher,air conditioners,pipe runs,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,68
+b_069,building,,stage,1,11.7,16.0,3.9,plaster,electronics stall,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,69
+b_071,building,,stage,1,7.7,15.2,4.3,tile,fortune teller booth,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,71
+b_072,building,,stage,1,7.7,16.8,4.2,brick,battery swap station,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,72
+b_073,building,,stage,1,13.7,16.1,4.4,plaster,back street clinic,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,73
+b_074,building,,tall,5,7.7,15.9,17.2,brick,flower stall,billboard frame,window cages,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,74
+b_075,building,,tall,3,5.7,16.6,10.8,steel panel,butcher,sagging cables,window cages,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,75
+b_076,building,,stage,1,6.0,5.6,3.6,brick,noodle bar (Noodle Corner),,,"amber, pink",,neon_market,emissive,enter,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,76
+b_077,building,,tall,2,5.4,8.0,7.6,concrete block,coin arcade,bay windows,neon ring sign,"amber, pink",,neon_market,emissive,enter,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,77
+b_078,building,,tall,4,5.4,15.6,14.0,plaster,cyber limb repair shop,billboard frame,fire stair,"amber, pink",,neon_market,emissive,enter,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,78
+b_081,building,,stage,1,5.7,15.6,3.5,green tile,convenience store,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,81
+b_082,building,,stage,1,11.7,16.6,3.7,concrete block,shoe repair booth,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,82
+b_083,building,,tall,2,15.7,16.8,7.6,plaster,e-bike repair garage,blade sign,boarded windows,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,83
+b_084,building,,tall,4,7.7,15.6,14.0,concrete block,used book stall,drying fish lines,neon ring sign,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,84
+b_086,building,,stage,1,7.7,15.4,3.6,wood,flower stall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,86
+b_088,building,,stage,1,5.7,16.5,3.6,concrete,game cafe,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,88
+b_089,building,,stage,1,13.7,16.9,3.6,soot brick,pachinko hall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,89
+b_090,building,,tall,3,11.7,15.3,10.8,metal,shoe repair booth,boarded windows,roof shack,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,90
+b_091,building,,tall,4,9.7,16.9,14.0,steel panel,pawn shop behind wire mesh,roof shack,roof water tanks,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,91
+b_092,building,,stage,1,11.7,16.6,3.9,concrete,phone repair booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,92
+b_094,building,,stage,1,13.7,16.3,4.1,green tile,tailor shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,94
+b_095,building,,stage,1,11.7,16.2,3.4,wood,battery swap station,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,95
+b_096,building,,tall,3,7.7,15.8,10.8,wood,phone repair booth,air conditioners,window cages,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,96
+b_097,building,,tall,3,15.7,16.3,10.8,metal,late night pharmacy,bay windows,sagging cables,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,97
+b_098,building,,stage,1,7.7,15.2,4.2,concrete,late night pharmacy,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,98
+b_100,building,,stage,1,15.7,15.0,3.6,brick,pawn shop behind wire mesh,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,100
+b_101,building,,stage,1,11.7,15.8,3.4,concrete,herb shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,101
+b_102,building,,stage,1,11.7,16.1,4.4,wood,karaoke box,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,102
+b_103,building,,tall,3,11.7,15.5,10.8,soot brick,herb shop,blade sign,roof water tanks,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,103
+b_104,building,,stage,1,7.7,16.1,4.4,tile,bakery,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,104
+b_106,building,,stage,1,9.7,16.6,3.6,concrete block,phone repair booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,106
+b_107,building,,stage,1,9.7,16.0,3.7,green tile,ramen counter,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,107
+b_108,building,,stage,1,7.7,16.4,3.8,steel panel,phone repair booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,108
+b_109,building,,stage,1,13.7,16.0,4.4,soot brick,cyber limb repair shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,109
+b_110,building,,tall,3,7.7,16.0,10.8,plaster,electronics stall,fire stair,plant pots,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,110
+b_111,building,,tall,5,5.7,16.9,17.2,plaster,soup kitchen,air conditioners,blade sign,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,111
+b_113,building,,stage,1,11.7,15.1,3.8,steel panel,back street clinic,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,113
+b_114,building,,stage,1,4.7,15.6,4.2,wood,back street clinic,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,114
+b_115,building,,stage,1,9.7,15.7,4.0,tile,cyber limb repair shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,115
+b_116,building,,stage,1,11.7,16.5,4.4,soot brick,back street clinic,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,116
+b_117,building,,tall,4,13.7,16.1,14.0,concrete,late night pharmacy,blade sign,satellite dishes,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,117
+b_119,building,,stage,1,11.7,15.2,4.2,soot brick,vending machine wall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,119
+b_120,building,,stage,1,7.7,15.6,4.2,concrete,karaoke box,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,120
+b_121,building,,stage,1,9.7,16.2,4.0,tile,game cafe,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,121
+b_122,building,,tall,2,15.7,15.2,7.6,wood,battery swap station,bay windows,blade sign,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,122
+b_123,building,,tall,4,9.7,15.0,14.0,plaster,soup kitchen,blade sign,satellite dishes,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,123
+b_124,building,,stage,1,7.7,15.7,4.3,plaster,lantern shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,124
+b_125,building,,stage,1,7.7,15.0,4.0,green tile,back street clinic,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,125
+b_127,building,,stage,1,9.7,15.6,4.1,metal,electronics stall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,127
+b_128,building,,stage,1,9.7,15.0,4.4,soot brick,ramen counter,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,128
+b_129,building,,tall,4,12.7,16.3,14.0,concrete block,tiny tea house,drying fish lines,fire stair,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,129
+b_130,building,,stage,1,7.7,16.4,4.2,brick,game cafe,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,130
+b_131,building,,stage,1,15.7,16.2,3.5,steel panel,laundromat,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,131
+b_132,building,,stage,1,8.7,16.5,4.2,soot brick,dumpling shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,132
+b_133,building,,stage,1,9.7,15.9,3.7,green tile,vending machine wall,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,133
+b_134,building,,tall,2,13.7,16.6,7.6,tile,tiny tea house,drying fish lines,window cages,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,134
+b_135,building,,tall,5,8.7,16.1,17.2,tile,butcher,laundry balconies,satellite dishes,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,135
+b_137,building,,stage,1,15.7,15.3,4.4,brick,print shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,137
+b_138,building,,stage,1,5.7,16.2,4.2,brick,shoe repair booth,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,138
+b_139,building,,stage,1,9.7,16.8,4.0,steel panel,spare parts shop,,,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,139
+b_140,building,,tall,2,15.7,16.1,7.6,concrete,noodle factory loading door,blade sign,sagging cables,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,140
+b_141,building,,tall,5,9.7,16.3,17.2,plaster,barber shop,air conditioners,plant pots,"magenta, cyan",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,141
+b_142,building,,stage,1,11.7,17.0,4.3,concrete,noodle bar,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,142
+b_143,building,,stage,1,13.7,15.1,3.6,concrete block,spare parts shop,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,143
+b_145,building,,stage,1,13.7,16.0,3.9,plaster,soup kitchen,,,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,145
+b_146,building,,tall,3,15.7,15.9,10.8,metal,key cutting booth,boarded windows,fire stair,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,146
+b_147,building,,tall,4,5.7,16.6,14.0,concrete block,lantern shop,laundry balconies,pipe runs,"amber, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,147
+b_148,building,,stage,1,11.7,16.2,4.4,green tile,used book stall,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,148
+b_149,building,,stage,1,15.7,16.3,4.1,brick,fish stall,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,149
+b_150,building,,stage,1,7.7,16.9,3.6,concrete block,battery swap station,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,150
+b_151,building,,stage,1,15.7,16.9,4.2,steel panel,ramen counter,,,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,151
+b_152,building,,tall,4,16.7,15.9,14.0,concrete block,phone repair booth,air conditioners,satellite dishes,"magenta, pink",,neon_market,bounce,false,MG_,0.35,0.2,0.25,1.0,0.5,box,no,yes,yes,yes,yes,no,152
+r_noodle,room,,room,1,0,0,0,concrete,noodle bar (Noodle Corner),,,,,neon_market,emissive,enter,MG_,0.35,0.2,0.25,1.0,0.5,none,no,no,no,no,no,no,
+r_shop,room,,room,1,0,0,0,concrete,Kiosk 24 shop,,,,,neon_market,emissive,enter,MG_,0.35,0.2,0.25,1.0,0.5,none,no,no,no,no,no,no,
+r_apt,room,,room,1,0,0,0,concrete,Stack Apt 1B,,,,,neon_market,emissive,enter,MG_,0.35,0.2,0.25,1.0,0.5,none,no,no,no,no,no,no,
