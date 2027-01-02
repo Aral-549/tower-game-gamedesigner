@@ -240,3 +240,24 @@
 - **Stage/module:** engine shutdown, Godot 4.8; not tried on the real screen
 - **Regression case added:** none
 - **Status:** open
+
+## 2027-01-02 - Attacks on the Coat-cutter did nothing
+- **Symptom:** the user swung 14 times and hit twice; 10 blows were stopped without any effect.
+- **Root cause:** a rule against button mashing stopped every plain blow unless he was open, and punished each one.
+- **Stage/module:** `living/duel_rules.gd`
+- **Regression case added:** `tests/golden/catch_return_v1.gd` - "flow 1 2"
+- **Status:** verified by test; the user has not commented on it yet
+
+## 2027-01-02 - Guard could not stop an own punch
+- **Symptom:** in three logged fights most hits landed while the boy was in the middle of a punch.
+- **Root cause:** guard was only read after the contact frame of an own blow.
+- **Stage/module:** `living/duel_rules.gd`
+- **Regression case added:** `tests/golden/catch_return_v1.gd` - "pat 13"
+- **Status:** verified by test
+
+## 2027-01-02 - Uppercut never came out
+- **Symptom:** holding attack inside a string gave the heavy blow or nothing.
+- **Root cause:** the string ended (21 frames) before the hold counted (24 frames).
+- **Stage/module:** `living/duel_rules.gd`
+- **Regression case added:** `tests/golden/catch_return_v1.gd` - "pat 4"
+- **Status:** verified by test
