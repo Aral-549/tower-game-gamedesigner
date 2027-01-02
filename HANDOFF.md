@@ -14,6 +14,10 @@ For the next person or agent who works on this, on a fresh machine. Read this, t
 | only the first scene, own test save | `godot --path . -- --still` |
 | a golden test | the command is in the first lines of each file in `tests/golden/`; last line must say `RESULT bad=0` |
 
+Checked on 2027-01-02 with a fresh clone of `main`: imports without script errors (7 minutes on the laptop), all 16 golden tests pass.
+`first_sight_v1` and `landing_pads_v1` look at real pictures: they need a display (a virtual one will do) and hang with `--headless`.
+`~/.cache/tower-art/hidden/gd.sh` in some test headers is a helper of the old laptop that runs Godot on a hidden display; use `godot` on your own virtual display instead.
+
 ## Working rules
 - Contract in `contracts/` first, a human says yes, then code. Then a separate pass that tries to break it; never write tests only to confirm your own code.
 - Structured log lines at stage boundaries (`g._log`), no print statements.
