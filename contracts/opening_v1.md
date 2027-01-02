@@ -96,4 +96,4 @@ The car view uses the same key prompt and goal line; speed stays bottom right in
 - [x] Drafted (2027-01-01)
 - [x] Reviewed by a human (user chose "Yes, build it" and "Yes, like that", 2027-01-01)
 - [x] Implementation matches this contract (adversarial run 38 of 38, 2027-01-01; sounds not checked by ear, window shapes of the new UI not checked)
-- [ ] Golden tests exist for every behavior case above
+- [x] Golden tests: `tests/golden/opening_v1.gd`

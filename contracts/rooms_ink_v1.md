@@ -31,5 +31,5 @@ Replaces the Kaggle run of `rooms_night_v1.md`; painted locally after `city_ink_
 ## Status
 - [x] Drafted (2027-01-01, asked for by the user the same day)
 - [ ] Reviewed by a human
-- [ ] Implementation matches this contract
-- [ ] Golden tests exist for every behavior case above
+- [x] Implementation matches this contract (2027-01-02): all 19 rooms that have a door seen in the game, all 98 views looked at
+- [x] Golden tests: `tests/golden/rooms_ink_v1.gd` (cases 1, 2, 4 and 5 by eye)

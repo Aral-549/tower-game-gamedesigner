@@ -23,6 +23,7 @@ exec(src[src.index("B, L ="):src.index("TEST =")], env)
 ROOMS = env["ROOMS"]
 STYLE = "hand drawn 2d anime background art, dip pen ink outlines, flat opaque gouache paint, cross hatching, deep navy shadows, detailed, masterpiece"
 NEG = "photo, 3d render, cgi, realistic, plastic, blurry, haze, text, letters, watermark, signature, frame, pixel art, people, cars, daylight, white background"
+AGAIN = {"051": 1000}              # the first try put a person in the street
 NEG_VIEW = NEG + ", car, vehicle, wheels"
 CITY = "snowy cyberpunk city at night, rusty metal houses, pink and cyan neon signs, warm lit windows, "
 SEA = "dark frozen sea with teal ice floes up to the horizon, snowy shore road with big stone slabs, "      # without these words the sea becomes roofs
@@ -111,7 +112,7 @@ elif what == "views":
     for f in sorted(Path(sys.argv[2]).glob("*.png")):
         out = WORK / "views" / f.name
         if not out.exists():
-            paint(f, out, (SEA if seas[str(int(f.stem))] > 0.03 else LAND) + CITY + STYLE, 0.42, 100 + int(f.stem), NEG_VIEW)
+            paint(f, out, (SEA if seas[str(int(f.stem))] > 0.03 else LAND) + CITY + STYLE, 0.42, 100 + int(f.stem) + AGAIN.get(f.stem, 0), NEG_VIEW)
             print("view", f.stem, flush=True)
 elif what == "game":
     to = GAME / "living/rooms"
