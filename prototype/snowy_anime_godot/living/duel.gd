@@ -356,6 +356,9 @@ func _event(e: Dictionary) -> void:
 		"deflect":
 			s.play("deflect", -2.0, 0.03)
 			hold = 5
+		"parried":
+			s.play("deflect", -7.0, 0.03, 0.85)
+			hold = 3
 		"block":
 			s.play("block", -4.0)
 			hold = 2

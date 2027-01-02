@@ -290,8 +290,9 @@ func _draw_frost(n: Node2D, upper: bool) -> void:
 	var r := PackedVector2Array()
 	for k in 9:
 		var y := lerpf(gone, long, k / 8.0)
-		l.append(Vector2(-wide * (0.55 + 0.35 * _rnd(k + 3)), y))
-		r.append(Vector2(wide * (0.50 + 0.40 * _rnd(k + 23)), y + 3.0))
+		var thin := [0.35, 0.8, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.4][k] as float      # no square ends
+		l.append(Vector2(-wide * thin * (0.55 + 0.35 * _rnd(k + 3)), y))
+		r.append(Vector2(wide * thin * (0.50 + 0.40 * _rnd(k + 23)), y + 3.0))
 	var shape := l.duplicate()
 	r.reverse()
 	shape.append_array(r)

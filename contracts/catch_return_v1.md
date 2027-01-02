@@ -102,3 +102,14 @@ The frost is the clock in both directions: how much is there tells how much time
 - [x] Reviewed by a human (user, 2027-01-02: "yes build both"; Cold Cut goes through a held guard)
 - [ ] Implementation matches this contract
 - [ ] Golden tests exist for every behavior case above
+
+## Added while building (2027-01-02, not yet reviewed by a human)
+Spamming one button won every simulated fight, so the Coat-cutter now defends himself.
+| # | Input | Expected output | Notes |
+|---|-------|------------------|-------|
+| A1 | The first string of blows, or the first heavy blow, has landed | he is wary for the rest of the fight | |
+| A2 | Plain blow on a wary Coat-cutter who is not open | `parried`, no harm, the string ends, he answers with a back cut | open = stunned, hurt, or his own blow missed |
+| A3 | Heavy blow started near him while he stands or threatens | he slips back and comes in behind it | |
+| A4 | Heavy blow that still reaches him while he is not open | 4 harm instead of 25 | |
+| A5 | Return | always goes through his guard | |
+| A6 | 200 fights each: only mashing, only heavy blows, only holding guard | 0 wins each | `living/duel_sim.gd` |

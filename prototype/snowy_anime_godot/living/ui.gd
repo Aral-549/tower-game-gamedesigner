@@ -94,13 +94,13 @@ func clear() -> void:
 	spot = {}
 
 func _unhandled_key_input(ev: InputEvent) -> void:
-	_key(ev)
+	_pressed(ev)
 
 func _unhandled_input(ev: InputEvent) -> void:      # mouse and controller
 	if not ev is InputEventKey:
-		_key(ev)
+		_pressed(ev)
 
-func _key(ev: InputEvent) -> void:
+func _pressed(ev: InputEvent) -> void:
 	if g.title or ev is InputEventMouse and not ev is InputEventMouseButton or ev is InputEventJoypadMotion or not ev.is_pressed() or ev.is_echo():
 		return
 	if g.keys.hit(ev, "help"):

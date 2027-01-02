@@ -148,6 +148,10 @@ func event(e: Dictionary, rules) -> void:
 			token.b = ""
 			_sparks(12)
 			nudge = Vector2(toward * 6.0, -6.0)
+		"parried":
+			token.c = ""
+			_sparks(7)
+			nudge = Vector2(-toward * 6.0, 0)
 		"block":
 			turned = "guard_hit"
 			token.b = ""
@@ -238,7 +242,7 @@ func tick(rules, after: int) -> void:
 	match h.state:
 		"attack":
 			var m: Dictionary = Rules.HERO[h.move]
-			_clip("b", hero, "light1" if h.numb > 0 and h.move.begins_with("light") else h.move, "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
+			_clip("b", hero, "give" if h.move == "return" else "light1" if h.numb > 0 and h.move.begins_with("light") else h.move, "%s%d" % [h.move, h.chain], h.t, m.at, m.at + m.on + m.rest)
 			turned = ""
 		"guard":
 			if turned != "" and age.b > (22.0 if turned != "caught" else 36.0) and token.b == turned:
@@ -272,7 +276,7 @@ func tick(rules, after: int) -> void:
 			_clip("c", foe, "tell", "tell%d" % rules.turns, f.t / f.slow)
 		"hurt":
 			_clip("c", foe, "c_hurt" if blows % 2 == 0 else "c_hurt2", "hurt%d" % blows, f.t)
-		"stunned", "scramble":
+		"stunned", "scramble", "parry":
 			_clip("c", foe, "pulled" if f.state == "stunned" and f.open == Rules.CAUGHT else f.state, f.state, f.t)
 		"yield":
 			if after <= 92:
@@ -445,7 +449,7 @@ func frame(dt: float, rules) -> void:
 	var t := n * 0.05
 	var spot: Vector2 = Vector2(hx - 170.0 * hero.facing + 18.0 * sin(t), -560.0 + 16.0 * sin(t * 1.9))
 	if lesson == "cold" or rules.hero.power != "":      # Moth shows where it will happen, and stays with what the arm holds
-		spot = hero.at("fore_j", Vector2(0, 30)) + Vector2(-70.0 * hero.facing, -95.0 + 8.0 * sin(t * 1.9))
+		spot = hero.at("fore_j", Vector2(0, 30)) + Vector2(-150.0 * hero.facing, -40.0 + 8.0 * sin(t * 1.9))
 	moth.modulate.v = 1.0 if caught_t > 14.0 else lerpf(0.35, 1.0, absf(caught_t - 7.0) / 7.0)      # one slow blink
 	moth.position = moth.position.lerp(spot, 1.0 - exp(-dt * 5.0))
 	moth.scale.x = hero.facing
@@ -467,5 +471,5 @@ func frame(dt: float, rules) -> void:
 ## S15: how far apart the bodies are when the drawn blow just touches
 func drawn(who: String, move: String) -> float:
 	var w = hero if who == "hero" else foe
-	var p: Dictionary = Poses.at(move, Poses.CLIPS[move].hit, Poses.pose("READY" if who == "hero" else "C_FIGHT"))
+	var p: Dictionary = Poses.at("give" if move == "return" else move, Poses.CLIPS["give" if move == "return" else move].hit, Poses.pose("READY" if who == "hero" else "C_FIGHT"))
 	return (w.reach(p) + 42.0) / PPM

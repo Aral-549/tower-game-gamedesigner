@@ -6,6 +6,7 @@ func play(sd, how) -> Array:
 	for k in 60 * 180:
 		var i := {"dir": 0, "attack": false, "attack_press": false, "guard": false, "guard_press": false, "step": false, "power": false}
 		if how == "mash": i.dir = r.side(); i.attack_press = k % 8 == 0
+		elif how == "heavy": i.dir = r.side(); i.attack = k % 60 < 50; i.attack_press = k % 60 == 0
 		elif how == "hold": i.guard = true; i.guard_press = k == 0
 		else:
 			var f = r.foe
@@ -25,7 +26,7 @@ func play(sd, how) -> Array:
 		if r.over != "": return [r.over, k / 60.0, ev]
 	return ["time", 180.0, ev]
 func _initialize():
-	for how in ["mash", "hold", "half", "good"]:
+	for how in ["mash", "heavy", "hold", "half", "good"]:
 		var w := 0; var l := 0; var t := 0.0; var all := {}
 		for sd in 200:
 			var q = play(sd + 1, how); w += int(q[0] == "won"); l += int(q[0] == "lost"); t += q[1]

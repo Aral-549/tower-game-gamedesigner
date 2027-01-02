@@ -29,6 +29,7 @@ const FOE := {
 const FOE_HP := 45.0
 const NUMB := 240
 const CAUGHT := 60           # how long they stand open after a catch
+const BRACED := 4.0          # a heavy blow on his raised blade
 const GUARDED := 6.0         # a Cold Cut through a held guard
 
 var hero := {}
@@ -45,7 +46,7 @@ func _init(s := 1) -> void:
 	hero = {"x": -START_GAP * 0.5, "face": 1, "state": "idle", "t": 0, "hp": 100.0, "post": 0.0, "calm": 999, "move": "", "spent": false,
 		"chain": 0, "guard_at": -999, "window": DEFLECT, "held": 0, "dir": 0, "run": 0.0, "turned_at": -999, "push": 0.0, "again": false, "power": "", "numb": 0, "giving": false}
 	foe = {"x": START_GAP * 0.5, "face": -1, "state": "ready", "t": 0, "hp": FOE_HP, "move": "", "spent": false, "queue": [], "wait": 70,
-		"run": 0.0, "push": 0.0, "row": 0, "open": 48, "numb": 0, "slow": 1.0, "last": ""}
+		"run": 0.0, "push": 0.0, "row": 0, "open": 48, "numb": 0, "slow": 1.0, "last": "", "wary": false, "behind": false, "missed": false}
 
 func say(kind: String, more := {}) -> void:
 	var e := {"kind": kind, "frame": frame}
@@ -86,7 +87,10 @@ func tick(i: Dictionary) -> void:
 	_apart()
 	var mine := _hero_lands()             # both are decided before either is applied
 	var theirs := _foe_lands()
-	if mine:
+	if mine and _foe_guards():
+		mine = false
+		_parried()
+	elif mine:
 		_hurt_foe()
 	if theirs and (foe.state == "attack" or mine):
 		_hurt_hero(theirs and mine)
@@ -239,13 +243,32 @@ func _hero_lands() -> bool:
 	var m: Dictionary = HERO[hero.move]
 	return hero.t >= m.at and hero.t < m.at + m.on and gap() <= m.reach and hero.face == side() and not foe.state in ["scramble", "yield"]
 
+## a wary Coat-cutter stops plain blows with the cutter unless he is open; a heavy blow and a Return go through
+func _foe_guards() -> bool:
+	if not foe.wary or hero.move in ["heavy", "return"]:
+		return false
+	return foe.state in ["ready", "parry", "tell"] or foe.state == "attack" and not foe.missed and (foe.spent or foe.t < foe_at() + FOE[foe.move].on)
+
+func _parried() -> void:
+	hero.spent = true
+	hero.chain = 3                       # the string ends here
+	hero.push = -hero.face * 0.05
+	say("parried", {"move": hero.move})
+	if foe.state in ["ready", "parry"]:
+		_go(foe, "parry")
+		foe.t = 0
+
 func _hurt_foe() -> void:
 	var m: Dictionary = HERO[hero.move]
 	hero.spent = true
-	foe.hp = maxf(foe.hp - m.hurt, 0.0)
+	# a heavy blow he sees coming lands on his blade: it still moves him, but hurts little
+	var braced: bool = foe.wary and hero.move == "heavy" and not foe.state in ["stunned", "hurt"] and not (foe.state == "attack" and foe.missed)
+	foe.hp = maxf(foe.hp - (BRACED if braced else m.hurt), 0.0)
 	foe.queue = []
 	foe.row += 1
+	foe.wary = foe.wary or hero.move == "heavy"
 	foe.push = hero.face * (0.075 if hero.move in ["heavy", "light3", "return"] else 0.022)
+	foe.behind = false
 	_go(foe, "hurt")
 	say("hit", {"who": "foe", "move": hero.move, "hp": foe.hp})
 	if hero.move == "return":
@@ -270,11 +293,16 @@ func _foe() -> void:
 			if absf(f.x + f.face * v) < EDGE:
 				f.x += f.face * v
 				f.run = v * 60.0
+			# a heavy blow is slow: seen once, he slips back from it and comes in behind it
+			if _slips():
+				return
 			# he hit the air close by: a good moment
 			var missed: bool = hero.state == "attack" and hero.t > HERO[hero.move].at + HERO[hero.move].on and not hero.spent and gap() < 2.4
 			if f.t >= f.wait or (missed and f.t > 12):
 				_choose()
 		"tell":
+			if _slips():
+				return
 			f.face = -side()
 			if f.t >= int(TELL * f.slow):
 				_begin(f.move)
@@ -284,6 +312,7 @@ func _foe() -> void:
 			if f.t <= at and f.t > at / 3:
 				f.x += f.face * clampf(gap() - m.stop, 0.0, m.lunge / (at * 2.0 / 3.0))
 			if f.t == at + m.on and not f.spent:
+				f.missed = true
 				say("missed", {"move": f.move})
 			if f.t >= at + m.on + (8 if not f.queue.is_empty() else int(m.rest)):
 				if f.queue.is_empty():
@@ -296,19 +325,39 @@ func _foe() -> void:
 				if f.row >= 2:
 					f.row = 0
 					_go(f, "scramble")
+					f.wary = true                 # from now on he guards himself
 					say("scramble")
 				else:
 					_rest(26)
+		"parry":
+			if f.t >= 9:
+				foe.queue = []
+				foe.last = "back"
+				_begin("back")
 		"stunned":
 			if f.t >= f.open:
 				_rest(30)
 		"scramble":
 			f.face = -side()
-			if absf(f.x - f.face * 0.1) < EDGE and f.t <= 18:
+			if f.behind and f.t >= 20:       # he is past the heavy blow and comes in behind it
+				f.behind = false
+				f.queue = []
+				f.last = "slash"
+				_begin("slash")
+				return
+			if absf(f.x - f.face * 0.1) < EDGE and f.t <= (9 if f.behind else 18):
 				f.x -= f.face * 0.095
 				f.run = -0.095 * 60.0
 			if f.t >= 30:
 				_rest(20)
+
+func _slips() -> bool:
+	if not foe.wary or hero.state != "attack" or hero.move != "heavy" or hero.t < 7 or hero.t > 12 or gap() > 2.6:
+		return false
+	foe.behind = true
+	_go(foe, "scramble")
+	say("scramble")
+	return true
 
 func _rest(at_least := 0) -> void:
 	foe.wait = at_least + rng.randi_range(34, 78)
@@ -348,6 +397,7 @@ func _begin(m: String) -> void:
 	if first.get(m, false):
 		first[m] = false
 		foe.slow = maxf(foe.slow, 1.4)
+	foe.missed = false
 	_go(foe, "attack")
 	say("foe_swing", {"move": m})
 
@@ -364,6 +414,7 @@ func _hurt_hero(traded: bool) -> void:
 	if h.state == "step" and h.t >= 2 and h.t <= 13 and not (m.red and h.dir == h.face):
 		foe.spent = true
 		foe.queue = []
+		foe.missed = true
 		say("dodged", {"move": foe.move})
 		return
 	foe.spent = true

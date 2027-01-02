@@ -77,6 +77,8 @@ func run(game) -> void:
 		get_tree().quit()
 		return
 	var seen := {}
+	var last := -1
+	d.rules.hero.hp = 400.0              # it must live long enough to show everything
 	var t := 0
 	while d.active and t < 3600:
 		t += 1
@@ -85,17 +87,16 @@ func run(game) -> void:
 		var f: Dictionary = r.foe
 		var k := keys()
 		if r.over == "" and d.hold == 0:
-			if f.state == "attack" and not r.FOE[f.move].red and f.t == int(r.FOE[f.move].at) - 5 and h.state in ["idle", "guard"]:
-				k = keys({"guard": true, "guard_press": true})
-			elif f.state == "stunned" and not seen.has("deflect2"):
-				k = keys()
-			elif f.state == "tell" and f.t > 30 or f.state == "attack" and f.move == "snatch" and f.t >= 12 and f.t <= 16:
-				k = keys({"dir": -1, "step": f.state == "attack"})
-			elif f.state == "stunned" and seen.has("deflect2"):
-				k = keys({"attack": true, "attack_press": h.state == "idle" or h.t % 6 == 0})
-			elif f.state == "ready" and r.turns >= 3 and r.gap() > 1.3:
-				k = keys({"dir": 1})
-			elif f.state == "ready" and r.turns >= 3:
+			var open: bool = f.state == "stunned" and f.t > 10
+			if f.state == "attack" and f.move == "cold" and not seen.has("n_numb"):
+				k = keys({"guard": true, "guard_press": f.t == 1})            # the first one goes through a held guard
+			elif f.state == "attack" and not r.FOE[f.move].red and f.t >= r.foe_at() - 5:
+				k = keys({"guard": true, "guard_press": f.t == r.foe_at() - 5})
+			elif f.state == "attack" and f.move == "snatch" and f.t >= 12 and f.t <= 16:
+				k = keys({"dir": -1, "step": true})
+			elif open and h.power != "" and h.numb == 0 and seen.has("holding"):
+				k = keys({"dir": r.side(), "power": r.gap() < 2.0})
+			elif open and seen.has("n_return_hit") and h.t % 6 == 0:
 				k = keys({"attack": true, "attack_press": true})
 		d.auto = k
 		await get_tree().physics_frame
@@ -111,13 +112,18 @@ func run(game) -> void:
 			if s.state == "attack" and s.t == at / 2 and not seen.has(nm + "_up"):
 				seen[nm + "_up"] = true
 				await snap(nm + "_up")
-		for e in r.events:
-			if e.kind == "deflect":
-				if seen.has("deflect"):
-					seen["deflect2"] = true
-				seen["deflect"] = true
-				await snap("deflect")
-		if r.over == "won" and d.after in [40, 88, 130]:
+		if r.frame != last:               # events stay while the fight holds still: look at each only once
+			last = r.frame
+			for e in r.events:
+				if e.kind in ["deflect", "caught", "return_hit", "numb", "parried", "block"]:
+					seen["n_" + e.kind] = seen.get("n_" + e.kind, 0) + 1
+					if seen["n_" + e.kind] <= 1:
+						await snap(e.kind)
+		if r.hero.power != "" and h.state == "idle" and not seen.has("holding") and f.state == "ready" and f.t > 12:
+			seen["holding"] = true
+			await snap("holding")
+		if r.over == "won" and d.after in [40, 88, 130] and not seen.has(d.after):
+			seen[d.after] = true
 			await snap("won")
 	g._log({"stage": "duelcheck", "ticks": t, "over": d.rules.over})
 	while d.busy:
