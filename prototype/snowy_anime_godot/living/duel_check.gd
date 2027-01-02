@@ -96,10 +96,19 @@ func run(game) -> void:
 				k = keys({"dir": -1, "step": true})
 			elif open and h.power != "" and h.numb == 0 and seen.has("holding"):
 				k = keys({"dir": r.side(), "power": r.gap() < 2.0})
-			elif open and seen.has("n_return_hit") and h.t % 6 == 0:
+			elif f.state == "broken" and f.t > 30:
+				k = keys({"dir": r.side(), "attack_press": f.t % 6 == 0})
+			elif f.state in ["ready", "block"] and r.turns >= 2 and not seen.has("n_turned"):
+				k = keys({"dir": r.side(), "attack_press": r.gap() < 1.9 and r.frame % 5 == 0})
+			elif (open or f.state == "hurt") and seen.has("n_return_hit") and h.t % 6 == 0:
 				k = keys({"attack": true, "attack_press": true})
 		d.auto = k
 		await get_tree().physics_frame
+		if g.args.has("strip"):           # every drawn frame, to look at the motion itself
+			await RenderingServer.frame_post_draw
+			var im: Image = d.stage.vp.get_texture().get_image()
+			im.resize(800, 450)
+			im.save_jpg("%s/s%05d_%s_%s.jpg" % [g.args["strip"], t, h.state + str(h.t), f.state + str(f.t)], 0.85)
 		for w in [["h", h], ["f", f]]:
 			var s: Dictionary = w[1]
 			var nm := "%s_%s%s" % [w[0], s.state, "_" + s.move if s.state in ["attack", "tell"] else ""]
@@ -115,7 +124,7 @@ func run(game) -> void:
 		if r.frame != last:               # events stay while the fight holds still: look at each only once
 			last = r.frame
 			for e in r.events:
-				if e.kind in ["deflect", "caught", "return_hit", "numb", "parried", "block"]:
+				if e.kind in ["deflect", "caught", "return_hit", "numb", "guarded", "turned", "foe_broken", "finish", "block"]:
 					seen["n_" + e.kind] = seen.get("n_" + e.kind, 0) + 1
 					if seen["n_" + e.kind] <= 1:
 						await snap(e.kind)

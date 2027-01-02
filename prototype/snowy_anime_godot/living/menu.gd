@@ -744,7 +744,7 @@ func _draw() -> void:
 	elif l[at] in ["music", "sounds", "full", "calm", "swap", "dead"]:
 		tell = "Up  Down  choose      Left  Right  change"
 	if page != "start":
-		tell += "      Esc  back"
+		tell += "      %s  back" % (g.keys.name_of("j:0" if g.keys.swap else "j:1") if g.keys.pad else "Esc")
 	var y := maxf(end + 62.0, 760.0)
 	if page in ["start", "pause"] and (saved or not first):
 		_words(text_font, "Floor %d of %d" % [FLOOR, FLOORS], Vector2(62, y), 30, Color(PAPER, foot))

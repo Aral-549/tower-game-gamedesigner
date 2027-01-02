@@ -72,12 +72,12 @@ func _ui() -> void:
 	ui = CanvasLayer.new()
 	ui.visible = false
 	g.add_child(ui)
-	for k in ["h", "p", "f"]:
+	for k in ["h", "p", "f", "b"]:
 		var back := ColorRect.new()
 		back.color = Color(0.02, 0.03, 0.07, 0.72)
 		ui.add_child(back)
 		var fill := ColorRect.new()
-		fill.color = {"h": Color(0.78, 0.86, 0.95), "p": Color(0.95, 0.56, 0.20), "f": Color(0.74, 0.34, 0.24)}[k]
+		fill.color = {"h": Color(0.78, 0.86, 0.95), "p": Color(0.95, 0.56, 0.20), "f": Color(0.74, 0.34, 0.24), "b": Color(0.95, 0.56, 0.20)}[k]
 		back.add_child(fill)
 		bars[k] = [back, fill, 1.0]
 	line = g._label(28)
@@ -244,7 +244,7 @@ func _view_fight() -> void:
 	ui.visible = true
 	before = Vector2(rules.hero.x, rules.foe.x)
 	for k in bars:
-		bars[k][2] = 1.0 if k != "p" else 0.0
+		bars[k][2] = 1.0 if not k in ["p", "b"] else 0.0
 	g.mgr.danger(PLACE.at, 14.0)
 	frame(0.0)
 
@@ -316,11 +316,11 @@ func tick(dt: float) -> void:
 	var i := _input_state()
 	if rules.over != "":
 		i = {"dir": 0, "attack": false, "guard": false, "attack_press": false, "guard_press": false, "step": false, "power": false}
-	elif i.attack_press and not i.get("power", false) and rules.hero.state in ["step", "hurt"]:
-		late = 9
+	elif i.attack_press and not i.get("power", false) and rules.hero.state in ["step", "hurt", "rocked"]:
+		late = 12
 	elif late > 0:
 		late -= 1
-		if not rules.hero.state in ["step", "hurt"]:
+		if not rules.hero.state in ["step", "hurt", "rocked"]:
 			i = i.duplicate()
 			i.attack_press = true
 			late = 0
@@ -352,13 +352,24 @@ func _event(e: Dictionary) -> void:
 			s.play("slide", -12.0)
 		"hit":
 			s.play("body", -3.0 if e.who == "hero" or e.move in ["heavy", "light3"] else -6.0)
-			hold = 5 if e.move in ["heavy", "light3", "snatch"] else 3
+			hold = 9 if e.move in ["heavy", "light3", "snatch"] else 4
 		"deflect":
-			s.play("deflect", -2.0, 0.03)
-			hold = 5
-		"parried":
-			s.play("deflect", -7.0, 0.03, 0.85)
-			hold = 3
+			s.play("deflect", -2.0 + mini(e.streak, 3), 0.02, 0.94 + 0.10 * mini(e.streak, 4))
+			hold = 7
+		"guarded":
+			s.play("block" if e.move != "heavy" else "broken", -4.0, 0.05, 1.15)
+			hold = 4 if e.move != "heavy" else 7
+		"turned":
+			s.play("deflect", 0.0, 0.02, 0.72)
+			hold = 7
+		"foe_broken":
+			s.play("broken", 0.0, 0.0, 0.85)
+			s.play("fall", -6.0)
+			hold = 14
+		"finish":
+			s.play("body", 2.0, 0.0, 0.8)
+			s.play("broken", -2.0, 0.0, 0.7)
+			hold = 18
 		"block":
 			s.play("block", -4.0)
 			hold = 2
@@ -381,7 +392,7 @@ func _event(e: Dictionary) -> void:
 		"scramble":
 			s.play("slide", -12.0)
 		"won":
-			hold = 7
+			hold = maxi(hold, 7)
 			loud = false
 		"lost":
 			s.play("fall", -3.0)
@@ -427,7 +438,7 @@ func _sounds() -> void:
 	# all sound stops just before a Cold Cut falls
 	g.sound.hush = 1.0 if f.state == "attack" and f.move == "cold" and f.t > rules.foe_at() - 14 and f.t < rules.foe_at() - 3 else 0.0
 	if f.state == "attack" and f.move != "snatch" and f.t == rules.foe_at() - 7:
-		g.sound.play("blade", -6.0)
+		g.sound.play("blade", -3.0)
 	if f.state == "attack" and f.move == "snatch" and f.t == 14:
 		g.sound.play("heavy", -5.0)
 	for w in [["h", h.x - before.x], ["f", f.x - before.y]]:
@@ -444,8 +455,8 @@ func frame(dt: float) -> void:
 
 func _bars(dt: float) -> void:
 	var vs := get_viewport().get_visible_rect().size
-	var want := {"h": rules.hero.hp / 100.0, "p": rules.hero.post / 100.0, "f": rules.foe.hp / Rules.FOE_HP}
-	var box := {"h": Rect2(40, vs.y - 74, 460, 14), "p": Rect2(40, vs.y - 52, 460, 7), "f": Rect2(vs.x - 340, vs.y - 74, 300, 14)}
+	var want := {"h": rules.hero.hp / 100.0, "p": rules.hero.post / 100.0, "f": rules.foe.hp / Rules.FOE_HP, "b": 1.0 - rules.foe.bal / 100.0}
+	var box := {"h": Rect2(40, vs.y - 74, 460, 14), "p": Rect2(40, vs.y - 52, 460, 7), "f": Rect2(vs.x - 340, vs.y - 74, 300, 14), "b": Rect2(vs.x - 340, vs.y - 52, 300, 7)}
 	for k in bars:
 		var b: Array = bars[k]
 		b[2] = lerpf(b[2], want[k], 1.0 - exp(-dt * 12.0))

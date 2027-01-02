@@ -24,6 +24,8 @@ var spec: Dictionary
 var size := 1.0
 var facing := 1
 var cur := {}
+var give := 0.0                      # > 0 stretched forward, < 0 pressed together; springs back
+var give_v := 0.0
 var parts := {}
 var body := CanvasGroup.new()
 var light := ShaderMaterial.new()
@@ -140,7 +142,7 @@ func solve(p: Dictionary) -> Dictionary:
 
 func set_pose(p: Dictionary) -> void:
 	cur = p
-	scale = Vector2(size * facing, size)
+	scale = Vector2(size * facing * (1.0 + give), size * (1.0 - give * 0.7))
 	var o := solve(p)
 	for n in parts:
 		if n == "cables":
@@ -160,8 +162,16 @@ func set_pose(p: Dictionary) -> void:
 		parts.edge.visible = p.red > 0.02
 		parts.edge.modulate.a = p.red
 
+## a little rubber: called once a tick
+func spring() -> void:
+	give_v = (give_v - give * 0.30) * 0.66
+	give = clampf(give + give_v, -0.14, 0.14)
+
 func at(part: String, local := Vector2.ZERO) -> Vector2:
 	return transform * (solve(cur)[part] * local)
+
+func at_pose(p: Dictionary, part: String, local := Vector2.ZERO) -> Vector2:
+	return transform * (solve(p)[part] * local)
 
 func chest() -> Vector2:
 	return at("torso", Vector2(0, -90))

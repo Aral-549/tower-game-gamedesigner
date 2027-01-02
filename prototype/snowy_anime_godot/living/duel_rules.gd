@@ -1,5 +1,5 @@
 extends RefCounted
-## Rules of a street fight against one Coat-cutter (contracts/city_villains_v1.md, first slice; catch_return_v1.md). No drawing here.
+## Rules of a street fight against one Coat-cutter (contracts/city_villains_v1.md, first slice; catch_return_v1.md; fight_flow_v1.md). No drawing here.
 ## One line in metres, 60 ticks a second. Call tick(input), then read `events`.
 const DEFLECT := 12
 const DEFLECT_MASH := 6
@@ -13,22 +13,29 @@ const START_GAP := 3.2
 const EDGE := 4.4            # how far from the middle of the place the fight may go
 ## at = frame of contact; reach = gap between body centres at which it still lands; stop = gap the lunge aims for
 const HERO := {
-	"light1": {"at": 9, "on": 3, "rest": 12, "hurt": 10.0, "stop": 0.98, "reach": 1.18, "lunge": 0.75},
-	"light2": {"at": 9, "on": 3, "rest": 14, "hurt": 10.0, "stop": 0.95, "reach": 1.15, "lunge": 0.60},
-	"light3": {"at": 15, "on": 3, "rest": 22, "hurt": 15.0, "stop": 1.17, "reach": 1.37, "lunge": 0.50},
-	"heavy": {"at": 20, "on": 3, "rest": 28, "hurt": 25.0, "stop": 1.22, "reach": 1.42, "lunge": 0.90},
-	"answer": {"at": 6, "on": 3, "rest": 16, "hurt": 15.0, "stop": 1.10, "reach": 1.30, "lunge": 0.90},
-	"return": {"at": 10, "on": 3, "rest": 26, "hurt": 15.0, "stop": 1.50, "reach": 1.70, "lunge": 0.90},
+	"light1": {"at": 6, "on": 3, "rest": 12, "hurt": 10.0, "stop": 0.98, "reach": 1.18, "lunge": 1.10},
+	"light2": {"at": 6, "on": 3, "rest": 13, "hurt": 10.0, "stop": 0.95, "reach": 1.15, "lunge": 0.70},
+	"light3": {"at": 11, "on": 3, "rest": 20, "hurt": 15.0, "stop": 1.17, "reach": 1.37, "lunge": 0.80},
+	"heavy": {"at": 17, "on": 3, "rest": 25, "hurt": 25.0, "stop": 1.22, "reach": 1.42, "lunge": 1.10},
+	"answer": {"at": 4, "on": 3, "rest": 14, "hurt": 15.0, "stop": 1.10, "reach": 1.30, "lunge": 1.00},
+	"return": {"at": 9, "on": 3, "rest": 26, "hurt": 15.0, "stop": 1.50, "reach": 1.70, "lunge": 1.10},
+	"finish": {"at": 15, "on": 4, "rest": 40, "hurt": 0.0, "stop": 1.22, "reach": 1.50, "lunge": 2.00},
 }
 const FOE := {
 	"slash": {"at": 30, "on": 3, "rest": 30, "hurt": 12.0, "post": 30.0, "stop": 1.42, "reach": 1.62, "lunge": 1.5, "red": false},
-	"back": {"at": 24, "on": 3, "rest": 34, "hurt": 12.0, "post": 30.0, "stop": 1.28, "reach": 1.50, "lunge": 0.9, "red": false},
+	"back": {"at": 24, "on": 3, "rest": 30, "hurt": 12.0, "post": 30.0, "stop": 1.28, "reach": 1.50, "lunge": 0.9, "red": false},
 	"snatch": {"at": 22, "on": 4, "rest": 46, "hurt": 20.0, "post": 0.0, "stop": 1.45, "reach": 1.66, "lunge": 1.5, "red": true},
 	"cold": {"at": 48, "on": 3, "rest": 36, "hurt": 12.0, "post": 0.0, "stop": 1.42, "reach": 1.62, "lunge": 1.5, "red": false, "catch": "cold_cut"},
 }
-const FOE_HP := 45.0
+const FOE_HP := 100.0
+const DASH := 5              # his body comes in during the last frames of a blow, not before
+const OPEN := 70             # how long he stands open after the last blow of a string is turned
+const DOWN := 120            # on one knee
+const PRESSED := 3           # blows on his guard until he turns one
+## what his balance (100) loses
+const LOSES := {"light1": 6.0, "light2": 6.0, "light3": 9.0, "answer": 9.0, "heavy": 13.0, "return": 35.0, "finish": 0.0, "deflect": 15.0}
 const NUMB := 240
-const CAUGHT := 60           # how long they stand open after a catch
+const CAUGHT := 84           # how long they stand open after a catch
 const BRACED := 4.0          # a heavy blow on his raised blade
 const GUARDED := 6.0         # a Cold Cut through a held guard
 
@@ -37,6 +44,7 @@ var foe := {}
 var events: Array = []
 var frame := 0
 var over := ""               # "" | "won" | "lost"
+var ended := false            # the finishing blow has landed
 var turns := 0               # attacks the Coat-cutter has started
 var first := {"slash": true}  # blows the player has never seen come down slower, once in a game
 var rng := RandomNumberGenerator.new()
@@ -44,9 +52,9 @@ var rng := RandomNumberGenerator.new()
 func _init(s := 1) -> void:
 	rng.seed = s
 	hero = {"x": -START_GAP * 0.5, "face": 1, "state": "idle", "t": 0, "hp": 100.0, "post": 0.0, "calm": 999, "move": "", "spent": false,
-		"chain": 0, "guard_at": -999, "window": DEFLECT, "held": 0, "dir": 0, "run": 0.0, "turned_at": -999, "push": 0.0, "again": false, "power": "", "numb": 0, "giving": false}
+		"chain": 0, "guard_at": -999, "window": DEFLECT, "held": 0, "dir": 0, "run": 0.0, "turned_at": -999, "push": 0.0, "again": false, "power": "", "numb": 0, "giving": false, "pressed_at": -999, "streak": 0}
 	foe = {"x": START_GAP * 0.5, "face": -1, "state": "ready", "t": 0, "hp": FOE_HP, "move": "", "spent": false, "queue": [], "wait": 70,
-		"run": 0.0, "push": 0.0, "row": 0, "open": 48, "numb": 0, "slow": 1.0, "last": "", "wary": false, "behind": false, "missed": false}
+		"run": 0.0, "push": 0.0, "row": 0, "open": 48, "numb": 0, "slow": 1.0, "last": "", "missed": false, "bal": 100.0, "bal_at": -999, "pressed": 0, "pressed_at": -999}
 
 func say(kind: String, more := {}) -> void:
 	var e := {"kind": kind, "frame": frame}
@@ -89,7 +97,7 @@ func tick(i: Dictionary) -> void:
 	var theirs := _foe_lands()
 	if mine and _foe_guards():
 		mine = false
-		_parried()
+		_guarded()
 	elif mine:
 		_hurt_foe()
 	if theirs and (foe.state == "attack" or mine):
@@ -109,7 +117,7 @@ func tick(i: Dictionary) -> void:
 		foe.queue = []
 		foe.run = 0.0
 		say("lost")
-	elif foe.hp <= 0.0:
+	elif ended:
 		over = "won"
 		_go(foe, "yield")
 		hero.power = ""
@@ -149,9 +157,10 @@ func _hero(i: Dictionary) -> void:
 	h.run = 0.0
 	h.held = h.held + 1 if i.attack else 0
 	if i.guard_press:
-		h.window = DEFLECT_MASH if frame - h.guard_at <= MASH else DEFLECT
+		h.window = DEFLECT_MASH if frame - h.pressed_at <= MASH else DEFLECT
+		h.pressed_at = frame
 		h.guard_at = frame
-	if i.get("power", false) and (h.state in ["idle", "guard"] or h.state == "attack" and h.move != "return" and h.t >= HERO[h.move].at + HERO[h.move].on):
+	if i.get("power", false) and (h.state in ["idle", "guard"] or h.state == "attack" and not h.move in ["return", "finish"] and h.t >= HERO[h.move].at + HERO[h.move].on):
 		if h.power != "" and h.numb == 0:
 			say("return", {"power": h.power})
 			h.power = ""
@@ -160,6 +169,10 @@ func _hero(i: Dictionary) -> void:
 			_swing("return")
 			return
 		say("no_power")
+	if i.attack_press and foe.state == "broken" and gap() < 2.9 and h.numb == 0 and (h.state in ["idle", "guard"] or h.state == "attack" and h.move != "finish" and h.t >= HERO[h.move].at + HERO[h.move].on):
+		h.chain = 0
+		_swing("finish")
+		return
 	match h.state:
 		"idle", "guard":
 			_free(i)
@@ -173,10 +186,10 @@ func _hero(i: Dictionary) -> void:
 			if h.t >= m.at + m.on:
 				if i.step or i.guard_press:
 					_free(i)
-				elif h.held >= HOLD and h.move != "heavy" and h.numb == 0 and h.move != "return":
+				elif h.held >= HOLD and h.move != "heavy" and h.numb == 0 and not h.move in ["return", "finish"]:
 					h.held = -999
 					_swing("heavy")
-				elif h.again and not h.move in ["heavy", "return"] and h.t >= m.at + m.on + 4 and h.chain < 3:
+				elif h.again and not h.move in ["heavy", "return", "finish"] and h.t >= m.at + m.on + 4 and h.chain < 3:
 					_swing(["light1", "light2", "light3"][h.chain])
 				elif h.t >= m.at + m.on + m.rest:
 					h.chain = 0
@@ -185,6 +198,10 @@ func _hero(i: Dictionary) -> void:
 			h.x += h.dir * (0.155 if h.t <= 11 else 0.02)
 			if h.t >= STEP:
 				_go(h, "idle")
+		"rocked":
+			if h.t >= 16 or h.t >= 6 and (i.guard_press or i.step):
+				_go(h, "idle")
+				_free(i)
 		"hurt":
 			if h.t >= 20:
 				_go(h, "idle")
@@ -202,7 +219,7 @@ func _free(i: Dictionary) -> void:
 		h.chain = 0
 		_go(h, "step")
 		say("step", {"away": h.dir != h.face})
-	elif i.guard_press or i.guard or (h.state == "guard" and frame - h.guard_at <= DEFLECT):
+	elif i.guard_press or (i.guard and not i.attack_press) or (not i.attack_press and h.state == "guard" and frame - h.guard_at <= DEFLECT):
 		if h.state != "guard":
 			h.face = side()
 			h.chain = 0
@@ -243,32 +260,59 @@ func _hero_lands() -> bool:
 	var m: Dictionary = HERO[hero.move]
 	return hero.t >= m.at and hero.t < m.at + m.on and gap() <= m.reach and hero.face == side() and not foe.state in ["scramble", "yield"]
 
-## a wary Coat-cutter stops plain blows with the cutter unless he is open; a heavy blow and a Return go through
+## he guards whenever he is not open; a Return goes through
 func _foe_guards() -> bool:
-	if not foe.wary or hero.move in ["heavy", "return"]:
+	if hero.move in ["return", "finish"]:
 		return false
-	return foe.state in ["ready", "parry", "tell"] or foe.state == "attack" and not foe.missed and (foe.spent or foe.t < foe_at() + FOE[foe.move].on)
+	return foe.state in ["ready", "block", "parry", "tell"] or foe.state == "attack" and not foe.missed
 
-func _parried() -> void:
+## his guard holds, but it costs him: balance, ground, and every third blow he has to answer
+func _guarded() -> void:
+	var heavy: bool = hero.move == "heavy"
 	hero.spent = true
-	hero.chain = 3                       # the string ends here
-	hero.push = -hero.face * 0.05
-	say("parried", {"move": hero.move})
-	if foe.state in ["ready", "parry"]:
-		_go(foe, "parry")
-		foe.t = 0
+	if frame - foe.pressed_at > 70:
+		foe.pressed = 0
+	foe.pressed_at = frame
+	foe.push = hero.face * (0.085 if heavy else 0.035)
+	if heavy:
+		foe.hp = maxf(foe.hp - BRACED, 1.0)
+	if foe.state in ["ready", "block", "parry"]:
+		foe.pressed += 2 if heavy else 1
+		if foe.pressed >= PRESSED:
+			foe.pressed = 0
+			hero.chain = 0
+			hero.push = -hero.face * 0.075
+			_go(hero, "rocked")
+			_go(foe, "parry")
+			say("turned", {"move": hero.move})
+			return
+		_go(foe, "block")
+	say("guarded", {"move": hero.move})
+	# beating on him while he is the one who strikes brings little
+	_lose(LOSES[hero.move] * (0.2 if foe.state == "attack" else 0.75))
+
+func _lose(much: float) -> void:
+	foe.bal = maxf(foe.bal - much, 0.0)
+	foe.bal_at = frame
+	if foe.bal <= 0.0 or foe.hp <= 0.0:
+		foe.queue = []
+		_go(foe, "broken")
+		say("foe_broken")
 
 func _hurt_foe() -> void:
 	var m: Dictionary = HERO[hero.move]
 	hero.spent = true
-	# a heavy blow he sees coming lands on his blade: it still moves him, but hurts little
-	var braced: bool = foe.wary and hero.move == "heavy" and not foe.state in ["stunned", "hurt"] and not (foe.state == "attack" and foe.missed)
-	foe.hp = maxf(foe.hp - (BRACED if braced else m.hurt), 0.0)
+	if foe.state == "broken":            # whatever blow it is, it is the last one
+		ended = true
+		hero.giving = false
+		foe.hp = 0.0
+		foe.push = hero.face * 0.20
+		say("finish", {"move": hero.move})
+		return
+	foe.hp = maxf(foe.hp - m.hurt, 0.0)
 	foe.queue = []
 	foe.row += 1
-	foe.wary = foe.wary or hero.move == "heavy"
-	foe.push = hero.face * (0.075 if hero.move in ["heavy", "light3", "return"] else 0.022)
-	foe.behind = false
+	foe.push = hero.face * (0.11 if hero.move in ["heavy", "light3", "return"] else 0.035)
 	_go(foe, "hurt")
 	say("hit", {"who": "foe", "move": hero.move, "hp": foe.hp})
 	if hero.move == "return":
@@ -276,12 +320,15 @@ func _hurt_foe() -> void:
 		foe.numb = NUMB
 		say("return_hit")
 		say("numb", {"who": "foe"})
+	_lose(LOSES[hero.move])
 
 # ---------------------------------------------------------------- the Coat-cutter
 func _foe() -> void:
 	var f := foe
 	f.t += 1
 	f.run = 0.0
+	if frame - f.bal_at > 90 and f.state != "broken":
+		f.bal = minf(f.bal + 0.25, 100.0)
 	match f.state:
 		"ready":
 			f.face = -side()
@@ -293,74 +340,62 @@ func _foe() -> void:
 			if absf(f.x + f.face * v) < EDGE:
 				f.x += f.face * v
 				f.run = v * 60.0
-			# a heavy blow is slow: seen once, he slips back from it and comes in behind it
-			if _slips():
-				return
 			# he hit the air close by: a good moment
 			var missed: bool = hero.state == "attack" and hero.t > HERO[hero.move].at + HERO[hero.move].on and not hero.spent and gap() < 2.4
 			if f.t >= f.wait or (missed and f.t > 12):
 				_choose()
 		"tell":
-			if _slips():
-				return
 			f.face = -side()
 			if f.t >= int(TELL * f.slow):
 				_begin(f.move)
 		"attack":
 			var m: Dictionary = FOE[f.move]
 			var at := foe_at()
-			if f.t <= at and f.t > at / 3:
-				f.x += f.face * clampf(gap() - m.stop, 0.0, m.lunge / (at * 2.0 / 3.0))
+			if f.t <= at and f.t > at - DASH:
+				f.x += f.face * clampf(gap() - m.stop, 0.0, m.lunge / DASH)
 			if f.t == at + m.on and not f.spent:
 				f.missed = true
 				say("missed", {"move": f.move})
-			if f.t >= at + m.on + (8 if not f.queue.is_empty() else int(m.rest)):
+			if f.t >= at + m.on + (5 if not f.queue.is_empty() else int(m.rest)):
 				if f.queue.is_empty():
 					_rest()
 				else:
 					f.face = -side()
-					_begin(f.queue.pop_front())
+					_begin(f.queue.pop_front(), 0.8)
 		"hurt":
-			if f.t >= (22 if f.row < 2 else 10):
-				if f.row >= 2:
+			if f.t >= (24 if f.row < 3 else 14):      # a whole string of three lands
+				if f.row >= 3:
 					f.row = 0
 					_go(f, "scramble")
-					f.wary = true                 # from now on he guards himself
 					say("scramble")
 				else:
-					_rest(26)
+					_rest()
+		"block":
+			if f.t >= 16:
+				_rest()
+				f.wait = rng.randi_range(4, 20)
 		"parry":
-			if f.t >= 9:
+			if f.t >= 8:
 				foe.queue = []
 				foe.last = "back"
-				_begin("back")
+				_begin("back", 1.5)
+		"broken":
+			if f.t >= DOWN and f.hp > 0.0:
+				f.bal = 50.0
+				_rest()
 		"stunned":
 			if f.t >= f.open:
-				_rest(30)
+				_rest()
 		"scramble":
 			f.face = -side()
-			if f.behind and f.t >= 20:       # he is past the heavy blow and comes in behind it
-				f.behind = false
-				f.queue = []
-				f.last = "slash"
-				_begin("slash")
-				return
-			if absf(f.x - f.face * 0.1) < EDGE and f.t <= (9 if f.behind else 18):
-				f.x -= f.face * 0.095
-				f.run = -0.095 * 60.0
-			if f.t >= 30:
-				_rest(20)
+			if absf(f.x - f.face * 0.1) < EDGE and f.t <= 12:
+				f.x -= f.face * 0.14
+				f.run = -0.14 * 60.0
+			if f.t >= 22:
+				_rest()
 
-func _slips() -> bool:
-	if not foe.wary or hero.state != "attack" or hero.move != "heavy" or hero.t < 7 or hero.t > 12 or gap() > 2.6:
-		return false
-	foe.behind = true
-	_go(foe, "scramble")
-	say("scramble")
-	return true
-
-func _rest(at_least := 0) -> void:
-	foe.wait = at_least + rng.randi_range(34, 78)
+func _rest() -> void:
+	foe.wait = rng.randi_range(18, 45)
 	_go(foe, "ready")
 
 ## The first blow is always one plain cut, the second the red one, then two cuts: each lesson alone before they mix.
@@ -372,7 +407,7 @@ func _choose() -> void:
 		2: chain = ["snatch"]
 		3: chain = ["slash", "back"]
 		4: chain = ["cold"]
-		_: chain = [["slash"], ["slash", "back"], ["snatch"], ["back"], ["cold"], ["cold"]][rng.randi_range(0, 5)]
+		_: chain = [["slash", "back"], ["slash", "back", "slash"], ["back", "slash"], ["snatch"], ["slash", "back", "slash"], ["cold"], ["cold"]][rng.randi_range(0, 6)]
 	if chain[0] == "cold" and (foe.numb > 0 or foe.last == "cold"):
 		chain = ["slash"]                # a numb arm cannot do it, and never twice running
 	if foe.numb > 0:
@@ -391,9 +426,9 @@ func _choose() -> void:
 func foe_at() -> int:
 	return int(FOE[foe.move].at * foe.slow)
 
-func _begin(m: String) -> void:
+func _begin(m: String, pace := 1.0) -> void:
 	foe.move = m
-	foe.slow = 1.5 if foe.numb > 0 else 1.0
+	foe.slow = (1.5 if foe.numb > 0 else 1.0) * pace
 	if first.get(m, false):
 		first[m] = false
 		foe.slow = maxf(foe.slow, 1.4)
@@ -419,22 +454,27 @@ func _hurt_hero(traded: bool) -> void:
 		return
 	foe.spent = true
 	if not m.red and h.state == "guard":
-		if frame - h.guard_at <= h.window:
+		if frame - h.guard_at <= h.window + (6 if m.has("catch") else 0):
 			h.turned_at = frame
+			h.pressed_at = -999              # a good deflect is no mashing: the next one has the full window
+			h.streak += 1
+			var goes_on: bool = not foe.queue.is_empty() and not m.has("catch")
 			h.post = maxf(h.post - 10.0, 0.0)
-			foe.queue = []
 			var got: String = m.get("catch", "")
-			foe.push = -foe.face * (0.03 if got == "" else -0.02)      # caught: pulled forward
-			foe.open = 48 if got == "" else CAUGHT
+			foe.push = -foe.face * ((0.02 if goes_on else 0.06) if got == "" else -0.02)      # caught: pulled forward
+			foe.open = OPEN if got == "" else CAUGHT
 			if h.numb > 0:
 				h.numb = 0
 				say("numb_over", {"who": "hero"})
-			if not traded:
+			if not goes_on and not traded:
 				_go(foe, "stunned")
-			say("deflect", {"move": foe.move})
+			say("deflect", {"move": foe.move, "streak": h.streak, "last": not goes_on})
+			if not goes_on:
+				h.streak = 0
 			if got != "":
 				h.power = got
 				say("caught", {"power": got})
+			_lose(LOSES["deflect"])
 		elif m.has("catch"):             # it goes for the arm that guards
 			h.hp = maxf(h.hp - GUARDED, 0.0)
 			h.calm = 0
@@ -453,8 +493,9 @@ func _hurt_hero(traded: bool) -> void:
 		return
 	h.hp = maxf(h.hp - m.hurt, 0.0)
 	h.chain = 0
+	h.streak = 0
 	h.calm = 0
-	h.push = foe.face * (0.09 if m.red else 0.05)
+	h.push = foe.face * (0.14 if m.red else 0.08)
 	_go(h, "hurt")
 	say("hit", {"who": "hero", "move": foe.move, "hp": h.hp})
 	if m.has("catch"):

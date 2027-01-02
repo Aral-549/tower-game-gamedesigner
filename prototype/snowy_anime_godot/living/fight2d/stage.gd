@@ -31,6 +31,15 @@ var blows := 0
 var cam := Vector2.ZERO
 var zoom := 0.62
 var nudge := Vector2.ZERO
+var punch := 0.0                      # the picture comes closer for a moment
+var jolt := 0.0                       # the one who is hit shakes while the picture stands
+var jolted = null
+var trail := {"b": [], "c": []}       # where fist and blade were: one solid shape behind a blow
+var smear := Node2D.new()
+var contact := {"b": "", "c": ""}     # a blow that was just turned: its contact is shown while the picture stands, then the recoil
+var sparks_due := 0
+var clip_f := {"b": 0.0, "c": 0.0}
+var age_trail := {"b": 99, "c": 99}
 var bits: Array = []
 var snow: Array = []
 var bat_v := Vector2.ZERO
@@ -86,6 +95,8 @@ func setup() -> void:
 			s.position = Vector2(-4, -10)
 		moth.add_child(s)
 	world.add_child(moth)
+	smear.draw.connect(_draw_smear)
+	world.add_child(smear)
 	dots.draw.connect(_draw_dots)
 	world.add_child(dots)
 	flakes.draw.connect(_draw_flakes)
@@ -100,6 +111,10 @@ func begin(rules) -> void:
 	turned = ""
 	bits.clear()
 	nudge = Vector2.ZERO
+	punch = 0.0
+	jolt = 0.0
+	trail = {"b": [], "c": []}
+	contact = {"b": "", "c": ""}
 	battery.visible = false
 	hero.cables = []
 	caught_t = 999.0
@@ -137,21 +152,48 @@ func event(e: Dictionary, rules) -> void:
 			if e.who == "foe":
 				blows += 1
 				token.c = ""
-				nudge = Vector2(toward * (16.0 if hard else 8.0), 0)
+				nudge = Vector2(toward * (34.0 if hard else 18.0), 0)
+				_strike(foe, 0.07 if hard else 0.03, 9.0 if hard else 5.0)
 			else:
 				token.b = ""
-				nudge = Vector2(-toward * (18.0 if hard else 11.0), 0)
+				nudge = Vector2(-toward * (36.0 if hard else 24.0), 0)
+				_strike(hero, 0.07 if hard else 0.05, 9.0)
 			_dust(rules.foe.x if e.who == "foe" else rules.hero.x, 1.0 if hard else 0.6)
 		"deflect":
 			blows += 1
+			contact.c = e.move
 			turned = "deflect_b" if e.move == "back" else "deflect_a"
 			token.b = ""
-			_sparks(12)
-			nudge = Vector2(toward * 6.0, -6.0)
-		"parried":
+			_sparks(16 + 7 * mini(e.streak, 4))
+			nudge = Vector2(toward * 16.0, -10.0)
+			_strike(foe, 0.045 + 0.015 * mini(e.streak, 4), 8.0)
+			_dust(rules.hero.x, 0.7)
+		"guarded":
+			if rules.foe.state == "block":
+				token.c = ""
+			_sparks(8 if e.move != "heavy" else 16)
+			nudge = Vector2(toward * (10.0 if e.move != "heavy" else 26.0), 0)
+			_strike(foe, 0.02 if e.move != "heavy" else 0.05, 5.0)
+			_dust(rules.foe.x, 0.4)
+		"turned":
+			contact.b = e.move
 			token.c = ""
-			_sparks(7)
-			nudge = Vector2(-toward * 6.0, 0)
+			token.b = ""
+			_sparks(26)
+			nudge = Vector2(-toward * 28.0, -6.0)
+			_strike(hero, 0.06, 8.0)
+			_dust(rules.hero.x, 0.9)
+		"foe_broken":
+			token.c = ""
+			_sparks(30)
+			_strike(foe, 0.10, 11.0)
+			_dust(rules.foe.x, 1.4)
+		"finish":
+			token.c = ""
+			nudge = Vector2(toward * 60.0, 0)
+			_strike(foe, 0.17, 16.0)
+			_dust(rules.foe.x, 2.6)
+			_sparks(20)
 		"block":
 			turned = "guard_hit"
 			token.b = ""
@@ -165,7 +207,8 @@ func event(e: Dictionary, rules) -> void:
 			nudge = Vector2(toward * 5.0, 4.0)
 		"return_hit":
 			_chips(foe.at("fore_j", Vector2(0, 30)), 18)
-			nudge = Vector2(toward * 16.0, 0)
+			nudge = Vector2(toward * 34.0, 0)
+			_strike(foe, 0.09, 10.0)
 		"numb":
 			_chips((hero if e.who == "hero" else foe).at("fore_j", Vector2(0, 40)), 10)
 		"no_power":
@@ -173,8 +216,7 @@ func event(e: Dictionary, rules) -> void:
 		"step":
 			_dust(rules.hero.x, 0.9)
 		"swing":
-			if e.move in ["heavy", "light3"]:
-				_dust(rules.hero.x, 0.5)
+			_dust(rules.hero.x, 0.9 if e.move in ["heavy", "light3", "return", "finish"] else 0.25)
 		"scramble":
 			_dust(rules.foe.x, 0.8)
 
@@ -186,7 +228,15 @@ func _clip(k: String, who, clip: String, mark: String, t: float, hit_at := 0.0, 
 	if hit_at > 0.0:
 		var hit: float = c.hit
 		f = t / hit_at * hit if t <= hit_at else hit + (t - hit_at) / maxf(last - hit_at, 1.0) * (Poses.length(clip) - hit)
-	who.set_pose(Poses.at(clip, f, from[k]))
+	var p := Poses.at(clip, f, from[k])
+	if hit_at > 0.0 and f < c.hit * 0.94:      # the wind-up is a little too big; the contact itself stays true (S15)
+		var base: Dictionary = Poses.POSES["READY" if k == "b" else "C_FIGHT"]
+		p.t += (p.t - base.t) * 0.22
+		p.h += (p.h - base.h) * 0.22
+		p.ba += (p.ba - base.ba) * 0.12
+	who.set_pose(p)
+	if hit_at > 0.0:
+		_follow(k, who, clip, f, float(c.hit))
 
 ## a pose made anew every tick, eased into from whatever came before
 func _loop(k: String, who, mark: String, p: Dictionary, blend: float) -> void:
@@ -254,7 +304,7 @@ func tick(rules, after: int) -> void:
 		"step":
 			var clip := "step" if h.dir == h.face else "step_back"
 			_clip("b", hero, clip, clip, h.t)
-		"hurt", "broken", "down":
+		"hurt", "broken", "down", "rocked":
 			_clip("b", hero, h.state, h.state, h.t)
 		_:
 			turned = ""
@@ -276,7 +326,9 @@ func tick(rules, after: int) -> void:
 			_clip("c", foe, "tell", "tell%d" % rules.turns, f.t / f.slow)
 		"hurt":
 			_clip("c", foe, "c_hurt" if blows % 2 == 0 else "c_hurt2", "hurt%d" % blows, f.t)
-		"stunned", "scramble", "parry":
+		"broken":
+			_clip("c", foe, "knocked", "knocked", minf(f.t, 108.0) if f.hp <= 0.0 else float(f.t))
+		"stunned", "scramble", "parry", "block":
 			_clip("c", foe, "pulled" if f.state == "stunned" and f.open == Rules.CAUGHT else f.state, f.state, f.t)
 		"yield":
 			if after <= 92:
@@ -284,13 +336,36 @@ func tick(rules, after: int) -> void:
 			else:
 				_loop("c", foe, "flee", _run(Poses.pose("C_FIGHT")), 10.0)
 		_:
-			var s := sin(n * 0.062)
-			var p := Poses.pose("C_FIGHT", {t=18.0 + 1.8 * s, h=-2.0 - 1.5 * s, ba=Vector2(-58 - 3 * s, -44 + 3 * s), ja=Vector2(38 + 2 * s, -88 - 3 * s), w=-26.0 + 4.0 * s})
+			var tired: float = 1.0 - f.bal / 100.0      # his balance is seen on him
+			var s := sin(n * (0.062 + 0.07 * tired)) * (1.0 + 1.6 * tired)
+			var p := Poses.pose("C_FIGHT", {t=18.0 + 12.0 * tired + 1.8 * s, h=-2.0 + 14.0 * tired - 1.5 * s, ba=Vector2(-58 + 24 * tired - 3 * s, -44 + 3 * s), ja=Vector2(38 - 12 * tired + 2 * s, -88 + 30 * tired - 3 * s), w=-26.0 + 4.0 * s})
 			if absf(f.run) > 0.25:
 				_loop("c", foe, "walk", _walk("c", p), 12.0)
 			else:
 				_loop("c", foe, "stand", p, 12.0)
 	_arm(h, f, rules)
+	if h.state == "attack" and h.t == Rules.HERO[h.move].at - 2 or h.state == "step" and h.t == 1:
+		hero.give_v += 0.055
+	if f.state == "attack" and f.t == rules.foe_at() - 4 or f.state == "scramble" and f.t == 1:
+		foe.give_v += 0.055
+		_dust(f.x, 0.8)
+	hero.spring()
+	foe.spring()
+	for w in [["b", hero], ["c", foe]]:
+		var k: String = w[0]
+		if contact[k] != "":
+			var clip := "give" if contact[k] == "return" else contact[k] as String
+			var hit: float = Poses.CLIPS[clip].hit
+			_follow(k, w[1], clip, hit, hit)
+			w[1].set_pose(Poses.at(clip, hit, from[k]))
+			token[k] = ""
+			contact[k] = ""
+		for i in mini(4, trail[k].size()) if age_trail[k] > 1 else 0:
+			trail[k].pop_front()
+		age_trail[k] += 1
+	if sparks_due > 0:
+		_throw(sparks_due, h)
+		sparks_due = 0
 	hero.cloth()
 	foe.cloth()
 	for b in bits:
@@ -379,6 +454,51 @@ func _arm(h: Dictionary, f: Dictionary, rules) -> void:
 		q.w = lerpf(q.w, 4.0, w)
 		foe.set_pose(q)
 
+## somebody is struck: the picture leans in, he is pressed together and shakes
+func _strike(who, near: float, shake: float) -> void:
+	punch = maxf(punch, near)
+	jolted = who
+	jolt = shake
+	who.give_v -= 0.05 + near * 0.5
+
+## the path of the blade through the blow, in small steps, so that it is an arc even when the blow takes two ticks
+func _follow(k: String, who, clip: String, f: float, hit: float) -> void:
+	var was_f: float = clip_f[k]
+	clip_f[k] = f
+	var start := hit * 0.90
+	if f <= start or was_f >= hit * 1.12:
+		return
+	if was_f > f or was_f < start:
+		was_f = start
+	var l: Array = trail[k]
+	for i in 8:
+		var p := Poses.at(clip, lerpf(was_f, f, (i + 1) / 8.0), from[k])
+		if k == "b" and clip in ["light1"]:
+			l.append([who.at_pose(p, "tip_b"), who.at_pose(p, "fore_b", Vector2(0, 30))])
+		elif k == "b":
+			l.append([who.at_pose(p, "tip_j"), who.at_pose(p, "fore_j", Vector2(0, 50))])
+		else:
+			l.append([who.at_pose(p, "tip_j"), who.at_pose(p, "blade", Vector2(5, 10))])
+	while l.size() > 22:
+		l.pop_front()
+	age_trail[k] = 0
+
+## one solid shape between where the blade was and where it is, thin at its old end
+func _draw_smear() -> void:
+	for k in trail:
+		var l: Array = trail[k]
+		var c: Color = Color(0.86, 0.93, 1.0) if k == "c" else Color(1.0, 0.80, 0.52)
+		if k == "c" and foe.rime > 0.1 or k == "b" and hero.unfold > 0.1:
+			c = Color(0.60, 0.92, 1.0)
+		if k == "c" and foe.cur.red > 0.1:
+			c = Color(1.0, 0.36, 0.28)
+		for i in range(1, l.size()):
+			var u0 := float(i - 1) / l.size()
+			var u1 := float(i) / l.size()
+			var q := PackedVector2Array([l[i - 1][0], l[i][0], l[i][0].lerp(l[i][1], u1), l[i - 1][0].lerp(l[i - 1][1], u0)])
+			if not Geometry2D.triangulate_polygon(q).is_empty():
+				smear.draw_colored_polygon(q, Color(c, 0.60 * u1 * u1))
+
 ## ice chips: they fall, they do not fly about
 func _chips(at: Vector2, count: int) -> void:
 	for i in count:
@@ -392,9 +512,15 @@ func drop_battery() -> void:
 
 # ================================================================= small things
 func _sparks(count: int) -> void:
-	var c: Vector2 = hero.at("tip_j").lerp(foe.at("tip_j"), 0.5)
+	sparks_due = maxi(sparks_due, count)          # thrown once both stand in their contact pose
+
+func _throw(count: int, h: Dictionary) -> void:
+	var c: Vector2 = hero.at("fore_j", Vector2(0, 95))
+	if h.state in ["attack", "rocked"]:
+		c = hero.at("tip_b") if h.state == "attack" and h.move == "light1" else hero.at("tip_j")
 	for i in count:
-		bits.append({"p": c, "v": Vector2.from_angle(randf_range(-PI, 0.3)) * randf_range(4.0, 13.0), "life": randf_range(9.0, 18.0), "full": 18.0, "drag": 0.92, "fall": 0.55, "r": 0.0})
+		var v := Vector2.from_angle(randf_range(-PI - 0.3, 0.3)) * randf_range(7.0, 26.0)
+		bits.append({"p": c + v * randf_range(0.5, 3.5), "v": v, "life": randf_range(10.0, 20.0), "full": 20.0, "drag": 0.90, "fall": 0.7, "r": 0.0})      # already open while the picture stands
 
 func _dust(x: float, power: float) -> void:
 	for i in int(7 + 12 * power):
@@ -407,7 +533,8 @@ func _draw_dots() -> void:
 		if b.r > 0.0:
 			dots.draw_circle(b.p, b.r * (1.3 - 0.5 * k), Color(0.80, 0.86, 1.0, 0.55 * k), true, -1, true)
 		else:
-			dots.draw_line(b.p, b.p - b.v * 1.5, Color(1.0, 0.80, 0.45, k), 3.0, true)
+			dots.draw_line(b.p, b.p - b.v * 2.0, Color(1.0, 0.62, 0.25, k), 7.0, true)
+			dots.draw_line(b.p, b.p - b.v * 1.7, Color(1.0, 0.93, 0.74, k), 3.0, true)
 
 func _draw_shadows() -> void:
 	for w in [hero, foe]:
@@ -426,8 +553,8 @@ func frame(dt: float, rules) -> void:
 	if vp.size != size:
 		vp.size = size
 	var won: bool = rules.over == "won"
-	var hx: float = hero.position.x
-	var fx: float = foe.position.x
+	var hx: float = rules.hero.x * PPM
+	var fx: float = rules.foe.x * PPM
 	var apart := absf(fx - hx) if not won else 560.0
 	var mid: float = (hx + fx) * 0.5 if not won else hx + 190.0 * hero.facing
 	var base := minf(size.y / 720.0, size.x / 1080.0)
@@ -438,8 +565,15 @@ func frame(dt: float, rules) -> void:
 	var room := maxf(street.texture.get_width() * 0.5 * PIC - half - 20.0, 0.0)
 	cam = cam.lerp(Vector2(clampf(mid, -room, room), -size.y * 0.30 / zoom), ease_k)
 	nudge *= exp(-dt * 12.0)
+	punch *= exp(-dt * 9.0)
+	jolt *= exp(-dt * 30.0)
+	hero.position.x = hx
+	foe.position.x = fx
+	if jolted != null and jolt > 0.5:
+		jolted.position.x += jolt * (1.0 if Engine.get_process_frames() % 4 < 2 else -1.0)
 	var c := cam + nudge
-	vp.canvas_transform = Transform2D(0.0, Vector2(zoom, zoom), 0.0, Vector2(size) * 0.5 - c * zoom)
+	var z := zoom * (1.0 + punch)
+	vp.canvas_transform = Transform2D(0.0, Vector2(z, z), 0.0, Vector2(size) * 0.5 - c * z)
 	for q in snow:
 		q[0] += Vector2(-40.0 - q[1] * 14.0, 70.0 + q[1] * 30.0) * dt
 		if q[0].y > 500.0:
@@ -456,7 +590,7 @@ func frame(dt: float, rules) -> void:
 	var flap := sin(n * 0.55) * 22.0
 	moth.get_node("moth_w1").rotation_degrees = flap
 	moth.get_node("moth_w2").rotation_degrees = 26.0 + flap
-	var screen := func(p: Vector2) -> Vector2: return (p - c) * zoom / Vector2(size) + Vector2(0.5, 0.5)
+	var screen := func(p: Vector2) -> Vector2: return (p - c) * z / Vector2(size) + Vector2(0.5, 0.5)
 	for w in [hero, foe]:
 		var m: ShaderMaterial = w.light
 		m.set_shader_parameter("zoom", zoom * 720.0 / size.y / 0.62)
@@ -466,6 +600,7 @@ func frame(dt: float, rules) -> void:
 		m.set_shader_parameter("core_power", 0.12 + 0.45 * w.cur.heat if w == hero else 0.0)
 	shadows.queue_redraw()
 	dots.queue_redraw()
+	smear.queue_redraw()
 	flakes.queue_redraw()
 
 ## S15: how far apart the bodies are when the drawn blow just touches

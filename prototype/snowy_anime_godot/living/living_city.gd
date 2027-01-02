@@ -243,6 +243,9 @@ func _ready() -> void:
 		var dc = load("res://living/duel_check.gd").new()
 		add_child(dc)
 		dc.run(self)
+	elif args.has("fight"):            # straight to the Coat-cutter: -- --fight --save=test_fight
+		player.position = duel.at + duel.PLACE.out * 5.0 + Vector3(0, 0.1, 0)
+		look = player.position
 	elif args.has("film"):
 		var flm = load("res://living/film.gd").new()
 		add_child(flm)
@@ -252,7 +255,7 @@ func _ready() -> void:
 
 ## the start screen belongs to a game somebody plays, not to checks, tests and the short ways in
 func _with_menu() -> bool:
-	for a in ["shots", "tour", "flyshots", "flytour", "duelcheck", "film", "fly"]:
+	for a in ["shots", "tour", "flyshots", "flytour", "duelcheck", "film", "fly", "fight"]:
 		if args.has(a):
 			return false
 	return args.has("menu") or get_tree().current_scene == self
